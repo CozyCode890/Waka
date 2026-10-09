@@ -6,14 +6,15 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 
 ## §STATE
 ```
-phase:   EXECUTING       # PLANNING > STAGING > DETAILING > EXECUTING > CLOSING > REPLANNING
-stage:   2/7 S01 CURRENT # the shell, 12/32 done (T01-T12): reactor, Mica window, hidden harness
-design:  W1 done         # W2 due S02; §Colour VERIFIED T09; §Type tracking dropped in §Ledger
+phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
+stage:   2/7 S01 PAUSED  # the shell, 15/32 done (T01-T15); paused 2026-10-09 at the user's word
+mtrack:  1/4 M00 CURRENT # memory's 7th dimension — PROFILE.md, who the user is. D-038..D-041
+design:  W1 done         # W2 due S02; §Ledger `rail` is the first verdict graded with no mockup
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    Build the shell skeleton (S01-T13): caption 32, rail 48 on the RIGHT, side panel 260,
-         status bar 22, document area centre. Use waka.app.Geometry, never a literal.
-ASK:     0               # count of lines under memory/CURRENT.md §Open questions
-updated: 2026-10-08
+NEXT:    M00-T09 and T10, the two exit tests. Then M01, the harvest. Detail: PROFILE-PLAN.md.
+         S01-T16 (segmented bar + T26's ResourceBundle, D-024) resumes after M03 closes.
+ASK:     0               # 15 asked and answered in-session 2026-10-09; none pending
+updated: 2026-10-09
 ```
 
 ## §ROUTER
@@ -21,14 +22,15 @@ updated: 2026-10-08
 |---|---|---|---|
 | `trivial` — question, no code | — | — | everything |
 | `where` — am I / what's next | §STATE above | — | everything |
-| `decide` — what is left to choose | §STATE, CURRENT, STAGES, DECISIONS, PLAN | — | FACTS, SOURCE, SESSION, done/ |
+| `decide` — what is left to choose | §STATE, CURRENT, STAGES, DECISIONS, PLAN, PROFILE | — | FACTS, SOURCE, SESSION, done/ |
 | `edit` — one file, or fix a bug | FACTS, CURRENT, DESIGN | that file + its direct imports | PLAN, STAGES, SOURCE, done/ |
 | `debug` | FACTS, CURRENT | failing file + stack-trace paths | PLAN, STAGES, done/ |
 | `feature-in` — inside this stage | FACTS, CURRENT, SOURCE, DESIGN | modules SOURCE names | PLAN, done/ |
-| `feature-new` — unplanned | PLAN, STAGES, DECISIONS | none | CURRENT, SOURCE, done/ |
-| `kickoff` — start a stage | PLAN, STAGES, FACTS, DECISIONS, SESSION, RULES, DESIGN | `ls src/` only | done/ |
+| `feature-new` — unplanned | PLAN, STAGES, DECISIONS, PROFILE | none | CURRENT, SOURCE, done/ |
+| `kickoff` — start a stage | PLAN, STAGES, FACTS, DECISIONS, SESSION, RULES, DESIGN, PROFILE | `ls src/` only | done/ |
 | `refactor` — architecture | PLAN, DECISIONS, SOURCE, FACTS, DESIGN | modules SOURCE names | done/ |
-| `docs` — README or another public-facing file | PLAN, STAGES, FACTS, DECISIONS, done/ for the stage being written up | — | CURRENT, SOURCE, SESSION, DESIGN |
+| `docs` — README or another public-facing file | PLAN, STAGES, FACTS, DECISIONS, PROFILE, done/ for the stage being written up | — | CURRENT, SOURCE, SESSION, DESIGN |
+| `profile` — who I am / update my profile | PROFILE, PROFILE-PLAN | — | everything else |
 | `cold` — first session ever | all of memory/ | — | done/ |
 
 ## §AUTHORITY
@@ -44,8 +46,11 @@ updated: 2026-10-08
 | memory/SESSION.md | all of it, at /wrap | — |
 | memory/SOURCE.md | read-depth rows | adding to §NEVER-READ — it blinds you to that area |
 | memory/DESIGN.md | §Mockups, §Ledger | a LOCKED number — supersede it in §Ledger, never overwrite |
+| memory/PROFILE.md | sharpening `conf` in place | adding a line, or retracting one — a retraction appends its reason, never overwrites |
+| memory/PROFILE-PLAN.md | status flips + done-dates | add/remove/reorder an M-stage, reword a goal or exit test |
 | memory/RULES.md | nothing, ever | the user's file; read-only to you |
 | memory/done/ | writing at archive time | never edit an archived file |
+| .claude/hooks/ | nothing | every change — this is what you are told at session start |
 
 A new file under memory/ with no row here is a defect: add the row, or do not add the file.
 
@@ -55,7 +60,10 @@ A new file under memory/ with no row here is a defect: add the row, or do not ad
 3. Never regenerate a stage that is not the current or next one. Only /stage does that.
 4. Tick CURRENT.md as work completes, not at the end — sessions die without warning.
 5. Every choice the user must make is a multiple-choice question with a recommendation, asked
-   in-session. Batch them in CURRENT.md §Open questions; `ASK:` must reach 0 before /wrap.
+   in-session. Every option carries numbers measured from this repo — its cost and the delta
+   against the recommended one — never a silent estimate. Every region you build, you render
+   and show as a picture for the user to grade; a drawing of what you think the code does is
+   not one. Batch them in CURRENT.md §Open questions; `ASK:` hits 0 before /wrap.
 6. Writing to an ask-first file without asking is a defect. Say what you want to change, wait.
 7. RULES.md is the user's file. A `User -> Claude` line there outranks anything here. A rule
    the user wants enforced on *every* request belongs in this file — offer to add it.
@@ -73,6 +81,7 @@ A new file under memory/ with no row here is a defect: add the row, or do not ad
 
 ## §CAPS
 CLAUDE.md 85 · PLAN 120 · STAGES 80 · CURRENT 150 · FACTS 90 · DECISIONS 80 · SESSION 50 ·
-RULES 40 · SOURCE 90 · DESIGN 140 · README 200 · each file in done/ 150
+RULES 40 · SOURCE 90 · DESIGN 140 · README 200 · PROFILE 40 · PROFILE-PLAN 90 ·
+each file in done/ 150
 
 Count: `Get-ChildItem CLAUDE.md, README.md, memory\*.md | % { "{0,4} {1}" -f (Get-Content $_ | Measure-Object -Line).Lines, $_.Name }`
