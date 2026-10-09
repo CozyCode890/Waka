@@ -9,42 +9,45 @@ HARD RULE : before dropping the third block, promote anything still true into FA
 
 # Sessions
 
-## 2026-10-08 — s09 · S01-T01..T12: the reactor, the Mica window, the hidden-test harness
-- Three commits, 11 tests green, nothing ever on screen. Reactor is `core > app > dist`; `core`
-  declares no JavaFX, so `import javafx.*` there fails to compile rather than failing review.
-- Versions written once, in the root pom. JUnit stays 5.14.4 though Central is at 6.1.3: TestFX
-  4.0.18 predates JUnit 6 and declares no Jupiter at all, and the harness it underpins is
-  T11/T12's own deliverable — build the detector before changing what it detects.
-- One UNIFIED stage, Mica via `FindWindowW` only (`--add-exports` gone, D-034). Theme reads
-  `AppsUseLightTheme` through FFM `RegGetValueW`, cross-checked in a test against `reg.exe`.
-- T09: all thirteen AtlantaFX token names DESIGN.md guessed were RIGHT; the caveat is now a check.
-- T10 hit two JavaFX walls, both now FACTS lines: §Geometry became `waka.app.Geometry` in Java,
-  and §Type's `.06em` tracking is DROPPED — user shown both renderings at 11px and 4x (§Ledger).
-- Two defects earned their tests: `waka.css` was inert because the root carried no theme class
-  when `show()` first applied it; and `FxToolkit.registerPrimaryStage()` shows a stage of its own,
-  which broke `initStyle(UNIFIED)` and was itself ON SCREEN. T12 now checks every window.
-- Trap: this session's first read of CURRENT.md was a snapshot at 8c730b3, four commits stale.
-- NEXT: S01-T13 shell skeleton — caption 32 · rail 48 RIGHT · side 260 · status 22 · doc centre.
+## 2026-10-09 — s11 · memory gains a seventh dimension: PROFILE.md, who the user is
+- S01 paused at the user's word at 15/32; nothing under app\ touched. One commit, 1c9f757.
+- Asked for a memory dimension holding language, character and thinking habits — planned, then
+  staged, then split into tasks like the Java side. 16 questions asked, D-038..D-041 recorded.
+- Why §Always rides the SessionStart hook (D-005 built it for state surviving compaction): every
+  other memory file is row-gated — right for a fact, useless for a voice, since `trivial` reads none.
+- Measurement killed the obvious option: a 12-line §VOICE block in CLAUDE.md plus its §AUTHORITY
+  row and §CAPS entry is 14 lines against 13 of headroom. CLAUDE.md is now 78/85.
+- No §RULES line spent — D-037 settled that a §ROUTER or §AUTHORITY row is not "ADD a rule"; and
+  §RULES 5's CURRENT.md batching never bound, since all 16 were answered in-session, ASK still 0.
+- PROFILE.md ships 34/40 with §Retracted ALREADY non-empty: P-004 was Claude's own read, "show
+  the artifact INSTEAD of explaining", rejected the same hour and corrected by P-005 — both.
+- Wrong twice: the P-lines were stamped s10, but s10 is the PREVIOUS session's uncommitted wrap
+  — now s11; and §Always's second bullet was §RULES 5 restated, so paid for twice.
+- NEXT: M00-T09, open a session and confirm the boot output carries §Always; then T10, a
+  `trivial` reply graded against it. FACTS.md is OVER cap with a drop proposal pending.
 
-## 2026-10-08 — s08 · Repo made public: README, LICENSE, eol, and a lock on README
-- S01 untouched at the user's call, still 0/32. This session only made the repo publishable.
-- `origin` = git@github.com:CozyCode890/Waka.git, `main` pushed, repo confirmed PUBLIC by `gh`.
-  memory\ is public by the user's explicit intent, not by oversight.
-- README.md is Vietnamese while the rest of the repo stays English (D-036) — prose carries no
-  identifier for a later grep, which is all D-003 and D-023 were protecting.
-- Its opening says plainly that no app exists yet and only spike\ runs. That is the line most
-  likely to go stale: it must come out the session S01 produces a launchable image.
-- LICENSE is verbatim GPL-3.0 copied from `C:\Program Files\Weka-3-9-6\COPYING` and hash-matched
-  against it — nothing downloaded, no clause written from memory.
-- No ROUTER row could write a README: it needs PLAN + STAGES + a file under done\ at once, and
-  every row banned done\. Hence the `docs` row, and a §AUTHORITY row for README.md instead of a
-  §RULES rule (which costs deleting one). Every change asks first, no "stage closed" exemption (D-037).
-- .gitignore already kept memory\ and ignored .vscode\, so nothing was rewritten. Of five added
-  rules the one that matters is `assets/audio/*`: D-026's mp3 would otherwise be staged, and a
-  copyrighted master inside a public GPLv3 repo poisons the whole distribution.
-- .gitattributes pins eol — text LF, `*.cmd`/`*.bat` CRLF. `renormalize` changed zero bytes, so
-  it was free now and a whole-codebase diff after S01. I first blamed "the index stores LF"; git
-  always does, and the defect was checkout depending on each clone's core.autocrlf.
-- §CAPS gained `README 200`; the count command had to gain README.md too, or the number counts
-  nothing. FACTS lost its one occurrence of the Windows account name.
-- NEXT: S01-T01 — root `pom.xml`, modules `core app dist`, release 25, versions pinned once.
+## 2026-10-09 — s10 · S01-T13..T15, and a rule that changed how UI gets graded
+- 15/32, 29 tests green, nothing ever on screen. Shell frame, rail, document tabs.
+- The session's real output is a METHOD. Asked for numbers on every choice, then corrected:
+  "visualize" meant render THE REGION, not a chart. §RULES 5 now says every region built is
+  rendered to a picture to be graded, and a drawing of what you think the code does is not one.
+  `ShellSnapshot` uses `Scene.snapshot` on the off-desktop window, so D-030 is never touched.
+- That unblocked grading UI with no mockup at all: DESIGN §Ledger rows `rail` and `doctabs` are
+  the first verdicts in this project taken off the running application. W1 only covered shape.
+- Two `[gotcha]` lines promoted today govern everything still to be built: 125% DPI snapping,
+  and `FontIcon.setIconSize()` losing to AtlantaFX's stylesheet.
+- Verified rather than assumed, and both would have failed: Feather's Java constant is
+  `DATABASE`, not `FTH_DATABASE` (`fth-*` is the CSS name); and 20px set in Java came out 18.
+- Abandoned, each for a real reason: an unmanaged accent bar positioned by hand (a StackPane
+  does not align unmanaged children) — now a VBox row that always reserves 2px and toggles
+  `visible`, so no label ever shifts; a one-line expression picking the next active tab on
+  close (wrong when closing the LAST of three) — now three written-out cases with a test;
+  and asserting the unsaved dot and close X share an exact centre (a StackPane centres two
+  differently sized children and snaps each, so 0.6px apart is the floor, not a defect).
+- Wrong twice, corrected in place: §CAPS counts with `Measure-Object -Line`, which SKIPS blank
+  lines; and CURRENT.md was not over cap before this session — my own T13 note pushed it over.
+- Ikonli is in app\pom.xml. `mvnw -pl app` alone fails on the uninstalled waka-core, not on
+  Ikonli — build the whole reactor.
+- NEXT: S01-T16, the segmented bar. It is the first screen with a real UI string, so D-024
+  forces T26's `ResourceBundle` to come forward with it — mechanism first, never hard-coded
+  words with a promise to extract them. Then T17-T20, and the user looks at the whole layout.

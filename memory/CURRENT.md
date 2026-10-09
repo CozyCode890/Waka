@@ -34,11 +34,9 @@ tabs open and close around a placeholder. Apply/Stop and the option string are d
       `javafx.*` import cannot compile. Declares weka-stable + commons-compress (D-033).
 - [x] S01-T04 `app`: JavaFX + AtlantaFX, depends on `core`. `dist`: packaging only, no sources.
 
-Reactor built, order `waka > core > app > dist`, `--ignored` named no wrapper file. Versions FACTS
-had not fixed, resolved against Central: Ikonli `12.4.0`, JUnit `5.14.4`, TestFX `4.0.18`,
-commons-compress `1.28.0`; plugins compiler `3.14.0` (4.x still beta), surefire `3.6.0`, wrapper
-`3.3.4`, javafx `0.0.8`. JUnit stays on 5 though Central is at 6.1.3 — asked, answered, reason in
-the root pom. `org.osgi.core` excluded from testfx-core. Two findings promoted to FACTS.
+Reactor built, order `waka > core > app > dist`, `--ignored` named no wrapper file. Every version
+FACTS had not fixed is resolved AND reasoned in the root pom itself, which is the source of truth
+for them; `org.osgi.core` excluded from testfx-core; two findings promoted to FACTS.
 
 ### The window and the material
 - [x] S01-T05 `app` main class: one `StageStyle.UNIFIED` stage. DWM sequence lifted from
@@ -54,12 +52,10 @@ the root pom. `org.osgi.core` excluded from testfx-core. Two findings promoted t
 - [x] S01-T10 `waka.css` over AtlantaFX: every §Geometry and §Colour token as a CSS variable,
       in four combinations — light/dark × Mica on/off. No webfont (§Type).
 
-T09: all 13 guessed names were RIGHT; §Colour's caveat is now a verification, `--cls1..3` maps to
-`-color-chart-1..3`, two §Ledger rows record it, base theme Primer.
-T10 asks for two things JavaFX cannot do (see FACTS), both now settled: §Geometry is
-`waka.app.Geometry` in Java rather than CSS, and §Type's `.06em` panel-header tracking is DROPPED
-— shown to the user at size and at 4x, dropped on their call, superseded in §Ledger with the
-reason. §Colour is complete and all four combinations are proven by test.
+T09: all 13 guessed names were RIGHT, so §Colour's caveat is now a verification; `--cls1..3` maps
+to `-color-chart-1..3`, base theme Primer, two §Ledger rows record it.
+T10: the two things JavaFX cannot do are settled in FACTS and §Ledger — §Geometry is Java, not
+CSS, and §Type's .06em tracking is dropped. §Colour is complete, four combinations proven by test.
 
 ### The hidden-test harness — build it before the layout, not after
 - [x] S01-T11 JUnit 5 + TestFX. The stage is created at -4000,-4000 and is never visible
@@ -67,32 +63,27 @@ reason. §Colour is complete and all four combinations are proven by test.
 - [x] S01-T12 One smoke test that fails loudly if the harness ever starts a visible window, so
       the rule is enforced by the build and not by memory.
 
-8 tests green, nothing on screen. `OffScreenApplicationTest` launches the REAL `WakaApplication`,
-so the tests drive the production startup path rather than one written for tests. The TestFX trap
-it hit is now a FACTS line. T12 checks every window in `Window.getWindows()`, not only Waka's —
-because the first thing it caught was TestFX's own visible stage — and a third test proves the
-guard answers YES for a window at the screen's origin, since a guard that has only ever reported
-"nothing to see" has not been shown to work.
-Proven by test, not by eye: all four DWM calls return S_OK on an off-screen UNIFIED stage; the
-four combinations each reach both the stylesheet and the native window; `RegGetValueW` through
-FFM agrees with `reg.exe` on `AppsUseLightTheme`; and `ColourTokenTest` reads the computed fill
-off a real node, so §Colour is proven to ARRIVE and not merely to be written down.
-That third test earned itself immediately. The first `waka.css` looked correct and was inert:
-`stage.show()` is when JavaFX first applies a scene stylesheet, and the root did not carry
-`theme-dark` yet, so no `-waka-*` token was defined and every rule using one died with "String
-cannot be cast to Paint" — logged as a warning, swallowed, window painted unstyled. The style
-classes now go on BEFORE `show()`; `applyStylesheet` and `applyWindowMaterial` are split because
-only the second needs a window handle. Promote this to FACTS at /wrap: FACTS is at 90/90 and has
-no room today. Remaining build noise, benign: JavaFX warns that it was loaded from an unnamed
+Nothing on screen. `OffScreenApplicationTest` launches the REAL `WakaApplication`, so the tests
+drive the production startup path rather than one written for tests; the TestFX trap it hit is now
+a FACTS line. T12 checks every window in `Window.getWindows()`, not only Waka's — the first thing
+it caught was TestFX's own visible stage — and a third test proves the guard answers YES for a
+window at the origin, because a guard that has only ever said "nothing to see" is not proven.
+Proven by test, not by eye: four DWM calls return S_OK on an off-screen UNIFIED stage; the four
+combinations each reach both the stylesheet and the native window; `RegGetValueW` through FFM
+agrees with `reg.exe`; and `ColourTokenTest` reads the computed fill off a real node.
+That third test earned itself immediately — the inert-stylesheet trap it found is now FACTS's
+`Stage.show()` line, and `applyStylesheet` / `applyWindowMaterial` are split because only the
+second needs a window handle. Benign build noise: JavaFX warns it was loaded from an unnamed
 module, which is what provided scope on the test classpath means; T27's jlink image fixes it.
-NOT proven: that any of it LOOKS right. That needs the screen, and it is T29's job.
+NOT proven here: that any of it LOOKS right. T13's `ShellSnapshot` answers that for shape and
+colour without the screen; Mica itself and the native caption still need T29 and permission.
 
 ### The layout
-- [ ] S01-T13 Shell skeleton: native caption 32px (not ours), rail 48px on the RIGHT, side panel
+- [x] S01-T13 Shell skeleton: native caption 32px (not ours), rail 48px on the RIGHT, side panel
       260px, status bar 22px, document area centre. Rail side swappable by setting (D-013).
-- [ ] S01-T14 Rail: Datasets · Search · Runs · Packages, Settings pinned bottom, 20px icon
+- [x] S01-T14 Rail: Datasets · Search · Runs · Packages, Settings pinned bottom, 20px icon
       centred, active mode a 2px accent bar on the INNER edge (G-002, G-003).
-- [ ] S01-T15 Document tabs 35px: 2px accent on the TOP edge, `--card` fill when active, unsaved
+- [x] S01-T15 Document tabs 35px: 2px accent on the TOP edge, `--card` fill when active, unsaved
       dot becoming the close X on hover (G-005, G-006). Holds a placeholder in S01.
 - [ ] S01-T16 Segmented bar 32px, the six Explorer words in full, never shortened, scrolls
       horizontally when narrow (G-007).
@@ -104,6 +95,22 @@ NOT proven: that any of it LOOKS right. That needs the screen, and it is T29's j
       dataset plus a heap meter. The heap meter is real in S01 (G-012).
 - [ ] S01-T20 Undo toast bottom right above the status bar, auto-dismissing (G-015). Nothing in
       this app asks "are you sure?".
+
+T13 five regions, T14 rail, T15 document tabs — 29 tests green. `ShellSnapshot` writes what the
+application actually RENDERED to `app\target\shell-review\*.png` via `Scene.snapshot`, whole-window
+and magnified 4x, working on the off-desktop window: a region is looked at without anyone's screen
+being taken (D-030). §RULES 5 requires it per region, and DESIGN §Ledger's `rail` row is the first
+verdict in this project graded with no mockup at all. `ColourTokenTest` has retargeted off the
+placeholder onto the rail indicator (--accent) and the active tab (--card), as T13 promised.
+PROMOTE AT /wrap, two gotchas: (1) 120 DPI here (125%), so JavaFX's grid is 0.8px and every region
+rounds UP to a whole device pixel — 35, 34, 26, 22 and the 2px bar gain up to 0.4px; 48, 260, 40,
+224, 32, 28, 20 land exactly. Graded 2026-10-09 to keep the crisp edge; the reasoning and the
+rejected alternative are in `OffScreenApplicationTest.widthAsDrawn`. (2) `FontIcon.setIconSize()`
+loses to any stylesheet and AtlantaFX sets `-fx-icon-size: 18`, so icon sizes live in `waka.css` —
+like §Type's font sizes, unlike §Geometry's widths. Feather's Java constant is `DATABASE`, not
+`FTH_DATABASE`; `fth-*` is the CSS name only.
+UNGRADED, waiting on the picture: tab padding 10px, label-to-mark gap 8px, the mark cell at 14px,
+and the fact that nothing divides one tab from the next or the strip from the content below.
 
 ### Driving it
 - [ ] S01-T21 Command registry: every action is a named command with an id and a language-pack
@@ -139,30 +146,25 @@ NOT proven: that any of it LOOKS right. That needs the screen, and it is T29's j
 ## Files to touch
 Written so far: the root pom, the wrapper's three files, all three module poms,
 `core\...\package-info.java`, and in `app` — `WakaApplication` `MicaWindow` `ThemeService`
-`WindowsApi` `Geometry` + `waka.css` + the two test classes and their `OffScreenApplicationTest`.
-Two files the plan below did not name: `WindowsApi` (the FFM linking, which MicaWindow and
-ThemeService would otherwise each copy) and `Geometry` (because §Geometry cannot be CSS).
+`WindowsApi` `Geometry` `shell\{ShellFrame,RailSide,Rail,RailMode,DocumentTabs,DocumentTab}` +
+`waka.css` + seven test classes on `OffScreenApplicationTest`, which holds the shared geometry
+helpers. Six the plan did not name: `WindowsApi`, `Geometry`, `shell\{RailSide,RailMode,
+DocumentTab}`, `ShellSnapshot` (§RULES 5).
 
-    pom.xml · mvnw · mvnw.cmd · .mvn\wrapper\maven-wrapper.properties
-    core\pom.xml  core\src\main\java\waka\core\{settings,keymap,commands,text}\*.java
-    app\pom.xml   app\src\main\java\waka\app\{WakaApplication,MicaWindow,ThemeService,
-                                              WindowsApi,Geometry}.java
-                  app\src\main\java\waka\app\shell\{Rail,SidePanel,DocumentTabs,SegmentedBar,
-                                                    Toolbar,BottomPanel,StatusBar,UndoToast}.java
-                  app\src\main\java\waka\app\palette\CommandPalette.java
-                  app\src\main\resources\waka\app\{waka.css,strings.properties,keymap-default.json}
-                  app\src\test\java\waka\app\...  (TestFX, off-screen)
-    dist\pom.xml · dist\jpackage.ps1
+Still to write, from the original plan:
+    core\src\main\java\waka\core\{settings,keymap,commands,text}\*.java
+    app\src\main\java\waka\app\shell\{SidePanel,SegmentedBar,Toolbar,BottomPanel,StatusBar,
+                                      UndoToast}.java · palette\CommandPalette.java
+    app\src\main\resources\waka\app\{strings.properties,keymap-default.json} · dist\jpackage.ps1
 Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURCE.md.
 
 ## Open questions
 None open.
 
-Answered 2026-10-08, this session: JUnit stays on 5.14.4 rather than 6.1.3, because TestFX 4.0.18
+Answered in s09: JUnit stays on 5.14.4 rather than 6.1.3, because TestFX 4.0.18
 predates JUnit 6 and the harness it underpins is T11/T12's own deliverable. §Type's panel-header
 tracking is dropped (§Ledger `type`). ThemeService reads the registry through FFM `RegGetValueW`,
 in the same style as the DWM calls, rather than spawning `reg query` on every window focus.
 
-Answered in s07: the default accent stays DESIGN's locked `#4CC2FF` dark / `#005FB8` light,
-because the Windows accent often fails contrast against `--card` and would hand the OS control of
-whether this app is readable; and icons are Ikonli + Feather (D-035).
+Answered in s07, and both recorded with their reasons in D-035: the default accent stays DESIGN's
+locked pair rather than following Windows, and icons are Ikonli + Feather.

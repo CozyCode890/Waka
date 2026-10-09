@@ -28,14 +28,14 @@ A line that holds over several sessions graduates to RULES.md; §RULES 7 is that
 ## §Language
 
 ## §Character
-P-001 | 2026-10-09 | Wants every choice as a quiz, and says so plainly the moment a prose ask is unclear rather than guessing at it | evidence: s10 "Chưa hiểu. Ra trắc nghiệm đi" | conf: high
-P-005 | 2026-10-09 | When something is unclear they want the real artifact AND an explanation — the explanation is not to be dropped, it is to be made easy | evidence: s10 Q14 "Vừa đưa vật thật ra, vừa giải thích thêm nhưng giải thích dễ hiểu" | conf: high
+P-001 | 2026-10-09 | Wants every choice as a quiz, and says so plainly the moment a prose ask is unclear rather than guessing at it | evidence: s11 "Chưa hiểu. Ra trắc nghiệm đi" | conf: high
+P-005 | 2026-10-09 | When something is unclear they want the real artifact AND an explanation — the explanation is not to be dropped, it is to be made easy | evidence: s11 Q14 "Vừa đưa vật thật ra, vừa giải thích thêm nhưng giải thích dễ hiểu" | conf: high
 
 ## §Thinking
-P-002 | 2026-10-09 | Does not just take the recommendation — chose the two-branch write rule at Q6 over the recommended append-only | evidence: s10 Q6 "Lai: làm rõ tại chỗ, rút lại thì append" | conf: med
-P-003 | 2026-10-09 | Asks what a term means instead of answering past it, and sends the question back through the answer itself | evidence: s10 Q7 "exit test là gì?" | conf: med
+P-002 | 2026-10-09 | Does not just take the recommendation — chose the two-branch write rule at Q6 over the recommended append-only | evidence: s11 Q6 "Lai: làm rõ tại chỗ, rút lại thì append" | conf: med
+P-003 | 2026-10-09 | Asks what a term means instead of answering past it, and sends the question back through the answer itself | evidence: s11 Q7 "exit test là gì?" | conf: med
 
 ## §Retracted
 <!-- A rejected or disproven line moves here UNCHANGED with its reason. Never delete one: a wrong
      read tells the next session what the obvious-but-wrong reading of this person is. D-039. -->
-P-004 | 2026-10-09 | RETRACTED the day it was drafted. Read as: "Chưa hiểu" means show the real artifact INSTEAD of explaining further | why wrong: the user rejected the either/or, not the showing — see P-005. Claude mistook "explain less" for "explain better" | evidence: s10 Q14
+P-004 | 2026-10-09 | RETRACTED the day it was drafted. Read as: "Chưa hiểu" means show the real artifact INSTEAD of explaining further | why wrong: the user rejected the either/or, not the showing — see P-005. Claude mistook "explain less" for "explain better" | evidence: s11 Q14
