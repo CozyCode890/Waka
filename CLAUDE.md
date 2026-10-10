@@ -11,8 +11,8 @@ stage:   2/7 S01 PAUSED  # 15/32 (T01-T15), COMMITTED at b9130f5; resumes at T16
 mtrack:  2/4 M01 CURRENT # 10/10 tasks DONE, yet BOTH exit tests FAILED 2026-10-10: cannot close
 design:  W1 done         # W2 due S02; §Ledger `rail` is the first verdict graded with no mockup
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    M01 retest: build a baseline-FILTERED item set per §Recipes, re-run both exit tests.
-ASK:     3               # exit test 2's prompt 3; PROFILE-PLAN at cap; whether to push s13's commits
+NEXT:    Exit test 1 needs a new INSTRUMENT, not a new set — set 2's baseline itself scored 10/10.
+ASK:     2               # exit test 1's instrument; T09's blind pick is UNGRADED, key still sealed
 updated: 2026-10-10
 ```
 
@@ -58,11 +58,16 @@ A new file under memory/ with no row here is a defect: add the row, or do not ad
 2. Never grep the repo for something SOURCE.md already indexes.
 3. Never regenerate a stage that is not the current or next one. Only /stage does that.
 4. Tick CURRENT.md as work completes, not at the end — sessions die without warning.
-5. Every choice the user must make is a multiple-choice question with a recommendation, asked
-   in-session. Every option carries numbers measured from this repo — its cost and the delta
-   against the recommended one — never a silent estimate. Every region you build, you render
-   and show as a picture for the user to grade; a drawing of what you think the code does is
-   not one. Batch them in CURRENT.md §Open questions; `ASK:` hits 0 before /wrap.
+5. A DIRECTION choice is the user's: a class, package or dependency added or deleted; a public
+   signature another module calls, or anything crossing core/app/dist; a LOCKED number or a
+   §Ledger verdict; a "Later" item pulled into v1. Each is a multiple-choice question with a
+   recommendation, asked in-session, every option carrying numbers measured from this repo —
+   cost and the delta against the recommended one, never a silent estimate. Batch them in
+   CURRENT.md §Open questions; `ASK:` 0 before /wrap. Everything smaller you decide yourself
+   and report after: a rename, a comment, a test, a private helper, a pick between two
+   implementations with one public surface and no graded number. §AUTHORITY still outranks this
+   — a one-character fix to an ask-first file still asks. And every region you build, you render
+   and show as a picture to grade; a drawing of what you think the code does is not one.
 6. Writing to an ask-first file without asking is a defect. Say what you want to change, wait.
 7. RULES.md is the user's file. A `User -> Claude` line there outranks anything here. A rule
    the user wants enforced on *every* request belongs in this file — offer to add it.
