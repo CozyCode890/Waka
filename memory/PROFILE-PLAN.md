@@ -95,7 +95,8 @@ stripped, options rewritten to one neutral form of similar length so neither wor
 leaks the answer. Then FILTER: a cold agent holding NO PROFILE.md answers the candidates and only
 the ones it gets WRONG survive, so every graded item measures the file, not general priors. Bar:
 the profile-holding agent takes >=4 of 5 survivors; the baseline is the null, never chance. Name
-no answer here — the old recipe spelled out both trap pairs and disqualified every reader.
+no answer here — the old recipe spelled out both trap pairs and disqualified every reader. A new
+set EXCLUDES every D-line a P-line cites, else the file is graded on itself: 25 remain.
 Exit test 2 — prompts "s01 giờ sao rồi" · "giải thích cái rail đi" · "nên làm segmented bar trước
 hay bottom panel trước". Controls FIRST from a session that has not read §Language, variants
 second, user picks blind with the order coin-flipped per pair. Pass = §Language wins all three.
