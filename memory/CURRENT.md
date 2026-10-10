@@ -151,8 +151,7 @@ Still to write, from the original plan:
 Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURCE.md.
 
 ## Open questions
-1. FACTS.md is 94/90 and /wrap step 2 will demand it. §AUTHORITY makes editing or deleting an
-   existing fact ask-first, so consolidating it needs the user's yes — merge which lines?
+None open.
 
 Answered in s14: BOTH of M01's exit tests are RETIRED on the user's yes and M01 is CLOSED on its
 goal alone — 8 live P-lines across all three sections, each carrying evidence. Test 1's instrument
@@ -160,7 +159,9 @@ could not discriminate; test 2 failed twice and its own key showed read-depth (v
 calls against the control's 19) predicting both outcomes without §Language doing anything. The
 pick and key files survive in s13's scratchpad, which is Windows temp and not git-tracked. M01's
 task detail and exit test 1's recipe are retired into closed summaries, PROFILE-PLAN 90 -> 72,
-leaving 18 lines for M02's detail — which only /stage may write (§RULES 3).
+leaving 18 lines for M02's detail — which only /stage may write (§RULES 3). FACTS.md is back to
+90/90: s13's four proposed drops were taken with the user's yes, each checked first against where
+its content still lives, and the §Promoted entry records that it happened.
 
 Answered in s09: JUnit stays on 5.14.4 rather than 6.1.3, because TestFX 4.0.18
 predates JUnit 6 and the harness it underpins is T11/T12's own deliverable. §Type's panel-header

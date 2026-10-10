@@ -6,14 +6,14 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 
 ## §STATE
 ```
-phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
+phase:   DETAILING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
 stage:   2/7 S01 PAUSED  # 15/32 (T01-T15), COMMITTED at b9130f5; resumes at T16 once M03 closes
-mtrack:  3/4 M02 CURRENT # M01 CLOSED 2026-10-10 on its goal; both its exit tests retired, 0 passed
+mtrack:  3/4 M02 CURRENT # M01 CLOSED 2026-10-10 on its goal; both exit tests retired, 0 ever passed
 design:  W1 done         # W2 due S02; §Ledger `rail` is the first verdict graded with no mockup
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    /stage to write M02's detail — PROFILE-PLAN is 72/90 after the close, 18 lines of room.
-ASK:     1               # FACTS.md is 94/90 and consolidating it is ask-first (§AUTHORITY)
-updated: 2026-10-10
+NEXT:    Run /stage to write M02's task detail — PROFILE-PLAN is 72/90, 18 lines of room for it.
+ASK:     0               # CURRENT.md §Open questions reads "None open."; 9 commits still unpushed
+updated: 2026-10-11
 ```
 
 ## §ROUTER
