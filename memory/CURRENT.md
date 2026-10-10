@@ -102,15 +102,7 @@ and magnified 4x, working on the off-desktop window: a region is looked at witho
 being taken (D-030). §RULES 5 requires it per region, and DESIGN §Ledger's `rail` row is the first
 verdict in this project graded with no mockup at all. `ColourTokenTest` has retargeted off the
 placeholder onto the rail indicator (--accent) and the active tab (--card), as T13 promised.
-PROMOTE AT /wrap, two gotchas: (1) 120 DPI here (125%), so JavaFX's grid is 0.8px and every region
-rounds UP to a whole device pixel — 35, 34, 26, 22 and the 2px bar gain up to 0.4px; 48, 260, 40,
-224, 32, 28, 20 land exactly. Graded 2026-10-09 to keep the crisp edge; the reasoning and the
-rejected alternative are in `OffScreenApplicationTest.widthAsDrawn`. (2) `FontIcon.setIconSize()`
-loses to any stylesheet and AtlantaFX sets `-fx-icon-size: 18`, so icon sizes live in `waka.css` —
-like §Type's font sizes, unlike §Geometry's widths. Feather's Java constant is `DATABASE`, not
-`FTH_DATABASE`; `fth-*` is the CSS name only.
-UNGRADED, waiting on the picture: tab padding 10px, label-to-mark gap 8px, the mark cell at 14px,
-and the fact that nothing divides one tab from the next or the strip from the content below.
+Graded 2026-10-09 — see §Ledger `doctabs` for all four numbers and the refused vertical rules.
 
 ### Driving it
 - [ ] S01-T21 Command registry: every action is a named command with an id and a language-pack
@@ -159,7 +151,16 @@ Still to write, from the original plan:
 Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURCE.md.
 
 ## Open questions
-None open.
+1. FACTS.md is 94/90 and /wrap step 2 will demand it. §AUTHORITY makes editing or deleting an
+   existing fact ask-first, so consolidating it needs the user's yes — merge which lines?
+
+Answered in s14: BOTH of M01's exit tests are RETIRED on the user's yes and M01 is CLOSED on its
+goal alone — 8 live P-lines across all three sections, each carrying evidence. Test 1's instrument
+could not discriminate; test 2 failed twice and its own key showed read-depth (variant 11 tool
+calls against the control's 19) predicting both outcomes without §Language doing anything. The
+pick and key files survive in s13's scratchpad, which is Windows temp and not git-tracked. M01's
+task detail and exit test 1's recipe are retired into closed summaries, PROFILE-PLAN 90 -> 72,
+leaving 18 lines for M02's detail — which only /stage may write (§RULES 3).
 
 Answered in s09: JUnit stays on 5.14.4 rather than 6.1.3, because TestFX 4.0.18
 predates JUnit 6 and the harness it underpins is T11/T12's own deliverable. §Type's panel-header

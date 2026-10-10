@@ -8,11 +8,11 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 ```
 phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
 stage:   2/7 S01 PAUSED  # 15/32 (T01-T15), COMMITTED at b9130f5; resumes at T16 once M03 closes
-mtrack:  2/4 M01 CURRENT # 10/10 tasks DONE, yet BOTH exit tests FAILED 2026-10-10: cannot close
+mtrack:  3/4 M02 CURRENT # M01 CLOSED 2026-10-10 on its goal; both its exit tests retired, 0 passed
 design:  W1 done         # W2 due S02; §Ledger `rail` is the first verdict graded with no mockup
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    Exit test 1 needs a new INSTRUMENT, not a new set — set 2's baseline itself scored 10/10.
-ASK:     2               # exit test 1's instrument; T09's blind pick is UNGRADED, key still sealed
+NEXT:    /stage to write M02's detail — PROFILE-PLAN is 72/90 after the close, 18 lines of room.
+ASK:     1               # FACTS.md is 94/90 and consolidating it is ask-first (§AUTHORITY)
 updated: 2026-10-10
 ```
 
