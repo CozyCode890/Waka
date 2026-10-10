@@ -7,13 +7,13 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 ## §STATE
 ```
 phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
-stage:   2/7 S01 PAUSED  # 15/32 (T01-T15); paused 2026-10-09; resumes at T16 once M03 closes
-mtrack:  2/4 M01 CURRENT # 5/10 (T01-T05). M00 closed 2026-10-09, both tests graded. D-042, D-043
+stage:   2/7 S01 PAUSED  # 15/32 (T01-T15), COMMITTED at b9130f5; resumes at T16 once M03 closes
+mtrack:  2/4 M01 CURRENT # 10/10 tasks DONE, yet BOTH exit tests FAILED 2026-10-10: cannot close
 design:  W1 done         # W2 due S02; §Ledger `rail` is the first verdict graded with no mockup
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    Open a FRESH session, read ONLY PROFILE.md, run §Recipes' ten items — M01-T06, bar >=7/10.
-ASK:     0               # CURRENT.md §Open questions reads "None open", re-checked at s12's /wrap
-updated: 2026-10-09
+NEXT:    M01 retest: build a baseline-FILTERED item set per §Recipes, re-run both exit tests.
+ASK:     3               # exit test 2's prompt 3; PROFILE-PLAN at cap; whether to push s13's commits
+updated: 2026-10-10
 ```
 
 ## §ROUTER

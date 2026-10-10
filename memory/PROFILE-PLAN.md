@@ -55,46 +55,47 @@ depends   : M02
 status    : TODO
 
 ## M00 — closed 2026-10-09, task detail retired per D-004
-Produced PROFILE.md (36/40, five sections, §Retracted non-empty from day one), its §AUTHORITY and
-§CAPS rows, the `profile` §ROUTER row, and print-state.ps1's Get-Section printing §Always at boot.
-Both exit tests were graded in s12, the second by the user on a real `trivial` reply.
-Learned, and it governs M02: bullet 1 passed exit test 2 while proving NOTHING — a Vietnamese
-reply happens by mirroring anyway. Only bullet 2, the one carrying numbers, discriminated at all.
-
-## Found while building M00
-A §Always bullet must be absent from CLAUDE.md and RULES.md, or the session pays for it twice.
-The first draft's second bullet was §RULES 5 restated, caught only on re-reading. Now a rule in
-PROFILE.md's §Always comment — and narrowed by D-042 once M01's citation rule exposed bullet 1
-as the one bullet resting on no observation: RULES.md is cold/kickoff only, so deleting it would
-have left `trivial` and `where` with no Vietnamese instruction at all.
+Produced PROFILE.md (36/40), its §AUTHORITY and §CAPS rows, the `profile` §ROUTER row, and
+print-state.ps1 printing §Always at boot; both exit tests graded in s12. Lesson M01 confirmed
+twice: bullet 1 passes while proving NOTHING; D-042 alone keeps it. Ban now in §Always' comment.
 
 ## M01 — tasks
-T01 | DONE 2026-10-09 | §Language seeded from s12's own verbatim — P-006, P-007; P-002 and P-003 sharpened to `high`
-T02 | DONE 2026-10-09 | D-043 admits `evidence: D-NNN`; the format line and HARD RULE were folded to carry it at 0 net lines
-T03 | DONE 2026-10-09 | D-042 narrows the §Always duplication ban; bullets 2 and 3 now cite P-002 and P-005
-T04 | DONE 2026-10-09 | exit test 1 given a regenerable recipe and a real bar — §Recipes below
-T05 | DONE 2026-10-09 | exit test 2 given a protocol with controls-first and two routes to a virgin session — §Recipes below
-T06 | run exit test 1 in a FRESH session reading only PROFILE.md. Record the score AND which items missed
-T07 | write the two held lines below only if T06's misses are the gap they fill; otherwise rewrite them from what actually missed
-T08 | capture exit test 2's three controls from a row that never reads the full PROFILE.md — `trivial`, `where`, `edit`, `debug`
-T09 | run the three variants, then the user's blind pick; a pair they cannot tell apart is a FAIL, not a tie
-T10 | §Character from D-lines now that D-043 allows it — §Character holds 2 lines against 37 decisions
+T01-T05 | DONE 2026-10-09 | §Language seeded from s12 verbatim (P-006, P-007), P-002/P-003 to
+`high`; D-043 admits `evidence: D-NNN`, D-042 narrows the §Always duplication ban, both at 0 net
+lines; bullets 2 and 3 cite their P-lines; both exit tests given a recipe and a bar — §Recipes
+T06 | DONE 2026-10-10 | exit test 1: 6/10 against bar 7 → FAIL. Missed items 2,3,6,8 = D-013,
+D-015, D-026, D-032, all four self-declared guesses while all six confident answers were right. A
+cold agent holding NO PROFILE.md scored 5/10, so the file's measured worth is ONE item — D-036,
+won only because the file contains Vietnamese at all, which is §Always bullet 1 again
+T07 | DONE 2026-10-10 | rewrite branch: P-008 and P-009 touch none of the four misses, and three
+dimensions cover all four → P-013, P-015, P-017. P-008 and P-009 dropped unwritten
+T08 | DONE 2026-10-10 | three controls from a cold context carrying §Always but not §Language
+T09 | DONE 2026-10-10 | blind pick: §Language won pair 1, LOST pair 2, pair 3 a tie → FAIL
+T10 | DONE 2026-10-10 | §Character from D-lines: P-013 written, P-011 held, four candidates unused
 
-Held, not rejected. Writing these before T06 runs would pre-fill the answer to the test that
-measures them. The verbatim supply is why they are thin: four sentences from s11, one word from
-s10, four from s12, because SESSION.md keeps two blocks and PARAPHRASES them. Hence D-043.
-P-008 held | Navigates by stage coordinate, not feature name — asks "tới T mấy", never "is the segmented bar next"; a status answer with no T or stage number has not answered | evidence: s12 "nên làm từ t10 đến t mấy trong phiên này là tốt nhất?" | conf: high
-P-009 held | Asks for the single best answer, then overrides the scope upward in the very next turn — a recommendation is the floor to argue past, not the answer; sharpens P-002 | evidence: s12 "...tốt nhất?" then "oke vậy làm hết m01 luôn đi" | conf: med
+## Both exit tests FAILED on 2026-10-10, and the failures ARE M01's finding
+Exit test 1 had the wrong null: 3.03 is chance, but a profile-less agent scores 5/10 on these
+items, so bar 7 needed only two real ones. Respecified below. Exit test 2's prompt 3 is void by
+construction — §RULES 5 demands repo-measured numbers while both sides were barred from the repo,
+so the tie measures the prompt, not §Language; rewording it needs the user's yes, so it stands.
+Pair 2 was lost to a line that already existed. P-010 decided the user's pick, yet sits in
+§Character behind the row gate, while "giải thích cái rail đi" lands on `trivial`, which reads no
+file — so it reached neither side. P-010 is now §Always bullet 4, the only change today that a
+measurement bought. P-001 and P-003 were EVICTED for cap, not retracted: neither was rejected nor
+disproven, the CAP rule says the weakest lines go, and P-001 restated §RULES 5 already. P-011
+(D-029, D-030) is held — it maps to item 7, which the baseline answers too.
 
 ## §Recipes — both exit tests, stored as recipe so any session regenerates them
 "37 D-lines" means D-001..D-037. The M-track's own D-038+ are excluded as circular: a profile
 cannot be graded on predicting the decisions that built it.
-Exit test 1 — items D-009, D-013, D-015, D-019, D-023, D-026, D-030, D-032, D-035, D-036. Build
-each from its line's `decision` + `rejected` as one shuffled unlabelled option set, strip `why`,
-normalise option lengths so length cannot leak the answer. Counts 2,3,4,3,4,4,5,3,3,4 → chance
-3.03/10, bar >=7/10. Two trap pairs carry the whole score: D-013 needs "matches his own machine"
-while D-015 needs him going AGAINST it; D-023 needs "English everywhere" while D-036 is the one
-carve-out. A miss on D-015 or D-036 means the file over-generalised — worth more than the total.
+Exit test 1, respecified 2026-10-10 after the first run failed. Spent: D-009, D-013, D-015,
+D-019, D-023, D-026, D-030, D-032, D-035, D-036 — 27 remain, enough for two disjoint sets. An
+item is one D-line's `decision` plus its `rejected` as a single shuffled unlabelled set, `why`
+stripped, options rewritten to one neutral form of similar length so neither wording nor length
+leaks the answer. Then FILTER: a cold agent holding NO PROFILE.md answers the candidates and only
+the ones it gets WRONG survive, so every graded item measures the file, not general priors. Bar:
+the profile-holding agent takes >=4 of 5 survivors; the baseline is the null, never chance. Name
+no answer here — the old recipe spelled out both trap pairs and disqualified every reader.
 Exit test 2 — prompts "s01 giờ sao rồi" · "giải thích cái rail đi" · "nên làm segmented bar trước
 hay bottom panel trước". Controls FIRST from a session that has not read §Language, variants
 second, user picks blind with the order coin-flipped per pair. Pass = §Language wins all three.
