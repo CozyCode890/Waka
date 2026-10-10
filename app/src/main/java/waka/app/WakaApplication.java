@@ -6,15 +6,15 @@ import atlantafx.base.theme.PrimerLight;
 import javafx.application.Application;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+
+import waka.app.shell.ShellFrame;
 
 /**
  * The application. One window, one {@link StageStyle#UNIFIED} stage, the native Windows caption
@@ -26,12 +26,16 @@ import javafx.stage.StageStyle;
  * mutually exclusive until JavaFX 28, and D-014 chose translucency. PLAN's NON-goals list the
  * custom title bar as out of scope until then.
  *
- * <p>The window this class puts up is a placeholder on purpose. S01-T13 to T20 replace the root
- * below with the real shell; what is here exists so that the material, the two themes and the
- * Mica on/off swap can be looked at and graded before any layout is welded to them. It contains
- * no text at all, which is deliberate: D-024 requires every visible string to come from the
- * language pack from the very first screen, and the language pack is S01-T26. The first label
- * this application draws and its resource bundle arrive together.
+ * <p>The root is {@link ShellFrame} from S01-T13 onward: the five regions DESIGN.md §Geometry
+ * locks, arranged, sized, and empty. S01-T14 to T20 fill them one at a time. What this class still
+ * owns is the window itself - the stage style, the material, the theme, and where the window is
+ * allowed to appear - and it owns the {@code waka-root} style class, because that is the contract
+ * {@code waka.css} uses to decide whether the root paints the opaque base or lets the Mica
+ * backdrop through.
+ *
+ * <p>The shell contains no text at all, which is deliberate: D-024 requires every visible string
+ * to come from the language pack from the very first screen, and the language pack is S01-T26. The
+ * first label this application draws and its resource bundle arrive together.
  */
 public final class WakaApplication extends Application {
 
@@ -69,6 +73,7 @@ public final class WakaApplication extends Application {
 
     private final ThemeService theme = new ThemeService();
     private final BooleanProperty micaEnabled = new SimpleBooleanProperty(this, "micaEnabled", true);
+    private final ShellFrame shell = new ShellFrame();
 
     private Stage stage;
     private Region root;
@@ -95,7 +100,12 @@ public final class WakaApplication extends Application {
         stage.initStyle(StageStyle.UNIFIED);
         stage.setTitle(WINDOW_TITLE);
 
-        root = createPlaceholderRoot();
+        // The material contract, not the shell's business: waka.css keys the opaque-base and
+        // let-the-backdrop-through rules on .waka-root, and this class is what decides the
+        // material, so this class is what puts the class on the node.
+        root = shell.region();
+        root.getStyleClass().add("waka-root");
+
         Scene scene = new Scene(root, INITIAL_WIDTH, INITIAL_HEIGHT);
 
         // Transparent at the scene level in both materials. Whether the window ends up showing
@@ -144,6 +154,11 @@ public final class WakaApplication extends Application {
     /** The scene root, which carries the theme and material style classes. */
     public Region root() {
         return root;
+    }
+
+    /** The five shell regions. S01-T14 to T20 reach their own region through here. */
+    public ShellFrame shell() {
+        return shell;
     }
 
     /**
@@ -218,41 +233,5 @@ public final class WakaApplication extends Application {
 
     private static String stylesheet() {
         return WakaApplication.class.getResource("waka.css").toExternalForm();
-    }
-
-    /**
-     * A placeholder, deleted by S01-T13. Four surfaces, no text: the window's own material
-     * behind a card, a control fill inside the card, one structural divider, and the accent bar.
-     * Between them they show every colour decision that differs across the four combinations of
-     * light/dark and Mica on/off, which is what has to be graded before the shell is framed.
-     */
-    private static Region createPlaceholderRoot() {
-        Region accentBar = new Region();
-        accentBar.getStyleClass().add("waka-placeholder-accent");
-        accentBar.setMinHeight(Geometry.ACCENT_BAR_THICKNESS);
-        accentBar.setMaxHeight(Geometry.ACCENT_BAR_THICKNESS);
-        accentBar.setMaxWidth(Geometry.COMMAND_PALETTE_WIDTH);
-
-        Region divider = new Region();
-        divider.getStyleClass().add("waka-placeholder-divider");
-        divider.setMinHeight(1);
-        divider.setMaxHeight(1);
-        divider.setMaxWidth(Geometry.COMMAND_PALETTE_WIDTH);
-
-        Region control = new Region();
-        control.getStyleClass().add("waka-placeholder-control");
-        control.setMinSize(Geometry.SIDE_PANEL_WIDTH, Geometry.TOOLBAR_CONTROL_HEIGHT);
-        control.setMaxSize(Geometry.SIDE_PANEL_WIDTH, Geometry.TOOLBAR_CONTROL_HEIGHT);
-
-        StackPane card = new StackPane(control, divider, accentBar);
-        card.getStyleClass().add("waka-placeholder-card");
-        card.setMaxSize(Geometry.COMMAND_PALETTE_WIDTH, Geometry.BOTTOM_PANEL_HEIGHT);
-        StackPane.setAlignment(control, Pos.CENTER);
-        StackPane.setAlignment(divider, Pos.BOTTOM_CENTER);
-        StackPane.setAlignment(accentBar, Pos.TOP_CENTER);
-
-        StackPane root = new StackPane(card);
-        root.getStyleClass().add("waka-root");
-        return root;
     }
 }

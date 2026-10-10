@@ -44,7 +44,15 @@ public final class Geometry {
     /** The rail (§Geometry {@code --w-rail}). */
     public static final double RAIL_WIDTH = 48;
 
-    /** Icon inside the rail, centred in the 48 (§Geometry, §Components). */
+    /**
+     * Icon inside the rail, centred in the 48 (§Geometry, §Components).
+     *
+     * <p>This one is APPLIED in {@code waka.css} as {@code -fx-icon-size}, not from here, and the
+     * constant is kept for anything that has to lay out around the icon. {@code -fx-icon-size} is
+     * a real CSS property rather than one of the numeric custom properties JavaFX does not have,
+     * AtlantaFX already sets it to 18 on Ikonli's style class, and a stylesheet beats
+     * {@code FontIcon.setIconSize()} - so setting it in Java here reads correctly and does nothing.
+     */
     public static final double RAIL_ICON_SIZE = 20;
 
     /** Side panel (§Geometry {@code --w-side}, graded as G-004). */

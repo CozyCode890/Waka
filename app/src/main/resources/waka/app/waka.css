@@ -196,15 +196,137 @@
     -fx-border-radius: 4px;
 }
 
-/* ================================================= Placeholder, T13 deletes =============== */
+/* ======================================================= The shell ======================== */
 
 /*
- * Four surfaces and no text, so that all four combinations of light/dark and Mica on/off can be
- * graded before the shell is framed. Everything in this section goes when the real regions
- * arrive; if a rule here survives into S02, it was left behind by mistake.
+ * S01-T13. The frame paints almost nothing on purpose: `waka.app.shell.ShellFrame` settles the
+ * arrangement and the sizes, and each region's own fill arrives with that region's own task -
+ * the rail in T14, the document tabs in T15, the status bar's --accent-sub tint in T19. A fill
+ * written here before its task would be a colour nobody had a reason to choose yet.
+ *
+ * The widths and heights are NOT here. JavaFX looked-up values resolve colours only, so §Geometry
+ * lives in `waka.app.Geometry` as Java constants - see the file header.
  */
 
-.waka-placeholder-card {
+.waka-shell,
+.waka-content-row,
+.waka-document-area,
+.waka-document-content {
+    -fx-background-color: transparent;
+}
+
+/* §Colour calls --divider "every structural line", and these are the structure. */
+.waka-divider {
+    -fx-background-color: -waka-divider;
+}
+
+/* ========================================================== The rail ====================== */
+
+/*
+ * S01-T14. The rail itself paints nothing: over Mica it is the backdrop, with Mica off it is the
+ * opaque base the root already paints, and a Fluent nav rail is transparent in both.
+ *
+ * §Colour gives --fg2 the role "secondary text, icons", so that is the resting icon colour and
+ * --fg1 is the active one. The hover fill is --ctl, the token §Colour gives to "buttons, inputs,
+ * segment bar"; no G-NNN verdict covers a rail hover, so that reading is a proposal, not a grade.
+ */
+
+.waka-rail {
+    -fx-background-color: transparent;
+}
+
+/*
+ * The 20px is DESIGN §Geometry's "rail, 20px icon centred", and it has to be here rather than in
+ * Rail.java: AtlantaFX sets `-fx-icon-size: 18` on Ikonli's own style class, and a stylesheet
+ * beats FontIcon.setIconSize(). This file is a scene stylesheet, which outranks AtlantaFX's
+ * user-agent one, so 20 wins here and nowhere else.
+ */
+.waka-rail-icon {
+    -fx-icon-size: 20;
+    -fx-icon-color: -waka-fg2;
+}
+
+.waka-rail-item:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-rail-item:hover .waka-rail-icon,
+.waka-rail-item-active .waka-rail-icon {
+    -fx-icon-color: -waka-fg1;
+}
+
+/* G-003: 2px on the rail's INNER edge, facing the side panel. Rail.placeIndicators decides which
+   edge that is, because it changes with D-013's rail side. */
+.waka-rail-indicator {
+    -fx-background-color: -waka-accent;
+}
+
+/* ===================================================== Document tabs ====================== */
+
+/*
+ * S01-T15. The order of the three blocks below is load-bearing: `.waka-document-tab:hover` and
+ * `.waka-document-tab-active:hover` have the same specificity, so the later one wins, which is why
+ * the active rules come last. Without that, pointing at the active tab would wash its --card fill
+ * out to the hover fill and it would stop looking active while the pointer was on it.
+ */
+
+.waka-document-tabs,
+.waka-document-tab {
+    -fx-background-color: transparent;
+}
+
+.waka-document-tab:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+/* G-005: --card fill and a 2px bar on the TOP edge, while this is the open dataset. */
+.waka-document-tab-active,
+.waka-document-tab-active:hover {
+    -fx-background-color: -waka-card;
+}
+
+.waka-document-tab-accent {
+    -fx-background-color: -waka-accent;
+}
+
+.waka-document-tab-label {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-document-tab-active .waka-document-tab-label {
+    -fx-text-fill: -waka-fg1;
+}
+
+/* G-006: the dot and the X share one cell and only one is ever drawn, so the label cannot move
+   when the pointer arrives. The 7px radius on a 7px box is what makes the dot round. */
+.waka-document-tab-dot {
+    -fx-background-color: -waka-fg2;
+    -fx-background-radius: 7px;
+}
+
+/* 14px here for the same reason the rail's 20px is: AtlantaFX sets -fx-icon-size on Ikonli's
+   style class, and a stylesheet beats FontIcon.setIconSize(). */
+.waka-document-tab-close {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-fg2;
+}
+
+.waka-document-tab:hover .waka-document-tab-close {
+    -fx-icon-color: -waka-fg1;
+}
+
+/* ============================================ The S01 document placeholder ================ */
+
+/*
+ * The stage's scope fence says document tabs open and close around a placeholder, so S01 has one.
+ * It also carries --card and --accent for `ColourTokenTest`, which proves those two tokens reach a
+ * real node rather than only being written here - the test that caught this stylesheet being
+ * entirely inert the first time. The nodes that carry those tokens by right are the rail's
+ * active-mode bar (T14) and the active document tab (T15); when they exist, the test retargets and
+ * these two rules become decoration that S02 deletes.
+ */
+
+.waka-document-placeholder {
     -fx-background-color: -waka-card;
     -fx-background-radius: 8px;
     -fx-border-color: -waka-stroke-ctl;
@@ -212,18 +334,6 @@
     -fx-border-width: 1px;
 }
 
-.waka-placeholder-control {
-    -fx-background-color: -waka-ctl;
-    -fx-background-radius: 4px;
-    -fx-border-color: -waka-stroke-ctl;
-    -fx-border-radius: 4px;
-    -fx-border-width: 1px;
-}
-
-.waka-placeholder-divider {
-    -fx-background-color: -waka-divider;
-}
-
-.waka-placeholder-accent {
+.waka-document-placeholder-accent {
     -fx-background-color: -waka-accent;
 }

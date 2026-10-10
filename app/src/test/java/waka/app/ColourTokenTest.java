@@ -18,6 +18,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * every rule that referred to a {@code -waka-*} token failed at run time with "class
  * java.lang.String cannot be cast to class javafx.scene.paint.Paint", logged as a warning and
  * swallowed, leaving the surfaces unpainted. A stylesheet cannot be reviewed by reading it.
+ *
+ * <p>It reads the two tokens off the nodes that own them: {@code --accent} from the rail's
+ * active-mode bar (G-003, S01-T14) and {@code --card} from the active document tab (G-005,
+ * S01-T15). It pointed at the S01 placeholder until those two existed, because a token proven on
+ * a placeholder is proven one step away from where it matters.
  */
 class ColourTokenTest extends OffScreenApplicationTest {
 
@@ -29,7 +34,7 @@ class ColourTokenTest extends OffScreenApplicationTest {
             application.micaEnabledProperty().set(true);
         });
 
-        assertEquals(Color.web("#4CC2FF"), backgroundOf(".waka-placeholder-accent"),
+        assertEquals(Color.web("#4CC2FF"), backgroundOf(".waka-rail-indicator"),
                 "DESIGN §Colour locks the dark accent at #4CC2FF. If this is null or a String, "
                 + "the -waka-* token did not resolve and every colour in waka.css is inert.");
     }
@@ -39,7 +44,7 @@ class ColourTokenTest extends OffScreenApplicationTest {
     void lightAccentReachesTheNode() throws Exception {
         onFxThread(() -> application.themeService().setMode(ThemeService.Mode.LIGHT));
 
-        assertEquals(Color.web("#005FB8"), backgroundOf(".waka-placeholder-accent"));
+        assertEquals(Color.web("#005FB8"), backgroundOf(".waka-rail-indicator"));
     }
 
     @Test
@@ -49,10 +54,10 @@ class ColourTokenTest extends OffScreenApplicationTest {
             application.themeService().setMode(ThemeService.Mode.LIGHT);
             application.micaEnabledProperty().set(true);
         });
-        Paint overMica = backgroundOf(".waka-placeholder-card");
+        Paint overMica = backgroundOf(".waka-document-tab-active");
 
         onFxThread(() -> application.micaEnabledProperty().set(false));
-        Paint withoutMica = backgroundOf(".waka-placeholder-card");
+        Paint withoutMica = backgroundOf(".waka-document-tab-active");
 
         assertEquals(Color.web("#FFFFFF", 0.7), overMica,
                 "light --card over Mica is #FFF at 70%");

@@ -57,6 +57,20 @@
       <artifactId>atlantafx-base</artifactId>
     </dependency>
 
+    <!-- Icons, from S01-T14 on. Two artifacts because Ikonli splits the machinery from the
+         glyphs: ikonli-javafx is the FontIcon node and its CSS handling, the feather pack is the
+         font itself. Feather is MIT, so it raises no question against this GPLv3 distribution,
+         and it is what AtlantaFX's own samples are drawn with, so the stroke weight already
+         matches at the 20px §Geometry asks for. See D-035. -->
+    <dependency>
+      <groupId>org.kordamp.ikonli</groupId>
+      <artifactId>ikonli-javafx</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.kordamp.ikonli</groupId>
+      <artifactId>ikonli-feather-pack</artifactId>
+    </dependency>
+
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
