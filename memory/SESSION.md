@@ -9,6 +9,32 @@ HARD RULE : before dropping the third block, promote anything still true into FA
 
 # Sessions
 
+## 2026-10-09 — s12 · M00 closed, M01 opened and half-built; §Always proved itself
+- M-track 2/4. M00 DONE, both exit tests graded for real: this session's own boot carried §Always
+  before any file was read (T09); the user graded a `trivial` reply against bullet 2 (T10).
+- T10's method: one question — "nên học Java hay Python trước?" — answered twice, once as if
+  §Always did not exist. The user picked the §Always version. Bullet 1 did NOT discriminate,
+  because a Vietnamese reply happens by mirroring anyway: it passes while proving nothing. Only
+  bullet 2, the one carrying numbers, changed the answer. That governs M02.
+- Two contradictions inside M01, surfaced only by building it, both now decisions:
+  D-042 — §Always may restate RULES.md where row-gating would keep it from `trivial`/`where`;
+  RULES.md is cold/kickoff only, so bullet 1 is a legitimate exemption carrying no P-line.
+  D-043 — `evidence: D-NNN` admitted. Verbatim supply is four sentences from s11, one word from
+  s10, four from s12, because SESSION.md keeps two blocks and PARAPHRASES — while exit test 1
+  grades the file on predicting the very D-lines the format forbade it to cite.
+- "37 D-lines" means D-001..D-037; D-038+ are the M-track's own, excluded as circular. Do not "correct" 37 to 43.
+- PROFILE.md 34 -> 37/40: P-006, P-007 seed §Language from s12's verbatim; P-002 and P-003 to
+  `high`; P-010 absorbed three FACTS `[pref]` lines, which were three sightings of one trait.
+- Abandoned — writing P-008/P-009, now held in PROFILE-PLAN: they are guesses at what predicts
+  this user's picks, and exit test 1 measures exactly that, so writing them pre-fills the test.
+- Abandoned — a durable file for the two harnesses: a new file under memory/ with no §AUTHORITY
+  row is a defect, so both tests live as RECIPES in PROFILE-PLAN, regenerated from DECISIONS.md.
+- Caps: FACTS is back at 90/90. The migration freed three lines and two promotions plus the
+  §Promoted entry the HARD RULE requires took all three — so promoting anything still costs a
+  deletion. PROFILE-PLAN 87/90, with T06-T10 still to record results there.
+- NEXT: M01-T06. A FRESH session reads ONLY PROFILE.md and runs §Recipes' ten items; bar >=7/10
+  against chance 3.03. Record WHICH items missed — a miss on D-015 or D-036 beats the total.
+
 ## 2026-10-09 — s11 · memory gains a seventh dimension: PROFILE.md, who the user is
 - S01 paused at the user's word at 15/32; nothing under app\ touched. One commit, 1c9f757.
 - Asked for a memory dimension holding language, character and thinking habits — planned, then
@@ -25,29 +51,3 @@ HARD RULE : before dropping the third block, promote anything still true into FA
   — now s11; and §Always's second bullet was §RULES 5 restated, so paid for twice.
 - NEXT: M00-T09, open a session and confirm the boot output carries §Always; then T10, a
   `trivial` reply graded against it. FACTS.md is OVER cap with a drop proposal pending.
-
-## 2026-10-09 — s10 · S01-T13..T15, and a rule that changed how UI gets graded
-- 15/32, 29 tests green, nothing ever on screen. Shell frame, rail, document tabs.
-- The session's real output is a METHOD. Asked for numbers on every choice, then corrected:
-  "visualize" meant render THE REGION, not a chart. §RULES 5 now says every region built is
-  rendered to a picture to be graded, and a drawing of what you think the code does is not one.
-  `ShellSnapshot` uses `Scene.snapshot` on the off-desktop window, so D-030 is never touched.
-- That unblocked grading UI with no mockup at all: DESIGN §Ledger rows `rail` and `doctabs` are
-  the first verdicts in this project taken off the running application. W1 only covered shape.
-- Two `[gotcha]` lines promoted today govern everything still to be built: 125% DPI snapping,
-  and `FontIcon.setIconSize()` losing to AtlantaFX's stylesheet.
-- Verified rather than assumed, and both would have failed: Feather's Java constant is
-  `DATABASE`, not `FTH_DATABASE` (`fth-*` is the CSS name); and 20px set in Java came out 18.
-- Abandoned, each for a real reason: an unmanaged accent bar positioned by hand (a StackPane
-  does not align unmanaged children) — now a VBox row that always reserves 2px and toggles
-  `visible`, so no label ever shifts; a one-line expression picking the next active tab on
-  close (wrong when closing the LAST of three) — now three written-out cases with a test;
-  and asserting the unsaved dot and close X share an exact centre (a StackPane centres two
-  differently sized children and snaps each, so 0.6px apart is the floor, not a defect).
-- Wrong twice, corrected in place: §CAPS counts with `Measure-Object -Line`, which SKIPS blank
-  lines; and CURRENT.md was not over cap before this session — my own T13 note pushed it over.
-- Ikonli is in app\pom.xml. `mvnw -pl app` alone fails on the uninstalled waka-core, not on
-  Ikonli — build the whole reactor.
-- NEXT: S01-T16, the segmented bar. It is the first screen with a real UI string, so D-024
-  forces T26's `ResourceBundle` to come forward with it — mechanism first, never hard-coded
-  words with a promise to extract them. Then T17-T20, and the user looks at the whole layout.

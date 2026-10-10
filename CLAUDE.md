@@ -8,11 +8,11 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 ```
 phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
 stage:   2/7 S01 PAUSED  # 15/32 (T01-T15); paused 2026-10-09; resumes at T16 once M03 closes
-mtrack:  1/4 M00 CURRENT # memory's 7th dimension — PROFILE.md, who the user is. D-038..D-041
+mtrack:  2/4 M01 CURRENT # 5/10 (T01-T05). M00 closed 2026-10-09, both tests graded. D-042, D-043
 design:  W1 done         # W2 due S02; §Ledger `rail` is the first verdict graded with no mockup
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    Open a session and confirm its boot output carries PROFILE.md's §Always block — M00-T09.
-ASK:     0               # CURRENT.md §Open questions reads "None open"; s11 asked 16, all answered
+NEXT:    Open a FRESH session, read ONLY PROFILE.md, run §Recipes' ten items — M01-T06, bar >=7/10.
+ASK:     0               # CURRENT.md §Open questions reads "None open", re-checked at s12's /wrap
 updated: 2026-10-09
 ```
 
