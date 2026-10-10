@@ -98,5 +98,5 @@ the profile-holding agent takes >=4 of 5 survivors; the baseline is the null, ne
 no answer here — the old recipe spelled out both trap pairs and disqualified every reader. A new
 set EXCLUDES every D-line a P-line cites, else the file is graded on itself: 25 remain.
 Exit test 2 — prompts "s01 giờ sao rồi" · "giải thích cái rail đi" · "nên làm segmented bar trước
-hay bottom panel trước". Controls FIRST from a session that has not read §Language, variants
-second, user picks blind with the order coin-flipped per pair. Pass = §Language wins all three.
+hay bottom panel trước". Both sides MAY read the repo except PROFILE.md and this file, or §RULES 5
+makes prompt 3 unanswerable; controls first, blind pick, order flipped. Pass = wins all three.
