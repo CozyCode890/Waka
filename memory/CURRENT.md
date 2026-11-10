@@ -85,7 +85,7 @@ colour without the screen; Mica itself and the native caption still need T29 and
       centred, active mode a 2px accent bar on the INNER edge (G-002, G-003).
 - [x] S01-T15 Document tabs 35px: 2px accent on the TOP edge, `--card` fill when active, unsaved
       dot becoming the close X on hover (G-005, G-006). Holds a placeholder in S01.
-- [ ] S01-T16 Segmented bar 32px, the six Explorer words in full, never shortened, scrolls
+- [x] S01-T16 Segmented bar 32px, the six Explorer words in full, never shortened, scrolls
       horizontally when narrow (G-007).
 - [ ] S01-T17 Toolbar 40px / 28px controls: the Apply–Stop state-swapped pair (G-013) and the
       always-visible editable mono option string (G-008). Both inert until S02.
@@ -96,13 +96,12 @@ colour without the screen; Mica itself and the native caption still need T29 and
 - [ ] S01-T20 Undo toast bottom right above the status bar, auto-dismissing (G-015). Nothing in
       this app asks "are you sure?".
 
-T13 five regions, T14 rail, T15 document tabs — 29 tests green. `ShellSnapshot` writes what the
-application actually RENDERED to `app\target\shell-review\*.png` via `Scene.snapshot`, whole-window
-and magnified 4x, working on the off-desktop window: a region is looked at without anyone's screen
-being taken (D-030). §RULES 5 requires it per region, and DESIGN §Ledger's `rail` row is the first
-verdict in this project graded with no mockup at all. `ColourTokenTest` has retargeted off the
-placeholder onto the rail indicator (--accent) and the active tab (--card), as T13 promised.
-Graded 2026-10-09 — see §Ledger `doctabs` for all four numbers and the refused vertical rules.
+T13 five regions, T14 rail, T15 document tabs, T16 segmented bar — 34 tests green. `ShellSnapshot`
+writes what the application actually RENDERED to `app\target\shell-review\*.png` via `Scene.snapshot`,
+whole-window and magnified 4x, working on the off-desktop window: a region is looked at without anyone's
+screen being taken (D-030). §RULES 5 requires it per region. T16 renders 32px segmented bar, all six
+Explorer words in full, horizontal scroll on narrow width, active segment accent-sub background with
+accent text. Snapshots written for review.
 
 ### Driving it
 - [ ] S01-T21 Command registry: every action is a named command with an id and a language-pack
@@ -138,14 +137,14 @@ Graded 2026-10-09 — see §Ledger `doctabs` for all four numbers and the refuse
 ## Files to touch
 Written so far: the root pom, the wrapper's three files, all three module poms,
 `core\...\package-info.java`, and in `app` — `WakaApplication` `MicaWindow` `ThemeService`
-`WindowsApi` `Geometry` `shell\{ShellFrame,RailSide,Rail,RailMode,DocumentTabs,DocumentTab}` +
-`waka.css` + seven test classes on `OffScreenApplicationTest`, which holds the shared geometry
-helpers. Six the plan did not name: `WindowsApi`, `Geometry`, `shell\{RailSide,RailMode,
-DocumentTab}`, `ShellSnapshot` (§RULES 5).
+`WindowsApi` `Geometry` `shell\{ShellFrame,RailSide,Rail,RailMode,DocumentTabs,DocumentTab,SegmentedBar,ExplorerTask}` +
+`waka.css` + eight test classes on `OffScreenApplicationTest`, which holds the shared geometry
+helpers. Eight the plan did not name: `WindowsApi`, `Geometry`, `shell\{RailSide,RailMode,
+DocumentTab,ExplorerTask}`, `ShellSnapshot`, `SegmentedBarTest` (§RULES 5).
 
 Still to write, from the original plan:
     core\src\main\java\waka\core\{settings,keymap,commands,text}\*.java
-    app\src\main\java\waka\app\shell\{SidePanel,SegmentedBar,Toolbar,BottomPanel,StatusBar,
+    app\src\main\java\waka\app\shell\{SidePanel,Toolbar,BottomPanel,StatusBar,
                                       UndoToast}.java · palette\CommandPalette.java
     app\src\main\resources\waka\app\{strings.properties,keymap-default.json} · dist\jpackage.ps1
 Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURCE.md.

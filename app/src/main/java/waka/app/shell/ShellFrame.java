@@ -67,6 +67,7 @@ public final class ShellFrame {
     private final Region documentTabsDivider = horizontalRegion("waka-divider", DIVIDER_THICKNESS);
 
     private final DocumentTabs documentTabs = new DocumentTabs();
+    private final SegmentedBar segmentedBar = new SegmentedBar();
     private final StackPane documentContent = createDocumentContent();
     private final VBox documentArea = new VBox();
 
@@ -80,7 +81,7 @@ public final class ShellFrame {
         // the tab row and the content below it run together, because an inactive tab paints
         // nothing at all. See DESIGN §Ledger, row `doctabs`.
         documentArea.getChildren().setAll(
-                documentTabs.region(), documentTabsDivider, documentContent);
+                documentTabs.region(), documentTabsDivider, segmentedBar.region(), documentContent);
 
         // S01 only. The scope fence for this stage has the tabs opening and closing around a
         // placeholder, so there has to be something to open: two of Weka's own sample datasets by
@@ -137,6 +138,11 @@ public final class ShellFrame {
     /** The open datasets (S01-T15). */
     public DocumentTabs documentTabs() {
         return documentTabs;
+    }
+
+    /** The six Explorer tasks segmented bar (S01-T16). */
+    public SegmentedBar segmentedBar() {
+        return segmentedBar;
     }
 
     /** What sits below the tab strip. A placeholder for the whole of S01. */

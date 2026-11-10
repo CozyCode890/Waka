@@ -337,3 +337,58 @@
 .waka-document-placeholder-accent {
     -fx-background-color: -waka-accent;
 }
+
+/* =================================================== Segmented bar ======================== */
+
+/*
+ * S01-T16. The six Explorer tasks in full (G-007).
+ * Height is 32px (--h-segbar in Geometry.SEGMENTED_BAR_HEIGHT).
+ * Fills come from §Colour: --ctl for resting, --stroke-ctl for border, --accent-sub for active.
+ */
+
+.waka-dochead {
+    -fx-background-color: transparent;
+    -fx-padding: 12px 16px 12px 16px;
+}
+
+.waka-segmented-bar-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-segmented-bar-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-segmented-bar {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 2px;
+    -fx-spacing: 2px;
+}
+
+.waka-segment {
+    -fx-background-color: transparent;
+    -fx-background-radius: 3px;
+    -fx-text-fill: -waka-fg2;
+    -fx-padding: 0 13px;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.waka-segment:hover {
+    -fx-background-color: -waka-ctl;
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-segment-active,
+.waka-segment-active:hover {
+    -fx-background-color: -waka-accent-sub;
+    -fx-text-fill: -waka-accent;
+    -fx-font-weight: 600;
+}
+
