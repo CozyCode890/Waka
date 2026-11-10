@@ -24,7 +24,19 @@
 
 .root {
     /* No webfont, ever: this application renders in the Windows system stack, and the mockups
-       were graded in it. Body is 14/400. */
+       were graded in it. Body is 14/400.
+
+       THE FAMILY BELOW DOES NOTHING TODAY, and it is left standing on purpose rather than quietly
+       corrected. JavaFX 27 does not load Segoe UI Variable - it is a variable font and JavaFX's
+       Windows loader skips the whole class of them, the same reason `.waka-mono` had to take
+       §Type's second choice. So every string in this shell renders in JavaFX's "System" face,
+       which on Windows is the older static Segoe UI. The 14px DOES apply; only the family is
+       dropped, with no warning.
+
+       Naming "Segoe UI" here instead would make the stylesheet say what is actually happening,
+       but §Type is LOCKED on Segoe UI Variable Text and that is the user's row to change, not
+       this file's. Carried as an open question with a §Ledger row to follow, exactly like
+       §Type's .06em tracking was. Found by S01-T17, 2026-11-10. */
     -fx-font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
     -fx-font-size: 14px;
 }
@@ -53,8 +65,17 @@
 
 .waka-mono {
     /* Weka's verbatim output and the option string. 12/1.55: JavaFX expresses leading as extra
-       space between lines, so 1.55 x 12px = 18.6px total means 6.6px of added spacing. */
-    -fx-font-family: "Cascadia Mono", "Consolas", monospace;
+       space between lines, so 1.55 x 12px = 18.6px total means 6.6px of added spacing.
+
+       CONSOLAS, not Cascadia Mono, and that is §Type being obeyed rather than overruled: §Type
+       writes the mono face as "Cascadia Mono -> Consolas" and JavaFX 27 cannot load the first.
+       Cascadia Mono is a variable font, and JavaFX's Windows font loader skips those - it lists
+       236 families on this machine and neither Cascadia Mono nor Segoe UI Variable is among them,
+       although Windows itself has both installed. There is no warning when it happens: the family
+       is dropped, the SIZE still applies, and the text renders in the platform default. Measured
+       and pinned by ToolbarTest. A font family list ("Cascadia Mono", "Consolas") does not rescue
+       it either - that was tried, and JavaFX took neither. */
+    -fx-font-family: "Consolas";
     -fx-font-size: 12px;
     -fx-line-spacing: 6.6px;
 }
@@ -72,6 +93,10 @@
     -waka-fg2: rgba(255, 255, 255, 0.786);
     -waka-fg3: rgba(255, 255, 255, 0.5442);
 
+    /* NOT in §Colour's LOCKED table - see the note above the light block. */
+    -waka-fg-dis: rgba(255, 255, 255, 0.3628);
+    -waka-accent-fg: #000000;
+
     -waka-accent: #4cc2ff;
     -waka-accent-sub: rgba(76, 194, 255, 0.16);
 
@@ -86,6 +111,19 @@
 
 /* ===================================================== §Colour, light ===================== */
 
+/*
+ * Two tokens here and in the dark block are NOT rows in DESIGN.md §Colour, which locks thirteen
+ * and stops: `-waka-fg-dis` and `-waka-accent-fg`. S01-T17 needs both - an accent-filled Apply
+ * button has to put SOMETHING on top of the accent, and G-013's "grey" half of the pair has to be
+ * dimmer than --fg3 or it does not read as the inactive one.
+ *
+ * The values are not invented here. They are `--fg-dis` and `--accent-fg` out of
+ * `design/shell-w1.html`, the mockup the user graded on 2026-10-07, so they were on screen when
+ * G-013 was answered even though §Colour's table never took a row for them. That still makes them
+ * a proposal rather than a grade: like the rail's hover fill they carry no G-NNN, and they are up
+ * for a §Ledger row off the T17 picture.
+ */
+
 .theme-light {
     -waka-mica: #f3f3f3;
     -waka-card: rgba(255, 255, 255, 0.7);
@@ -96,6 +134,9 @@
     -waka-fg1: rgba(0, 0, 0, 0.8956);
     -waka-fg2: rgba(0, 0, 0, 0.6063);
     -waka-fg3: rgba(0, 0, 0, 0.4458);
+
+    -waka-fg-dis: rgba(0, 0, 0, 0.3614);
+    -waka-accent-fg: #ffffff;
 
     -waka-accent: #005fb8;
     -waka-accent-sub: rgba(0, 95, 184, 0.1);
@@ -390,5 +431,72 @@
     -fx-background-color: -waka-accent-sub;
     -fx-text-fill: -waka-accent;
     -fx-font-weight: 600;
+}
+
+/* ======================================================== Toolbar ========================= */
+
+/*
+ * S01-T17. The 40px per-task action row and its 28px controls (§Geometry --h-toolbar, LOCKED).
+ * The heights are NOT here - they are Java, in waka.app.shell.Toolbar, for the reason in the file
+ * header. What is here is fill, text and pad.
+ *
+ * The order of the three button blocks is load-bearing in the same way the document tab blocks
+ * are: `.waka-toolbar-button`, `-primary` and `-idle` are all single class selectors of equal
+ * specificity, so the later one wins. Put `-primary` first and the accent fill would be washed
+ * back out by the base rule and G-013's pair would never swap.
+ */
+
+.waka-toolbar {
+    -fx-background-color: transparent;
+    -fx-padding: 0 16px;
+    -fx-spacing: 8px;
+}
+
+.waka-toolbar-button {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-insets: 0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 0 11px;
+    -fx-font-size: 13px;
+    -fx-text-fill: -waka-fg1;
+}
+
+/* G-013, the live half of the pair: accent fill, no border to fight it, 600 like every other
+   primary action. §Colour reserves the accent for ONE primary action per surface, and this row
+   has exactly one at a time - which is the whole shape of the verdict. */
+.waka-toolbar-button-primary {
+    -fx-background-color: -waka-accent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -waka-accent-fg;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+}
+
+/* G-013, the grey half. It keeps its --ctl fill and its border and loses only its text, so the
+   pair stays one shape of one size and the eye has nothing to re-find when the state flips. */
+.waka-toolbar-button-idle {
+    -fx-text-fill: -waka-fg-dis;
+    -fx-cursor: default;
+}
+
+/*
+ * G-008: always visible, mono, editable. The bottom border is --fg3 while the other three sides
+ * are --stroke-ctl - that is Fluent's resting input underline, and it is what the W1 mockup drew.
+ * The mono family and 12px come from `.waka-mono`, which the field also carries.
+ */
+.waka-option-string {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl -waka-stroke-ctl -waka-fg3 -waka-stroke-ctl;
+    -fx-border-insets: 0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 0 9px;
+    -fx-text-fill: -waka-fg2;
 }
 

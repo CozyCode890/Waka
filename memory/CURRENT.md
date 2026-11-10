@@ -87,7 +87,7 @@ colour without the screen; Mica itself and the native caption still need T29 and
       dot becoming the close X on hover (G-005, G-006). Holds a placeholder in S01.
 - [x] S01-T16 Segmented bar 32px, the six Explorer words in full, never shortened, scrolls
       horizontally when narrow (G-007).
-- [ ] S01-T17 Toolbar 40px / 28px controls: the Apply–Stop state-swapped pair (G-013) and the
+- [x] S01-T17 Toolbar 40px / 28px controls: the Apply–Stop state-swapped pair (G-013) and the
       always-visible editable mono option string (G-008). Both inert until S02.
 - [ ] S01-T18 Bottom panel 224px incl. its 34px tab strip, four providers — Weka Output ·
       Terminal · Package Log · Problems (D-017, D-022). Output is collapsible run blocks (D-028).
@@ -96,10 +96,13 @@ colour without the screen; Mica itself and the native caption still need T29 and
 - [ ] S01-T20 Undo toast bottom right above the status bar, auto-dismissing (G-015). Nothing in
       this app asks "are you sure?".
 
-T13 five regions, T14 rail, T15 document tabs, T16 segmented bar — 34 tests green. `ShellSnapshot`
-writes what the app actually RENDERED to `app\target\shell-review\*.png` via `Scene.snapshot`, whole-
-window and 4x, on the off-desktop window, so a region is graded without anyone's screen being taken
-(D-030) as §RULES 5 requires. T16: 32px, six full words, scroll when narrow, active on --accent-sub.
+T13 five regions, T14 rail, T15 document tabs, T16 segmented bar, T17 toolbar — 40 tests green.
+`ShellSnapshot` writes what the app RENDERED to `app\target\shell-review\*.png` via `Scene.snapshot`,
+whole-window and 4x, off-desktop, so a region is graded without taking a screen (D-030, §RULES 5).
+T17: 40px row, 28px controls, Apply/Stop swap without moving, option string mono and editable, both
+inert. It also found that JavaFX 27 loads NO variable font — Cascadia Mono and Segoe UI Variable are
+invisible to it, the family is dropped with no warning and only the size applies, so every string in
+this shell has been rendering in the platform default; `.waka-mono` took §Type's own second choice.
 
 ### Driving it
 - [ ] S01-T21 Command registry: every action is a named command with an id and a language-pack
@@ -135,15 +138,15 @@ window and 4x, on the off-desktop window, so a region is graded without anyone's
 ## Files to touch
 Written so far: the root pom, the wrapper's three files, all three module poms,
 `core\...\package-info.java`, and in `app` — `WakaApplication` `MicaWindow` `ThemeService`
-`WindowsApi` `Geometry` `shell\{ShellFrame,RailSide,Rail,RailMode,DocumentTabs,DocumentTab,SegmentedBar,ExplorerTask}` +
-`waka.css` + eight test classes on `OffScreenApplicationTest`, which holds the shared geometry
-helpers. Eight the plan did not name: `WindowsApi`, `Geometry`, `shell\{RailSide,RailMode,
-DocumentTab,ExplorerTask}`, `ShellSnapshot`, `SegmentedBarTest` (§RULES 5).
+`WindowsApi` `Geometry` `shell\{ShellFrame,RailSide,Rail,RailMode,DocumentTabs,DocumentTab,SegmentedBar,ExplorerTask,Toolbar}` +
+`waka.css` + nine test classes on `OffScreenApplicationTest`, which holds the shared geometry
+helpers. Nine the plan did not name: `WindowsApi`, `Geometry`, `shell\{RailSide,RailMode,
+DocumentTab,ExplorerTask}`, `ShellSnapshot`, `SegmentedBarTest`, `ToolbarTest` (§RULES 5).
 
 Still to write, from the original plan:
     core\src\main\java\waka\core\{settings,keymap,commands,text}\*.java
-    app\src\main\java\waka\app\shell\{SidePanel,Toolbar,BottomPanel,StatusBar,
-                                      UndoToast}.java · palette\CommandPalette.java
+    app\src\main\java\waka\app\shell\{SidePanel,BottomPanel,StatusBar,UndoToast}.java
+    app\src\main\java\waka\app\palette\CommandPalette.java
     app\src\main\resources\waka\app\{strings.properties,keymap-default.json} · dist\jpackage.ps1
 Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURCE.md.
 
@@ -152,21 +155,16 @@ Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURC
   judged all three right, so grade it at the next /wrap with a FRESH batch.
 - T16's segmented bar: pictures sent in s17, no §Ledger verdict yet — Claude must not self-grade.
 - §RULES' 5½ line still says P-lines are proposed "in chat" while `.claude/commands/wrap.md` now says SESSION.md first — reword §RULES to match? Ask-first, costs 0 lines.
+- §Type is LOCKED on Segoe UI Variable Text/Display, which JavaFX 27 cannot load at all. Name the
+  static `Segoe UI` in waka.css and take a §Ledger row, the way §Type's .06em tracking did? LOCKED, so ask-first.
+- T17's ungraded numbers want one §Ledger row off `s01-t17-toolbar-*.png`: 16px side pad, 8px gap,
+  11px/9px inner pad, the 300px field cap, and `--accent-fg` / `--fg-dis`, which the W1 mockup drew and §Colour never took a row for.
+- The option string takes initial focus and selects itself, being the scene's first focusable node.
+  Leave it, or park focus in the document area? Not graded, and visible in every T17 picture.
 
-Answered in s14: BOTH of M01's exit tests are RETIRED on the user's yes and M01 is CLOSED on its
-goal alone — 8 live P-lines across all three sections, each carrying evidence. Test 1's instrument
-could not discriminate; test 2 failed twice and its own key showed read-depth (variant 11 tool
-calls against the control's 19) predicting both outcomes without §Language doing anything. The
-pick and key files survive in s13's scratchpad, which is Windows temp and not git-tracked. M01's
-task detail and exit test 1's recipe are retired into closed summaries, PROFILE-PLAN 90 -> 72,
-leaving 18 lines for M02's detail — which only /stage may write (§RULES 3). FACTS.md is back to
-90/90: s13's four proposed drops were taken with the user's yes, each checked first against where
-its content still lives, and the §Promoted entry records that it happened.
-
-Answered in s09: JUnit stays on 5.14.4 rather than 6.1.3, because TestFX 4.0.18
-predates JUnit 6 and the harness it underpins is T11/T12's own deliverable. §Type's panel-header
-tracking is dropped (§Ledger `type`). ThemeService reads the registry through FFM `RegGetValueW`,
-in the same style as the DWM calls, rather than spawning `reg query` on every window focus.
-
-Answered in s07, and both recorded with their reasons in D-035: the default accent stays DESIGN's
-locked pair rather than following Windows, and icons are Ikonli + Feather.
+Answered in earlier sessions, consolidated here once each was checked against where it now lives
+permanently. s14: both M01 exit tests RETIRED, M01 CLOSED on its goal alone — the grading, the
+11-against-19 read-depth that confounded test 2 and the PROFILE-PLAN 90->72 retirement are in
+PROFILE-PLAN's M01 summary and FACTS §Promoted's s13/s14 entries. s09: JUnit stays on 5.14.4 (the
+root pom says why), §Type's panel-header tracking dropped (§Ledger `type`), ThemeService reads the
+registry through FFM `RegGetValueW` (FACTS). s07: accent and Ikonli+Feather icons, reasons in D-035.

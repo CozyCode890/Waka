@@ -65,9 +65,11 @@ public final class ShellFrame {
     private final Region sidePanelDivider = verticalRegion("waka-divider", DIVIDER_THICKNESS);
     private final Region statusBarDivider = horizontalRegion("waka-divider", DIVIDER_THICKNESS);
     private final Region documentTabsDivider = horizontalRegion("waka-divider", DIVIDER_THICKNESS);
+    private final Region toolbarDivider = horizontalRegion("waka-divider", DIVIDER_THICKNESS);
 
     private final DocumentTabs documentTabs = new DocumentTabs();
     private final SegmentedBar segmentedBar = new SegmentedBar();
+    private final Toolbar toolbar = new Toolbar();
     private final StackPane documentContent = createDocumentContent();
     private final VBox documentArea = new VBox();
 
@@ -80,8 +82,12 @@ public final class ShellFrame {
         // The hairline under the strip was graded in 2026-10-09 off the T15 picture: without it
         // the tab row and the content below it run together, because an inactive tab paints
         // nothing at all. See DESIGN §Ledger, row `doctabs`.
+        // The toolbar's own hairline is the W1 mockup's `border-bottom` on `.toolbar`, the same
+        // 1px --divider every other boundary uses. It separates the action row from the task body
+        // below it, which in S01 is still the placeholder.
         documentArea.getChildren().setAll(
-                documentTabs.region(), documentTabsDivider, segmentedBar.region(), documentContent);
+                documentTabs.region(), documentTabsDivider, segmentedBar.region(),
+                toolbar.region(), toolbarDivider, documentContent);
 
         // S01 only. The scope fence for this stage has the tabs opening and closing around a
         // placeholder, so there has to be something to open: two of Weka's own sample datasets by
@@ -143,6 +149,11 @@ public final class ShellFrame {
     /** The six Explorer tasks segmented bar (S01-T16). */
     public SegmentedBar segmentedBar() {
         return segmentedBar;
+    }
+
+    /** The 40px per-task action row: Apply/Stop and the option string (S01-T17). */
+    public Toolbar toolbar() {
+        return toolbar;
     }
 
     /** What sits below the tab strip. A placeholder for the whole of S01. */
