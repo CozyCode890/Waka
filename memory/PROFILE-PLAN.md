@@ -47,6 +47,19 @@ exit test : the user has rejected at least one proposed line, and it sits in §R
 depends   : M01
 status    : CURRENT
 
+#### Tasks
+- [x] M02-T01 Add step 5½ to /wrap in CLAUDE.md: after writing SESSION.md (step 4), scan the
+      session for user-facing choices the user made and words they used, then propose 1-3 new
+      P-lines in chat — each carrying this session's id and a verbatim Vietnamese quote. The
+      user approves, edits or rejects each one before any line touches PROFILE.md.
+- [ ] M02-T02 Run a real S01 work session (T16 or later) that ends at /wrap, exercise the new
+      step, and land 1-3 approved lines in PROFILE.md. Exit test 1 is graded here.
+- [ ] M02-T03 Among the proposed lines, at least one must be rejected by the user, and it must
+      appear in §Retracted unchanged with its reason appended. If T02's batch has no rejection,
+      a second session runs until one does. Exit test 2 is graded here.
+- [ ] M02-T04 Update CLAUDE.md §STATE to close M02, flip PROFILE-PLAN status to DONE, and
+      confirm both exit tests passed with their session ids.
+
 ### M03 — Graduation and the collapse check
 goal      : proven lines become stated rules, and the whole dimension is measured against §RULES 8
 exit test : at least one P-line has graduated into RULES.md and been removed from PROFILE.md

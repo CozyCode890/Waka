@@ -28,13 +28,11 @@ A line that holds over several sessions graduates to RULES.md; §RULES 7 is that
 
 ## §Language
 P-006 | 2026-10-09 | Asks in 4-14 lowercase words, no final punctuation, typos left uncorrected; the brevity is typing speed, not a request for a short answer — the same register produced s11's 16 questions and s10's demand for numbers on every choice | evidence: s12 "m track là làm cái gì", "oke vậy làm hết m01 luôn đi" | conf: med
-P-007 | 2026-10-09 | Says "chúng ta" for the work, not "you" — a reply reporting what Claude did, rather than where the project now stands, answers a question they did not ask | evidence: s12 "chúng ta đã chạm tới t bao nhiêu sủa s01" | conf: med
+P-007 | 2026-10-09 | Says "chúng ta" for the work, not "you" — a reply reporting what Claude did, rather than where the project now stands, answers a question they did not ask | evidence: s12 "chúng ta đã chạm tới t bao nhiêu sủa s01", s17 "chúng ta đã làm tới đâu rồi nhỉ" | conf: high
 
 ## §Character
 P-005 | 2026-10-09 | When something is unclear they want the real artifact AND an explanation — the explanation is not to be dropped, it is to be made easy | evidence: s11 Q14 "Vừa đưa vật thật ra, vừa giải thích thêm nhưng giải thích dễ hiểu" | conf: high
 P-010 | 2026-10-09 | Abstraction does not land in any register — name the file and say what breaks, draw the UI region, demonstrate the process word, then ask. Three independent sightings: "accent"/"toast"/"option string" redrawn as ASCII before an answer came, "mockup"/"wave"/"stage" each shown before one did, abstract process talk rejected outright | evidence: FACTS [pref] 2026-10-06, 2026-10-07, 2026-10-08, migrated | conf: high
-P-013 | 2026-10-10 | A licence obligation is a hard constraint, and a feature they want is not dropped to satisfy it — GPLv3 accepted rather than engineered around, the bundled recording refused as a redistribution risk, and the player kept by reading an audio file the user supplies | evidence: D-011, D-026 | conf: high
-
 ## §Thinking
 P-002 | 2026-10-09 | Does not just take the recommendation — chose the two-branch write rule at Q6 over the recommended append-only | evidence: s11 Q6 "Lai: làm rõ tại chỗ, rút lại thì append" | conf: high
 P-015 | 2026-10-10 | A frozen PLAN is enforced against their own convenience, yet never at the cost of the stage looking finished — settings.json left under "Later" and named a scope change dressed as a convenience, while theme, accent, rail side and Mica still persist | evidence: D-032, D-024 | conf: high

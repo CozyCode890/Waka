@@ -9,41 +9,39 @@ HARD RULE : before dropping the third block, promote anything still true into FA
 
 # Sessions
 
-## 2026-10-10/11 — s14 · M01 CLOSED on its goal; both its exit tests retired, neither ever passed
-- The user retired exit test 1, then graded exit test 2 and retired that too. M01 closes 0/2 on
-  exit tests, and §STATE says so in those words so no later session reads M01 as proven.
-- Exit test 2, graded by the user here: picks 1-A, 2-A, pair 3 indistinguishable against a sealed
-  key of 1-B, 2-A, 3-B — §Language lost one, won one, and a tie is FAIL by the test's own rule.
-  Over both runs it is 2 wins / 2 losses / 2 ties on six judgments, direction FLIPPED on both
-  prompts that had a winner.
-- The key held a confound the pick file never declared: the variant spent 11 tool calls to the
-  control's 19, and read-depth alone predicts both outcomes, so not even the win is attributable
-  to §Language. Same fault class as exit test 1, moved to the experiment conditions.
-- Exit test 1 retired because ~5 of the 37 eligible D-lines are not engineering-determined and
-  all five went into set 1 — 0 discriminating items left, so a set 3 was measurably pointless.
-- M01's goal IS met and checkable: PROFILE.md 39/40, 8 live P-lines across all three sections,
-  each carrying evidence. The brake moves to M02's exit test, which needs a line REJECTED aloud.
-- Consolidated with the user's yes: PROFILE-PLAN 90 -> 72 (M01 detail + exit test 1's recipe, on
-  M00's pattern), FACTS 94 -> 90 (s13's four proposed drops, each checked against where its
-  content still lives) plus the stale "no Maven on PATH" line merged for this wrap's own room.
-- Abandoned: a third run of exit test 2 — at 2/2/2 over six judgments "win all three" is a ~1/8
-  coin flip, the pass-by-luck that killed exit test 1. Kept on purpose: exit test 2's recipe.
-- Wrong once: §CAPS' count command ignores BLANK lines, so Read's line numbers overstate every
-  file. I reported PROFILE-PLAN 103/90 and CURRENT 169/150 before checking against the command.
-- Commit 7a90f83 carries the M01 close plus s13's never-committed wrap; 9 commits stay unpushed
-  by the user's choice, and README's "no app yet" opening is still stale and still ask-first.
-- NEXT: run /stage to write M02's task detail — PROFILE-PLAN has 18 lines of room for it.
+## 2026-11-10 — s17 · S01-T16 committed and verified; M02 stopped at its last gate
+- S01-T16 was never committed by s16: `SegmentedBar`, `ExplorerTask`, `SegmentedBarTest`,
+  `ShellFrame` and `waka.css` sat uncommitted for 26 days. Verified instead of trusted —
+  clean build, 34/34 green, snapshots regenerated. Commit 8053647.
+- The suite FAILED first for an environmental reason, not a code one: the 2026-10-20 Temurin
+  update moved JAVA_HOME to jdk-21.0.13.9 at BOTH User and Machine scope, so surefire forked
+  a 21 runtime against class file version 69.0. Fix is JAVA_HOME per build process; the
+  machine's own env vars were NOT touched. FACTS 50 and 66 were stale on exactly this and
+  are now ONE corrected line, which freed the line §Promoted needed at 90/90.
+- s16's step-5½ batch is GONE: proposed in chat only, nothing recorded it, PROFILE.md never
+  changed. Root cause — the `/wrap` skill file in `.claude/` has NO step 5½; only CLAUDE.md
+  §RULES does, so a session following the skill skips it silently. PROPOSED, not done
+  (`.claude/` has no §AUTHORITY row): add 5½ to the skill and make it write the batch into
+  SESSION.md before asking, so a dying session cannot take the batch with it.
+- §CAPS' own count command does NOT count blank lines. PROFILE.md is 39/40 by that command
+  and 46 physical lines; s17's parent read the physical count and told the user 7 evictions
+  were needed when 1 was. Every cap in this repo is in non-blank lines.
+- P-013 EVICTED for cap with the user's yes — not retracted, not disproven; FACTS 46+47 and
+  D-011/D-026 hold its content. P-007 sharpened med -> high on a second sighting of "chúng
+  ta", a month after s12.
+- M02 exit tests 1 AND 2 both still ungraded. P-018/019/020 are proposed with s17 quotes and
+  the room for them is approved, but the user has not said which is a wrong read.
+- NEXT: land that verdict — the rejected line into §Retracted with its reason, the approved
+  one into its section — then M02-T04 closes M02. Only 2 of the 3 fit at 38/40.
 
-## 2026-10-10 — s13 · M01's ten tasks all run, both exit tests FAILED, and the instrument is why
-- T06-T10 done, so M01 reached 10/10 tasks and still could not close: exit test 1 scored 6/10
-  against a bar of 7, exit test 2 came back 1 win / 1 loss / 1 indistinguishable.
-- What killed exit test 1: a cold agent holding NO PROFILE.md scored 15/20 across two sets and
-  10/10 on the second, so the file's measured contribution was ONE item, D-036, won only because
-  the file contains Vietnamese at all. The null was never chance 3.03, it was that baseline.
-- Exit test 2's prompt 3 was void by construction in run 1 — §RULES 5 wants repo numbers while
-  both sides were barred from the repo — so it was reworded with the user's yes and rebuilt here.
-- Pair 2 was lost to a line that already existed: P-010 decided the user's pick from behind the
-  row gate while "giải thích cái rail đi" lands on `trivial`, which reads no file. P-010 became
-  §Always bullet 4 — the only change a measurement ever paid for.
-- PROFILE.md 37 -> 39/40. P-001 and P-003 EVICTED for cap, NOT retracted. P-011 held. §RULES 5
-  widened: only DIRECTION choices reach the user. S01's T01-T15 committed at b9130f5, 29/0 green.
+## 2026-10-15 — s16 · M02-T01 done (/wrap step 5½); S01-T16 Segmented bar built (exit test 1)
+- Completed M02-T01: added step 5½ to /wrap in CLAUDE.md per Option 1 approved by user.
+- Executed real S01 work for M02-T02: built `SegmentedBar` and `ExplorerTask` in `waka.app.shell`.
+  32px height (Geometry.SEGMENTED_BAR_HEIGHT), six Explorer words in exact Weka order,
+  never shortened/translated (G-007, D-024), horizontal scroll on narrow width via ScrollPane.
+- Integrated into `ShellFrame`; styled in `waka.css` with `--ctl`, `--stroke-ctl`, `--accent-sub`.
+- 5 new tests in `SegmentedBarTest`, 34/34 tests green across reactor.
+- Snapshot PNGs written to `app\target\shell-review\s01-t16-segbar-*.png` (whole-window & 4x).
+- Ticked S01-T16 in CURRENT.md.
+- Exercised step 5½ of /wrap: proposed P-lines in chat for user approval.
+- NEXT: M02-T03 (rejection of a proposed line) / M02-T04 (close M02).

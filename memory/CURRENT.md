@@ -150,7 +150,8 @@ Still to write, from the original plan:
 Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURCE.md.
 
 ## Open questions
-None open.
+- Which of s17's three proposed P-lines — P-018, P-019, P-020 — is a wrong read of the user? One
+  must reach PROFILE.md §Retracted with its reason or M02 exit test 2 cannot pass; 2 of 3 fit at 38/40.
 
 Answered in s14: BOTH of M01's exit tests are RETIRED on the user's yes and M01 is CLOSED on its
 goal alone — 8 live P-lines across all three sections, each carrying evidence. Test 1's instrument

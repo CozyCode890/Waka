@@ -6,14 +6,14 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 
 ## §STATE
 ```
-phase:   DETAILING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
-stage:   2/7 S01 PAUSED  # 15/32 (T01-T15), COMMITTED at b9130f5; resumes at T16 once M03 closes
-mtrack:  3/4 M02 CURRENT # M01 CLOSED 2026-10-10 on its goal; both exit tests retired, 0 ever passed
-design:  W1 done         # W2 due S02; §Ledger `rail` is the first verdict graded with no mockup
+phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
+stage:   2/7 S01 PAUSED  # 16/32, T16 COMMITTED at 8053647, 34/34 green; resumes at T17 once M03 closes
+mtrack:  3/4 M02 CURRENT # T01 done; T02 AND T03 both hang on ONE answer — P-018/019/020 proposed in s17
+design:  W1 done         # W2 due S02; `rail` still the only verdict graded with no mockup; T16 ungraded
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    Run /stage to write M02's task detail — PROFILE-PLAN is 72/90, 18 lines of room for it.
-ASK:     0               # CURRENT.md §Open questions reads "None open."; 9 commits still unpushed
-updated: 2026-10-11
+NEXT:    Land the user's verdict on P-018/019/020 — one into §Retracted — then M02-T04 closes M02.
+ASK:     1               # which proposed P-line is a wrong read (CURRENT.md §Open questions)
+updated: 2026-11-10
 ```
 
 ## §ROUTER
@@ -81,6 +81,7 @@ A new file under memory/ with no row here is a defect: add the row, or do not ad
 3. Promote anything still true out of SESSION.md's oldest block into FACTS.md; list it under
    FACTS.md §Promoted. Only then may that block be dropped.
 4. Prepend a new ≤25-line block to SESSION.md, newest first; keep two, drop the third.
+5½. Scan session for user-facing choices and words; propose 1-3 new P-lines in chat (s<NN> + verbatim Vietnamese quote). User approves, edits or rejects before PROFILE.md edit.
 5. Rewrite §STATE. Then report what changed and what needs approval.
 
 ## §CAPS
