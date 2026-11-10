@@ -18,10 +18,13 @@ HARD RULE : before dropping the third block, promote anything still true into FA
   file version 69.0. Fix is JAVA_HOME per build process; the machine's env vars were NOT
   touched. FACTS 50+66 were stale on this, now ONE line, which freed §Promoted's at 90/90.
 - s16's step-5½ batch is GONE: proposed in chat only, nothing recorded it. Root cause — the
-  `/wrap` skill file in `.claude/` has NO step 5½; only CLAUDE.md §RULES does, so a session
-  following the skill skips it silently. NOT fixed: a peer session relayed a user yes to fix
-  it and to add a `.claude/` §AUTHORITY row, but a relayed yes is not the user's own and
-  neither CLAUDE.md nor `.claude/` is editable on a peer's word. Asked the user directly.
+  `/wrap` command file in `.claude/` had NO step 5½; only CLAUDE.md §RULES did, so a session
+  following the command skipped it silently. FIXED on the user's OWN yes, after a peer session's
+  relay of that yes was refused: `.claude/commands/wrap.md` now carries 5½ and orders the batch
+  WRITTEN into the step-4 SESSION.md block BEFORE the user is asked, plus the evict/hold-is-not-
+  retract rule and the ban on drafting a line in order to have it rejected. §AUTHORITY's
+  `.claude/hooks/` row is widened to all of `.claude/`. STILL WRONG, and not s17's to touch:
+  §RULES' own 5½ line still reads "propose 1-3 new P-lines in chat".
 - §CAPS' count command does NOT count blank lines: PROFILE.md is 39/40 by it, 46 physical
   lines. s17's parent read the physical count and asked for 7 evictions when 1 was needed.
 - Exit test 1 PASSED: three lines proposed with s17 ids and verbatim quotes; the user judged

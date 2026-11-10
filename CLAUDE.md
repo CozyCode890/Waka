@@ -12,7 +12,7 @@ mtrack:  3/4 M02 CURRENT # T01+T02 done (exit test 1 PASSED in s17); T03 open �
 design:  W1 done         # W2 due S02; `rail` still the only verdict graded with no mockup; T16 ungraded
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
 NEXT:    M02-T03 — the next /wrap proposes a FRESH batch and needs ONE rejection to close M02.
-ASK:     3               # CURRENT.md §Open questions: M02's reject, T16's verdict, the .claude/ fix
+ASK:     3               # §Open questions: M02's reject, T16's verdict, §RULES 5½'s "in chat" wording
 updated: 2026-11-10
 ```
 
@@ -49,7 +49,7 @@ updated: 2026-11-10
 | memory/PROFILE-PLAN.md | status flips + done-dates | add/remove/reorder an M-stage, reword a goal or exit test |
 | memory/RULES.md | nothing, ever | the user's file; read-only to you |
 | memory/done/ | writing at archive time | never edit an archived file |
-| .claude/hooks/ | nothing | every change — this is what you are told at session start |
+| .claude/ | nothing | every change — hooks, commands and settings.json alike; told at session start |
 
 A new file under memory/ with no row here is a defect: add the row, or do not add the file.
 

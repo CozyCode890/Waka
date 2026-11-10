@@ -151,7 +151,7 @@ Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURC
 - M02 exit test 2 still owes ONE rejected P-line in §Retracted; s17 proposed three and the user
   judged all three right, so grade it at the next /wrap with a FRESH batch.
 - T16's segmented bar: pictures sent in s17, no §Ledger verdict yet — Claude must not self-grade.
-- Fix /wrap's missing step 5½ in `.claude/` and add a `.claude/` row to §AUTHORITY? Asked in s17.
+- §RULES' 5½ line still says P-lines are proposed "in chat" while `.claude/commands/wrap.md` now says SESSION.md first — reword §RULES to match? Ask-first, costs 0 lines.
 
 Answered in s14: BOTH of M01's exit tests are RETIRED on the user's yes and M01 is CLOSED on its
 goal alone — 8 live P-lines across all three sections, each carrying evidence. Test 1's instrument
