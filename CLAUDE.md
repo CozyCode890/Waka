@@ -7,12 +7,12 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 ## §STATE
 ```
 phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
-stage:   2/7 S01 PAUSED  # 16/32, T16 COMMITTED at 8053647, 34/34 green; resumes at T17 once M03 closes
-mtrack:  3/4 M02 CURRENT # T01+T02 done (exit test 1 PASSED in s17); T03 open — nothing was rejected
-design:  W1 done         # W2 due S02; `rail` still the only verdict graded with no mockup; T16 ungraded
+stage:   2/7 S01 RUNNING # 17/32, T17 COMMITTED at 2fd2d4a, 40/40 green on JDK 25
+mtrack:  3/4 M02 CURRENT # T03 batch PROPOSED in s18 and written to SESSION.md; no verdict yet
+design:  W1 done         # W2 due S02; T16 and T17 both rendered and ungraded — no §Ledger row yet
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    M02-T03 — the next /wrap proposes a FRESH batch and needs ONE rejection to close M02.
-ASK:     3               # §Open questions: M02's reject, T16's verdict, §RULES 5½'s "in chat" wording
+NEXT:    Grade s18's P-line batch; one rejection closes M02-T03, then T04 flips M02 to DONE.
+ASK:     6               # §Open questions, incl. §Type vs JavaFX's variable fonts and T17's numbers
 updated: 2026-11-10
 ```
 
