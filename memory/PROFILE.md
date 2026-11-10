@@ -33,10 +33,13 @@ P-007 | 2026-10-09 | Says "chúng ta" for the work, not "you" — a reply report
 ## §Character
 P-005 | 2026-10-09 | When something is unclear they want the real artifact AND an explanation — the explanation is not to be dropped, it is to be made easy | evidence: s11 Q14 "Vừa đưa vật thật ra, vừa giải thích thêm nhưng giải thích dễ hiểu" | conf: high
 P-010 | 2026-10-09 | Abstraction does not land in any register — name the file and say what breaks, draw the UI region, demonstrate the process word, then ask. Three independent sightings: "accent"/"toast"/"option string" redrawn as ASCII before an answer came, "mockup"/"wave"/"stage" each shown before one did, abstract process talk rejected outright | evidence: FACTS [pref] 2026-10-06, 2026-10-07, 2026-10-08, migrated | conf: high
+P-019 | 2026-11-10 | No amount of time pressure buys a quality cut — "không có thời gian" and "vẫn đảm bảo chất lượng" arrived in the same breath, so the ask is always the fastest path that still holds the bar, never the fastest path | evidence: s17 "Tôi không có thời gian. Nên cần bạn đẩy M track cảng nhanh càng tốt để tôi chuyển sang app chính" | conf: med
+
 ## §Thinking
 P-002 | 2026-10-09 | Does not just take the recommendation — chose the two-branch write rule at Q6 over the recommended append-only | evidence: s11 Q6 "Lai: làm rõ tại chỗ, rút lại thì append" | conf: high
 P-015 | 2026-10-10 | A frozen PLAN is enforced against their own convenience, yet never at the cost of the stage looking finished — settings.json left under "Later" and named a scope change dressed as a convenience, while theme, accent, rail side and Mica still persist | evidence: D-032, D-024 | conf: high
 P-017 | 2026-10-10 | Matching their own machine wins for the shell they drive daily and loses to dependency stability — rail on the right because VS Code is, yet weka-stable 3.8.7 pinned over the weka-dev line matching the 3.9.6 installed here | evidence: D-013, D-015 | conf: high
+P-018 | 2026-11-10 | Budgets and delegates work in SESSIONS — asked the M-track's remaining cost in that unit rather than in hours or tasks, took the floor of the 2-3 range offered, and had the first one started as its own session instead of run in the chat they were reading | evidence: s17 "Bạn hãy ước lượng nếu nhanh nhất mà vẫn đảm bảo chất lượng thì cần bao nhiêu session?", "tạo một thẻ session ở trong đây và chạy session đầu tiên đi" | conf: med
 
 ## §Retracted
 <!-- A rejected or disproven line moves here UNCHANGED with its reason. Never delete one: a wrong

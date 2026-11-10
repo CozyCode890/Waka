@@ -9,30 +9,31 @@ HARD RULE : before dropping the third block, promote anything still true into FA
 
 # Sessions
 
-## 2026-11-10 — s17 · S01-T16 committed and verified; M02 stopped at its last gate
+## 2026-11-10 — s17 · S01-T16 committed; M02 exit test 1 PASSED, test 2 still open
 - S01-T16 was never committed by s16: `SegmentedBar`, `ExplorerTask`, `SegmentedBarTest`,
-  `ShellFrame` and `waka.css` sat uncommitted for 26 days. Verified instead of trusted —
-  clean build, 34/34 green, snapshots regenerated. Commit 8053647.
-- The suite FAILED first for an environmental reason, not a code one: the 2026-10-20 Temurin
-  update moved JAVA_HOME to jdk-21.0.13.9 at BOTH User and Machine scope, so surefire forked
-  a 21 runtime against class file version 69.0. Fix is JAVA_HOME per build process; the
-  machine's own env vars were NOT touched. FACTS 50 and 66 were stale on exactly this and
-  are now ONE corrected line, which freed the line §Promoted needed at 90/90.
-- s16's step-5½ batch is GONE: proposed in chat only, nothing recorded it, PROFILE.md never
-  changed. Root cause — the `/wrap` skill file in `.claude/` has NO step 5½; only CLAUDE.md
-  §RULES does, so a session following the skill skips it silently. PROPOSED, not done
-  (`.claude/` has no §AUTHORITY row): add 5½ to the skill and make it write the batch into
-  SESSION.md before asking, so a dying session cannot take the batch with it.
-- §CAPS' own count command does NOT count blank lines. PROFILE.md is 39/40 by that command
-  and 46 physical lines; s17's parent read the physical count and told the user 7 evictions
-  were needed when 1 was. Every cap in this repo is in non-blank lines.
-- P-013 EVICTED for cap with the user's yes — not retracted, not disproven; FACTS 46+47 and
-  D-011/D-026 hold its content. P-007 sharpened med -> high on a second sighting of "chúng
-  ta", a month after s12.
-- M02 exit tests 1 AND 2 both still ungraded. P-018/019/020 are proposed with s17 quotes and
-  the room for them is approved, but the user has not said which is a wrong read.
-- NEXT: land that verdict — the rejected line into §Retracted with its reason, the approved
-  one into its section — then M02-T04 closes M02. Only 2 of the 3 fit at 38/40.
+  `ShellFrame`, `waka.css` sat uncommitted for 26 days. Verified, not trusted: clean build,
+  34/34 green, snapshots regenerated. Commit 8053647. NOT graded — the user has the pictures.
+- The suite FAILED first for an environmental reason: the 2026-10-20 Temurin update moved
+  JAVA_HOME to jdk-21.0.13.9 at BOTH scopes, so surefire forked a 21 runtime against class
+  file version 69.0. Fix is JAVA_HOME per build process; the machine's env vars were NOT
+  touched. FACTS 50+66 were stale on this, now ONE line, which freed §Promoted's at 90/90.
+- s16's step-5½ batch is GONE: proposed in chat only, nothing recorded it. Root cause — the
+  `/wrap` skill file in `.claude/` has NO step 5½; only CLAUDE.md §RULES does, so a session
+  following the skill skips it silently. NOT fixed: a peer session relayed a user yes to fix
+  it and to add a `.claude/` §AUTHORITY row, but a relayed yes is not the user's own and
+  neither CLAUDE.md nor `.claude/` is editable on a peer's word. Asked the user directly.
+- §CAPS' count command does NOT count blank lines: PROFILE.md is 39/40 by it, 46 physical
+  lines. s17's parent read the physical count and asked for 7 evictions when 1 was needed.
+- Exit test 1 PASSED: three lines proposed with s17 ids and verbatim quotes; the user judged
+  all three CORRECT, so exit test 2 gained nothing and M02 stays CURRENT. P-018 and P-019
+  landed (40/40); P-013 EVICTED for cap, not retracted (FACTS 46+47, D-011/D-026 hold it);
+  P-007 sharpened to high. P-020 is HELD FOR CAP — right, per the user, but there was no
+  room, so its text survives here per the P-011 held precedent: "P-020 | 2026-11-10 |
+  memory/ is overhead to be spent down, not a product — the M-track is pushed to close so
+  the main app can resume, which ranks §RULES 8's collapse trigger above keeping the
+  directory alive | evidence: s17 "cần bạn đẩy M track cảng nhanh càng tốt để tôi chuyển
+  sang app chính" | conf: low". Which 2 of 3 landed was s17's call, forced by cap.
+- NEXT: M02-T03 — the next /wrap proposes a FRESH batch and needs ONE rejection to close M02.
 
 ## 2026-10-15 — s16 · M02-T01 done (/wrap step 5½); S01-T16 Segmented bar built (exit test 1)
 - Completed M02-T01: added step 5½ to /wrap in CLAUDE.md per Option 1 approved by user.

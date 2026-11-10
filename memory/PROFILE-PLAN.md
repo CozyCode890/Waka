@@ -52,13 +52,19 @@ status    : CURRENT
       session for user-facing choices the user made and words they used, then propose 1-3 new
       P-lines in chat — each carrying this session's id and a verbatim Vietnamese quote. The
       user approves, edits or rejects each one before any line touches PROFILE.md.
-- [ ] M02-T02 Run a real S01 work session (T16 or later) that ends at /wrap, exercise the new
+- [x] M02-T02 Run a real S01 work session (T16 or later) that ends at /wrap, exercise the new
       step, and land 1-3 approved lines in PROFILE.md. Exit test 1 is graded here.
 - [ ] M02-T03 Among the proposed lines, at least one must be rejected by the user, and it must
       appear in §Retracted unchanged with its reason appended. If T02's batch has no rejection,
       a second session runs until one does. Exit test 2 is graded here.
 - [ ] M02-T04 Update CLAUDE.md §STATE to close M02, flip PROFILE-PLAN status to DONE, and
       confirm both exit tests passed with their session ids.
+
+T02 PASSED in s17, 2026-11-10 — exit test 1 graded: three lines proposed at /wrap, each carrying the
+s17 id and a verbatim Vietnamese quote; P-018 and P-019 approved by the user and landed, P-020 HELD
+for cap. The S01 work in s17 was finishing, verifying and committing T16 (8053647), not writing it.
+T03 is still OPEN: the user judged all three lines CORRECT, so nothing reached §Retracted and no
+rejection exists to grade. M02 stays CURRENT.
 
 ### M03 — Graduation and the collapse check
 goal      : proven lines become stated rules, and the whole dimension is measured against §RULES 8

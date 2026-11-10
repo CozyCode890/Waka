@@ -8,11 +8,11 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 ```
 phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
 stage:   2/7 S01 PAUSED  # 16/32, T16 COMMITTED at 8053647, 34/34 green; resumes at T17 once M03 closes
-mtrack:  3/4 M02 CURRENT # T01 done; T02 AND T03 both hang on ONE answer — P-018/019/020 proposed in s17
+mtrack:  3/4 M02 CURRENT # T01+T02 done (exit test 1 PASSED in s17); T03 open — nothing was rejected
 design:  W1 done         # W2 due S02; `rail` still the only verdict graded with no mockup; T16 ungraded
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    Land the user's verdict on P-018/019/020 — one into §Retracted — then M02-T04 closes M02.
-ASK:     1               # which proposed P-line is a wrong read (CURRENT.md §Open questions)
+NEXT:    M02-T03 — the next /wrap proposes a FRESH batch and needs ONE rejection to close M02.
+ASK:     3               # CURRENT.md §Open questions: M02's reject, T16's verdict, the .claude/ fix
 updated: 2026-11-10
 ```
 

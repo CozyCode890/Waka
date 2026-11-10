@@ -97,11 +97,9 @@ colour without the screen; Mica itself and the native caption still need T29 and
       this app asks "are you sure?".
 
 T13 five regions, T14 rail, T15 document tabs, T16 segmented bar — 34 tests green. `ShellSnapshot`
-writes what the application actually RENDERED to `app\target\shell-review\*.png` via `Scene.snapshot`,
-whole-window and magnified 4x, working on the off-desktop window: a region is looked at without anyone's
-screen being taken (D-030). §RULES 5 requires it per region. T16 renders 32px segmented bar, all six
-Explorer words in full, horizontal scroll on narrow width, active segment accent-sub background with
-accent text. Snapshots written for review.
+writes what the app actually RENDERED to `app\target\shell-review\*.png` via `Scene.snapshot`, whole-
+window and 4x, on the off-desktop window, so a region is graded without anyone's screen being taken
+(D-030) as §RULES 5 requires. T16: 32px, six full words, scroll when narrow, active on --accent-sub.
 
 ### Driving it
 - [ ] S01-T21 Command registry: every action is a named command with an id and a language-pack
@@ -150,8 +148,10 @@ Still to write, from the original plan:
 Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURCE.md.
 
 ## Open questions
-- Which of s17's three proposed P-lines — P-018, P-019, P-020 — is a wrong read of the user? One
-  must reach PROFILE.md §Retracted with its reason or M02 exit test 2 cannot pass; 2 of 3 fit at 38/40.
+- M02 exit test 2 still owes ONE rejected P-line in §Retracted; s17 proposed three and the user
+  judged all three right, so grade it at the next /wrap with a FRESH batch.
+- T16's segmented bar: pictures sent in s17, no §Ledger verdict yet — Claude must not self-grade.
+- Fix /wrap's missing step 5½ in `.claude/` and add a `.claude/` row to §AUTHORITY? Asked in s17.
 
 Answered in s14: BOTH of M01's exit tests are RETIRED on the user's yes and M01 is CLOSED on its
 goal alone — 8 live P-lines across all three sections, each carrying evidence. Test 1's instrument
