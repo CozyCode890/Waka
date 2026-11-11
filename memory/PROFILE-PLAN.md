@@ -20,8 +20,8 @@ track adds PROFILE.md and the loop that fills it. Decided across D-038..D-041.
 This is the first memory file the repo cannot refute. A wrong fact is killed by the code; "likes
 dense answers" is killed by nothing, so the default failure is a file of agreeable guesses that
 nobody can argue with. Three brakes: evidence on every line, a retraction trail that makes a
-changed mind visible in the diff, and M02's exit test, which does not pass until the user has
-rejected a line out loud.
+changed mind visible in the diff, and M02's exit test, which did not pass until the user had
+rejected a line out loud — RETIRED 2026-11-11, so that third brake is GONE and two remain.
 
 ## Stages
 Status: `TODO` | `CURRENT` | `DONE (yyyy-mm-dd)`. Exactly one may be `CURRENT`.
@@ -42,10 +42,10 @@ status    : DONE (2026-10-10)
 
 ### M02 — The loop
 goal      : /wrap grows the file by proposing lines the user approves, so Claude never writes one unilaterally
-exit test : one real session ends at /wrap with 1-3 proposed lines, each carrying a session id and a verbatim quote
-exit test : the user has rejected at least one proposed line, and it sits in §Retracted with its reason
+exit test : PASSED s17, 2026-11-10 — three lines proposed at /wrap, each carrying the s17 id and a verbatim Vietnamese quote; P-018 and P-019 approved and landed, P-020 held for cap and landed in s18
+exit test : RETIRED 2026-11-11 on the user's yes — SIX proposals across s17 and s18 (five distinct; P-020 was re-proposed after being held for cap), each carrying a session id and a verbatim quote or the D-043 form, and the user judged all SIX RIGHT: §Retracted still holds only P-004, from s11, which Claude retracted itself. The test passes only when Claude is WRONG about the user — a variable neither side controls — while drafting a line Claude disbelieves is banned by the brake above, so it measures luck, not the loop
 depends   : M01
-status    : CURRENT
+status    : DONE (2026-11-11)
 
 #### Tasks
 - [x] M02-T01 Add step 5½ to /wrap in CLAUDE.md: after writing SESSION.md (step 4), scan the
@@ -54,10 +54,10 @@ status    : CURRENT
       user approves, edits or rejects each one before any line touches PROFILE.md.
 - [x] M02-T02 Run a real S01 work session (T16 or later) that ends at /wrap, exercise the new
       step, and land 1-3 approved lines in PROFILE.md. Exit test 1 is graded here.
-- [ ] M02-T03 Among the proposed lines, at least one must be rejected by the user, and it must
+- [x] M02-T03 Among the proposed lines, at least one must be rejected by the user, and it must
       appear in §Retracted unchanged with its reason appended. If T02's batch has no rejection,
       a second session runs until one does. Exit test 2 is graded here.
-- [ ] M02-T04 Update CLAUDE.md §STATE to close M02, flip PROFILE-PLAN status to DONE, and
+- [x] M02-T04 Update CLAUDE.md §STATE to close M02, flip PROFILE-PLAN status to DONE, and
       confirm both exit tests passed with their session ids.
 
 T02 PASSED in s17, 2026-11-10 — exit test 1 graded: three lines proposed at /wrap, each carrying the

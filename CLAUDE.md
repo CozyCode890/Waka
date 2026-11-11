@@ -8,7 +8,7 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 ```
 phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
 stage:   2/7 S01 RUNNING # 17/32, T17 COMMITTED at 2fd2d4a, 40/40 green on JDK 25
-mtrack:  3/4 M02 CURRENT # T03 OPEN: 6 lines proposed in s17+s18, all 6 judged RIGHT — no rejection
+mtrack:  4/4 M03 CURRENT # M02 DONE 2026-11-11: test 1 PASSED s17, test 2 RETIRED — 0 of 6 rejected
 design:  W1 done         # W2 due S02; T16 and T17 both rendered and ungraded — no §Ledger row yet
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
 NEXT:    s19: a THIRD P-line batch at /wrap (user's call). One rejection closes M02, then M03.
