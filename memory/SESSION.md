@@ -21,8 +21,8 @@ HARD RULE : before dropping the third block, promote anything still true into FA
   the family is dropped, the SIZE still applies, so every string in this shell, the T14-T16
   pictures included, renders in JavaFX's "System" face. `.waka-mono` now names Consolas, §Type's
   OWN second choice, so nothing LOCKED moved. The body face is NOT changed — §Type is the user's.
-- WAITING, ask-first: a FACTS `[gotcha]` for that finding needs a drop (FACTS 90/90; candidate the
-  `[proj]` "S03 is deliberately not split" line), and the evictions below (PROFILE.md 40/40).
+- PAID: the FACTS `[gotcha]` for that finding went in on the user's yes, against the `[proj]` "S03
+  is deliberately not split" line, whose rationale belongs to frozen PLAN.md. FACTS stays 90/90.
 - Step 5½ batch, written here BEFORE asking, per the s16 loss. No s18 quote exists — the user
   never spoke here — so the two NEW lines cite D-lines, the form D-043 admits. OUTCOME: the user
   took the cap recommendation and nothing more. P-020 LANDED in §Thinking, unchanged from s17.
