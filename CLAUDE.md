@@ -11,8 +11,8 @@ stage:   2/7 S01 RUNNING # 17/32, T17 COMMITTED at 2fd2d4a, 40/40 green on JDK 2
 mtrack:  3/4 M02 CURRENT # T03 OPEN: 6 lines proposed in s17+s18, all 6 judged RIGHT — no rejection
 design:  W1 done         # W2 due S02; T16 and T17 both rendered and ungraded — no §Ledger row yet
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    Settle M02 exit test 2 — a fresh batch in s19, or retire it the way M01's two were.
-ASK:     6               # §Open questions, incl. §Type vs JavaFX's variable fonts and T17's numbers
+NEXT:    s19: a THIRD P-line batch at /wrap (user's call). One rejection closes M02, then M03.
+ASK:     5               # §Open questions, incl. §Type vs JavaFX's variable fonts and T17's numbers
 updated: 2026-11-11
 ```
 

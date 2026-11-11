@@ -32,8 +32,8 @@ HARD RULE : before dropping the third block, promote anything still true into FA
   P-020 | 2026-11-10 | memory/ is overhead to be spent down, not a product — the M-track is pushed to close so the main app can resume, which ranks §RULES 8's collapse trigger above keeping the directory alive | evidence: s17 "cần bạn đẩy M track cảng nhanh càng tốt để tôi chuyển sang app chính" | conf: low
   P-021 | 2026-11-10 | A rule only counts once a mechanism enforces it — offered a README gate that would lapse at a milestone they refused it and took the gate on EVERY change rather than one they would have to remember, and the same reading bought the SessionStart hook over resting the system on compliance | evidence: D-037, D-005 | conf: med
   P-022 | 2026-11-10 | The expensive proof is pulled into the cheapest stage before it can compound — weka-stable declared in S01 though S01 makes no Weka call, jpackage rehearsed in S01 not S06, the hidden-test harness built before the layout, the UI graded before it is built | evidence: D-033, D-021 | conf: med
-- NEXT: grade exit test 2 off the user's answers; a rejected line goes to §Retracted UNCHANGED
-  with its reason and T04 then closes M02. No rejection = M02 stays CURRENT. M03 is s19's.
+- NEXT: s19 runs a THIRD batch at its /wrap — the user chose that over retiring the test, keeping
+  the brake rather than closing M02 a session sooner (s18 "Batch thứ ba ở s19"; qualifies P-020).
 
 ## 2026-11-10 — s17 · S01-T16 committed; M02 exit test 1 PASSED, test 2 still open
 - S01-T16 was never committed by s16: `SegmentedBar`, `ExplorerTask`, `SegmentedBarTest`,
