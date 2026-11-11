@@ -47,32 +47,26 @@ exit test : RETIRED 2026-11-11 on the user's yes — SIX proposals across s17 an
 depends   : M01
 status    : DONE (2026-11-11)
 
-#### Tasks
-- [x] M02-T01 Add step 5½ to /wrap in CLAUDE.md: after writing SESSION.md (step 4), scan the
-      session for user-facing choices the user made and words they used, then propose 1-3 new
-      P-lines in chat — each carrying this session's id and a verbatim Vietnamese quote. The
-      user approves, edits or rejects each one before any line touches PROFILE.md.
-- [x] M02-T02 Run a real S01 work session (T16 or later) that ends at /wrap, exercise the new
-      step, and land 1-3 approved lines in PROFILE.md. Exit test 1 is graded here.
-- [x] M02-T03 Among the proposed lines, at least one must be rejected by the user, and it must
-      appear in §Retracted unchanged with its reason appended. If T02's batch has no rejection,
-      a second session runs until one does. Exit test 2 is graded here.
-- [x] M02-T04 Update CLAUDE.md §STATE to close M02, flip PROFILE-PLAN status to DONE, and
-      confirm both exit tests passed with their session ids.
-
-T02 PASSED in s17, 2026-11-10 — exit test 1 graded: three lines proposed at /wrap, each carrying the
-s17 id and a verbatim Vietnamese quote; P-018 and P-019 approved by the user and landed, P-020 HELD
-for cap. The S01 work in s17 was finishing, verifying and committing T16 (8053647), not writing it.
-T03 is still OPEN: the user judged all three lines CORRECT, so nothing reached §Retracted and no
-rejection exists to grade. M02 stays CURRENT.
-s18, 2026-11-11 — a FRESH batch (P-020 re-proposed, P-021, P-022) was written to SESSION.md before the user was asked, per the s16 fix. The user answered the cap question only: P-020 LANDED and P-006 was EVICTED for cap. P-021 and P-022 were then judged CORRECT by the user: APPROVED but HELD for cap, so §Retracted is still empty of anything from this batch. T03 remains OPEN and exit test 2 UNGRADED. Across s17 and s18 SIX lines have now been proposed and SIX judged right, which is the finding this test has produced so far — the honest reading is that the test may not be reachable by proposals Claude believes, since drafting one it does not believe is banned by its own brake. DECIDED by the user at the end of s18: run a THIRD batch at s19's /wrap rather than retire the test, which costs no extra session because step 5½ proposes lines anyway — and if that batch is also 0-rejected there are nine judgments to retire on instead of six.
 
 ### M03 — Graduation and the collapse check
 goal      : proven lines become stated rules, and the whole dimension is measured against §RULES 8
 exit test : at least one P-line has graduated into RULES.md and been removed from PROFILE.md
 exit test : memory/ is re-measured against its 84,106-char baseline and this dimension is either justified in one line or folded
 depends   : M02
-status    : TODO
+status    : CURRENT
+
+#### Tasks
+- [ ] M03-T01 Measure every P-line — sightings, `conf`, whether it is already an §Always bullet,
+      and what graduating it frees against PROFILE.md's 40/40 — and put 2-3 candidates to the
+      user carrying those numbers. §AUTHORITY makes RULES.md read-only to Claude, so the
+      deliverable is the exact line for the user to paste, never an edit.
+- [ ] M03-T02 Once the user confirms the line is in RULES.md, delete it from PROFILE.md. A
+      graduation is NOT a retraction, so nothing goes to §Retracted. Exit test 1 graded here.
+- [ ] M03-T03 Re-measure memory/ in chars against the 84,106 baseline, per file and per
+      dimension, and put justify-or-fold to the user with numbers on both sides. §RULES 8's
+      collapse trigger is the fold path and a fold is a PASS. Exit test 2 graded here.
+- [ ] M03-T04 Archive this file into memory/done/ (D-041), flip M03 to DONE, and rewrite §STATE
+      to drop the mtrack line and point NEXT at S01-T18.
 
 ## M00 — closed 2026-10-09, task detail retired per D-004
 Produced PROFILE.md (36/40), its §AUTHORITY and §CAPS rows, the `profile` §ROUTER row, and
@@ -102,3 +96,10 @@ disproven, the CAP rule says the weakest lines go, and P-001 restated §RULES 5 
 Exit test 2 — prompts "s01 giờ sao rồi" · "giải thích cái rail đi" · "nên làm segmented bar trước
 hay bottom panel trước". Both sides MAY read the repo except PROFILE.md and this file, or §RULES 5
 makes prompt 3 unanswerable; controls first, blind pick, order flipped. Pass = wins all three.
+
+## M02 — closed 2026-11-11, task detail retired per D-004
+T01 put step 5½ in CLAUDE.md §RULES and, after s16's batch died unrecorded in chat, in
+`.claude/commands/wrap.md` too — defect and fix are 83feaa8, which is why s18 wrote its batch into
+SESSION.md BEFORE asking. T02-T04: SIX proposals over s17 and s18 (five distinct), THREE landed,
+ZERO written unilaterally. P-006 and P-013 were EVICTED for cap — not a rejection, not a
+retraction, nothing refuted either, and that distinction is why exit test 2 never had a candidate.
