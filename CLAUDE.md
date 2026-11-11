@@ -8,12 +8,12 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 ```
 phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
 stage:   2/7 S01 RUNNING # 17/32, T17 COMMITTED at 2fd2d4a, 40/40 green on JDK 25
-mtrack:  3/4 M02 CURRENT # T03 batch PROPOSED in s18 and written to SESSION.md; no verdict yet
+mtrack:  3/4 M02 CURRENT # T03 OPEN: s18 landed P-020, evicted P-006; P-021/P-022 HELD, not rejected
 design:  W1 done         # W2 due S02; T16 and T17 both rendered and ungraded — no §Ledger row yet
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    Grade s18's P-line batch; one rejection closes M02-T03, then T04 flips M02 to DONE.
+NEXT:    Get a verdict on P-021/P-022 — ONE rejection closes T03, then T04 flips M02 to DONE.
 ASK:     6               # §Open questions, incl. §Type vs JavaFX's variable fonts and T17's numbers
-updated: 2026-11-10
+updated: 2026-11-11
 ```
 
 ## §ROUTER

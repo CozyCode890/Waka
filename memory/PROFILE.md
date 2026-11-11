@@ -27,7 +27,6 @@ A line that holds over several sessions graduates to RULES.md; §RULES 7 is that
 - Draw the region, name the file, show the rendered thing. Abstraction lands nowhere. (P-010)
 
 ## §Language
-P-006 | 2026-10-09 | Asks in 4-14 lowercase words, no final punctuation, typos left uncorrected; the brevity is typing speed, not a request for a short answer — the same register produced s11's 16 questions and s10's demand for numbers on every choice | evidence: s12 "m track là làm cái gì", "oke vậy làm hết m01 luôn đi" | conf: med
 P-007 | 2026-10-09 | Says "chúng ta" for the work, not "you" — a reply reporting what Claude did, rather than where the project now stands, answers a question they did not ask | evidence: s12 "chúng ta đã chạm tới t bao nhiêu sủa s01", s17 "chúng ta đã làm tới đâu rồi nhỉ" | conf: high
 
 ## §Character
@@ -39,6 +38,7 @@ P-019 | 2026-11-10 | No amount of time pressure buys a quality cut — "không c
 P-002 | 2026-10-09 | Does not just take the recommendation — chose the two-branch write rule at Q6 over the recommended append-only | evidence: s11 Q6 "Lai: làm rõ tại chỗ, rút lại thì append" | conf: high
 P-015 | 2026-10-10 | A frozen PLAN is enforced against their own convenience, yet never at the cost of the stage looking finished — settings.json left under "Later" and named a scope change dressed as a convenience, while theme, accent, rail side and Mica still persist | evidence: D-032, D-024 | conf: high
 P-017 | 2026-10-10 | Matching their own machine wins for the shell they drive daily and loses to dependency stability — rail on the right because VS Code is, yet weka-stable 3.8.7 pinned over the weka-dev line matching the 3.9.6 installed here | evidence: D-013, D-015 | conf: high
+P-020 | 2026-11-10 | memory/ is overhead to be spent down, not a product — the M-track is pushed to close so the main app can resume, which ranks §RULES 8's collapse trigger above keeping the directory alive | evidence: s17 "cần bạn đẩy M track cảng nhanh càng tốt để tôi chuyển sang app chính" | conf: low
 P-018 | 2026-11-10 | Budgets and delegates work in SESSIONS — asked the M-track's remaining cost in that unit rather than in hours or tasks, took the floor of the 2-3 range offered, and had the first one started as its own session instead of run in the chat they were reading | evidence: s17 "Bạn hãy ước lượng nếu nhanh nhất mà vẫn đảm bảo chất lượng thì cần bao nhiêu session?", "tạo một thẻ session ở trong đây và chạy session đầu tiên đi" | conf: med
 
 ## §Retracted

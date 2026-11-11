@@ -65,6 +65,7 @@ s17 id and a verbatim Vietnamese quote; P-018 and P-019 approved by the user and
 for cap. The S01 work in s17 was finishing, verifying and committing T16 (8053647), not writing it.
 T03 is still OPEN: the user judged all three lines CORRECT, so nothing reached §Retracted and no
 rejection exists to grade. M02 stays CURRENT.
+s18, 2026-11-11 — a FRESH batch (P-020 re-proposed, P-021, P-022) was written to SESSION.md before the user was asked, per the s16 fix. The user answered the cap question only: P-020 LANDED and P-006 was EVICTED for cap. P-021 and P-022 were given no verdict, so they are HELD, not rejected, and §Retracted is still empty of anything from this batch. T03 remains OPEN and exit test 2 UNGRADED.
 
 ### M03 — Graduation and the collapse check
 goal      : proven lines become stated rules, and the whole dimension is measured against §RULES 8

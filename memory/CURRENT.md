@@ -151,8 +151,8 @@ Still to write, from the original plan:
 Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURCE.md.
 
 ## Open questions
-- M02 exit test 2 still owes ONE rejected P-line in §Retracted; s17 proposed three and the user
-  judged all three right, so grade it at the next /wrap with a FRESH batch.
+- M02 exit test 2 still owes ONE rejected P-line in §Retracted. s17's three were all judged right;
+  s18's fresh batch drew only a cap answer, so P-021/P-022 are HELD, not rejected. Still ungraded.
 - T16's segmented bar: pictures sent in s17, no §Ledger verdict yet — Claude must not self-grade.
 - §RULES' 5½ line still says P-lines are proposed "in chat" while `.claude/commands/wrap.md` now says SESSION.md first — reword §RULES to match? Ask-first, costs 0 lines.
 - §Type is LOCKED on Segoe UI Variable Text/Display, which JavaFX 27 cannot load at all. Name the
