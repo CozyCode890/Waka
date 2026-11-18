@@ -29,3 +29,4 @@ NOTE  : this file is read on `cold` and `kickoff` rows only. A rule you need obe
 - Show a plan and wait for approval before creating or rewriting files.
 - Do not write application code before PLAN.md is frozen.
 - Surface debatable choices as multiple-choice questions, not as paragraphs of options.
+- Name the file, draw the region, show the rendered thing — then ask. Abstraction lands nowhere.

@@ -24,14 +24,13 @@ A line that holds over several sessions graduates to RULES.md; §RULES 7 is that
 - Reply in Vietnamese. Identifiers, paths, file names and routing keywords stay English.
 - They do not default to the recommendation. Each option must stand on its own numbers. (P-002)
 - "Chưa hiểu" means put the real artifact in front of them AND explain it plainly — both. (P-005)
-- Draw the region, name the file, show the rendered thing. Abstraction lands nowhere. (P-010)
+- Draw the region, name the file, show the rendered thing. Abstraction lands nowhere. (RULES.md, D-042)
 
 ## §Language
 P-007 | 2026-10-09 | Says "chúng ta" for the work, not "you" — a reply reporting what Claude did, rather than where the project now stands, answers a question they did not ask | evidence: s12 "chúng ta đã chạm tới t bao nhiêu sủa s01", s17 "chúng ta đã làm tới đâu rồi nhỉ" | conf: high
 
 ## §Character
 P-005 | 2026-10-09 | When something is unclear they want the real artifact AND an explanation — the explanation is not to be dropped, it is to be made easy | evidence: s11 Q14 "Vừa đưa vật thật ra, vừa giải thích thêm nhưng giải thích dễ hiểu" | conf: high
-P-010 | 2026-10-09 | Abstraction does not land in any register — name the file and say what breaks, draw the UI region, demonstrate the process word, then ask. Three independent sightings: "accent"/"toast"/"option string" redrawn as ASCII before an answer came, "mockup"/"wave"/"stage" each shown before one did, abstract process talk rejected outright | evidence: FACTS [pref] 2026-10-06, 2026-10-07, 2026-10-08, migrated | conf: high
 P-019 | 2026-11-10 | No amount of time pressure buys a quality cut — "không có thời gian" and "vẫn đảm bảo chất lượng" arrived in the same breath, so the ask is always the fastest path that still holds the bar, never the fastest path | evidence: s17 "Tôi không có thời gian. Nên cần bạn đẩy M track cảng nhanh càng tốt để tôi chuyển sang app chính" | conf: med
 
 ## §Thinking

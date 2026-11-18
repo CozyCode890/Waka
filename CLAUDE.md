@@ -6,13 +6,13 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 
 ## §STATE
 ```
-phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
-stage:   2/7 S01 RUNNING # 17/32, T17 at 2fd2d4a, 40/40 green on JDK 25; no code touched since
-mtrack:  4/4 M03 CURRENT # M02 DONE 2026-11-11 (D-044). BOTH M03 exit tests RUN — both need the user
-design:  W1 done         # W2 due S02; T16+T17 re-rendered from current code, still 0 §Ledger rows
+phase:   EXECUTING       # of S01. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
+stage:   2/7 S01 RUNNING # 17/32 — T17 at 2fd2d4a, 40/40 green on JDK 25. T18 is next and unstarted
+mtrack:  4/4 ALL DONE    # closed 2026-11-18, PROFILE-PLAN archived. P-010 is a RULES.md line now
+design:  W1 done         # W2 due S02. T16+T17 GRADED — §Ledger segbar, toolbar, font, focus
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    the 7 in §Open questions. Two of them close M03 → archive PROFILE-PLAN → S01-T18.
-ASK:     7               # the 5 standing + which P-line graduates to RULES.md + justify-or-fold
+NEXT:    S01-T18 bottom panel 224px, four providers (D-017, D-022), collapsible blocks (D-028)
+ASK:     2               # PROFILE.md's freed slot: P-021 or P-022? + 2 dead PROFILE-PLAN rows here
 updated: 2026-11-18
 ```
 

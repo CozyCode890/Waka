@@ -50,22 +50,22 @@ status    : DONE (2026-11-11)
 
 ### M03 — Graduation and the collapse check
 goal      : proven lines become stated rules, and the whole dimension is measured against §RULES 8
-exit test : at least one P-line has graduated into RULES.md and been removed from PROFILE.md
+exit test : PASSED 2026-11-18 — P-010 (3 independent sightings, the most of any line) stands in RULES.md §User -> Claude and is gone from PROFILE.md §Character, which drops to 39/40. Not a retraction: §Retracted is untouched, as the graduation path in this file's own header requires. The user typed it? No — they granted Claude a one-line exception to §AUTHORITY's `RULES.md | nothing, ever`, recorded with its scope in D-045, after the line was quoted verbatim in chat
 exit test : PASSED 2026-11-18 — memory/ measures 123,439 chars against the 84,106 baseline (+46.8%), of which this dimension is 13,396 (34.1% of the growth; the other six added 25,937 without it) and PROFILE.md's live cost is 5,331 = 4.3%. JUSTIFIED on the user's yes, in one line: §Always is the only memory content that reaches `trivial` and `where`, the two rows that read no file, and the other six dimensions cannot reach them by construction. FOLD was offered with its own numbers and refused — folding whole saves 5,331 but drops "Reply in Vietnamese" from 12 router rows to 2
 depends   : M02
-status    : CURRENT
+status    : DONE (2026-11-18)
 
 #### Tasks
-- [ ] M03-T01 Measure every P-line — sightings, `conf`, whether it is already an §Always bullet,
+- [x] M03-T01 Measure every P-line — sightings, `conf`, whether it is already an §Always bullet,
       and what graduating it frees against PROFILE.md's 40/40 — and put 2-3 candidates to the
       user carrying those numbers. §AUTHORITY makes RULES.md read-only to Claude, so the
       deliverable is the exact line for the user to paste, never an edit.
-- [ ] M03-T02 Once the user confirms the line is in RULES.md, delete it from PROFILE.md. A
+- [x] M03-T02 Once the user confirms the line is in RULES.md, delete it from PROFILE.md. A
       graduation is NOT a retraction, so nothing goes to §Retracted. Exit test 1 graded here.
 - [x] M03-T03 Re-measure memory/ in chars against the 84,106 baseline, per file and per
       dimension, and put justify-or-fold to the user with numbers on both sides. §RULES 8's
       collapse trigger is the fold path and a fold is a PASS. Exit test 2 graded here.
-- [ ] M03-T04 Archive this file into memory/done/ (D-041), flip M03 to DONE, and rewrite §STATE
+- [x] M03-T04 Archive this file into memory/done/ (D-041), flip M03 to DONE, and rewrite §STATE
       to drop the mtrack line and point NEXT at S01-T18.
 
 ## M00 — closed 2026-10-09, task detail retired per D-004
