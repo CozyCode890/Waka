@@ -7,13 +7,13 @@ Before your first read of every request, print one line: `row: <name> -> <files>
 ## §STATE
 ```
 phase:   EXECUTING       # of the M-track. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
-stage:   2/7 S01 RUNNING # 17/32, T17 COMMITTED at 2fd2d4a, 40/40 green on JDK 25
-mtrack:  4/4 M03 CURRENT # M02 DONE 2026-11-11: test 1 PASSED s17, test 2 RETIRED — 0 of 6 rejected
-design:  W1 done         # W2 due S02; T16 and T17 both rendered and ungraded — no §Ledger row yet
+stage:   2/7 S01 RUNNING # 17/32, T17 at 2fd2d4a, 40/40 green on JDK 25; no code touched since
+mtrack:  4/4 M03 CURRENT # M02 DONE 2026-11-11 (D-044). BOTH M03 exit tests RUN — both need the user
+design:  W1 done         # W2 due S02; T16+T17 re-rendered from current code, still 0 §Ledger rows
 repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    s19: a THIRD P-line batch at /wrap (user's call). One rejection closes M02, then M03.
-ASK:     5               # §Open questions, incl. §Type vs JavaFX's variable fonts and T17's numbers
-updated: 2026-11-11
+NEXT:    the 7 in §Open questions. Two of them close M03 → archive PROFILE-PLAN → S01-T18.
+ASK:     7               # the 5 standing + which P-line graduates to RULES.md + justify-or-fold
+updated: 2026-11-18
 ```
 
 ## §ROUTER

@@ -159,6 +159,8 @@ Also edited: memory\DESIGN.md §Colour (the AtlantaFX column only), memory\SOURC
   11px/9px inner pad, the 300px field cap, and `--accent-fg` / `--fg-dis`, which the W1 mockup drew and §Colour never took a row for.
 - The option string takes initial focus and selects itself, being the scene's first focusable node.
   Leave it, or park focus in the document area? Not graded, and visible in every T17 picture.
+- M03 exit test 1 — which P-line graduates into RULES.md? P-010 (3 sightings, high, §Always b4, but CLAUDE.md §RULES 5 already enforces it), P-007 (2, high, enforced by nothing, but carries a Vietnamese word into an English file — D-003), P-002 (1 sighting, half already stated there). §AUTHORITY bars Claude from writing RULES.md, so the user pastes. Frees 1 of PROFILE.md's 40 → lands ONE of the held P-021/P-022.
+- M03 exit test 2 — memory/ measures 123,439 chars against the 84,106 baseline (+46.8%); the 7th dimension is 13,396 of that growth (34.1%), the other six grew 25,937 (65.9%) on their own, and PROFILE.md's live cost is 5,331 = 4.3%. Justify in one line, fold to §Always only (saves 4,648), or fold whole (saves 5,331 but drops the Vietnamese rule from 12 router rows to 2)?
 
 Answered in earlier sessions, consolidated here once each was checked against where it now lives
 permanently. s14: both M01 exit tests RETIRED, M01 CLOSED on its goal alone — the grading, the
