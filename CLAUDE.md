@@ -81,7 +81,7 @@ A new file under memory/ with no row here is a defect: add the row, or do not ad
 3. Promote anything still true out of SESSION.md's oldest block into FACTS.md; list it under
    FACTS.md §Promoted. Only then may that block be dropped.
 4. Prepend a new ≤25-line block to SESSION.md, newest first; keep two, drop the third.
-5½. Scan session for user-facing choices and words; propose 1-3 new P-lines in chat (s<NN> + verbatim Vietnamese quote). User approves, edits or rejects before PROFILE.md edit.
+5½. Scan session for user-facing choices and words; WRITE 1-3 new P-lines into SESSION.md first, then ask (s<NN> + verbatim quote). User approves, edits or rejects before PROFILE.md edit.
 5. Rewrite §STATE. Then report what changed and what needs approval.
 
 ## §CAPS

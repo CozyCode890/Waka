@@ -1,5 +1,6 @@
 package waka.app.shell;
 
+import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Pos;
@@ -96,6 +97,19 @@ public final class ShellFrame {
         documentTabs.open("iris.arff");
         documentTabs.open("diabetes.arff").unsavedProperty().set(true);
         documentTabs.activeTabProperty().set(documentTabs.tabs().getFirst());
+
+        // Focus parks in the document area, NOT in the toolbar's option string. Graded as
+        // §Ledger `focus`, 2026-11-18, off the T17 pictures: the field is the scene's first
+        // focusable node, so without this it took focus at startup and selected its own text,
+        // which is what every T17 snapshot shows. Nobody opens this app meaning to edit an
+        // option string first. It is NOT a determinism fix - two consecutive renders produced
+        // byte-identical PNGs for all 20 files, so the caret was never making the suite flake.
+        documentContent.setFocusTraversable(true);
+        documentContent.sceneProperty().addListener((property, hadNoScene, scene) -> {
+            if (scene != null) {
+                Platform.runLater(documentContent::requestFocus);
+            }
+        });
 
         contentRow.getStyleClass().add("waka-content-row");
         VBox.setVgrow(contentRow, Priority.ALWAYS);

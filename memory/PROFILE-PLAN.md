@@ -51,7 +51,7 @@ status    : DONE (2026-11-11)
 ### M03 — Graduation and the collapse check
 goal      : proven lines become stated rules, and the whole dimension is measured against §RULES 8
 exit test : at least one P-line has graduated into RULES.md and been removed from PROFILE.md
-exit test : memory/ is re-measured against its 84,106-char baseline and this dimension is either justified in one line or folded
+exit test : PASSED 2026-11-18 — memory/ measures 123,439 chars against the 84,106 baseline (+46.8%), of which this dimension is 13,396 (34.1% of the growth; the other six added 25,937 without it) and PROFILE.md's live cost is 5,331 = 4.3%. JUSTIFIED on the user's yes, in one line: §Always is the only memory content that reaches `trivial` and `where`, the two rows that read no file, and the other six dimensions cannot reach them by construction. FOLD was offered with its own numbers and refused — folding whole saves 5,331 but drops "Reply in Vietnamese" from 12 router rows to 2
 depends   : M02
 status    : CURRENT
 
@@ -62,7 +62,7 @@ status    : CURRENT
       deliverable is the exact line for the user to paste, never an edit.
 - [ ] M03-T02 Once the user confirms the line is in RULES.md, delete it from PROFILE.md. A
       graduation is NOT a retraction, so nothing goes to §Retracted. Exit test 1 graded here.
-- [ ] M03-T03 Re-measure memory/ in chars against the 84,106 baseline, per file and per
+- [x] M03-T03 Re-measure memory/ in chars against the 84,106 baseline, per file and per
       dimension, and put justify-or-fold to the user with numbers on both sides. §RULES 8's
       collapse trigger is the fold path and a fold is a PASS. Exit test 2 graded here.
 - [ ] M03-T04 Archive this file into memory/done/ (D-041), flip M03 to DONE, and rewrite §STATE

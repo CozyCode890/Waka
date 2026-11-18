@@ -26,18 +26,14 @@
     /* No webfont, ever: this application renders in the Windows system stack, and the mockups
        were graded in it. Body is 14/400.
 
-       THE FAMILY BELOW DOES NOTHING TODAY, and it is left standing on purpose rather than quietly
-       corrected. JavaFX 27 does not load Segoe UI Variable - it is a variable font and JavaFX's
-       Windows loader skips the whole class of them, the same reason `.waka-mono` had to take
-       §Type's second choice. So every string in this shell renders in JavaFX's "System" face,
-       which on Windows is the older static Segoe UI. The 14px DOES apply; only the family is
-       dropped, with no warning.
-
-       Naming "Segoe UI" here instead would make the stylesheet say what is actually happening,
-       but §Type is LOCKED on Segoe UI Variable Text and that is the user's row to change, not
-       this file's. Carried as an open question with a §Ledger row to follow, exactly like
-       §Type's .06em tracking was. Found by S01-T17, 2026-11-10. */
-    -fx-font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+       STATIC "Segoe UI", not §Type's LOCKED "Segoe UI Variable Text", and the stylesheet now
+       says what actually happens. JavaFX 27 does not load Segoe UI Variable - it is a variable
+       font and JavaFX's Windows loader skips the whole class of them, the same reason
+       `.waka-mono` had to take §Type's second choice. Naming the variable face here only
+       described an intention: the family was dropped with no warning and every string rendered
+       in JavaFX's "System" face anyway. Graded as §Ledger `font`, 2026-11-18, the same route
+       §Type's .06em tracking took - and like that one, §Type's own line is NOT rewritten. */
+    -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-size: 14px;
 }
 
@@ -57,8 +53,10 @@
 }
 
 .waka-subtitle {
-    /* Display, not Text, at this size - that is what the Variable family is for. */
-    -fx-font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    /* §Type asks for Display rather than Text at this size, and that distinction is LOST:
+       Display exists only inside the variable family JavaFX cannot load, and static Segoe UI has
+       no Display cut. 20px and weight 600 still stand. Part of §Ledger `font`, 2026-11-18. */
+    -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-size: 20px;
     -fx-font-weight: 600;
 }
