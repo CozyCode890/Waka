@@ -35,7 +35,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [x] `S02-T03` Non-modal `OptionsEditor` in hosted panel + scheme picker button in `Toolbar`.
   - [x] `S02-T04` Tests comparing generated option strings against Weka Explorer for `J48`, `RandomForest`, `SMO`, and 1 filter.
 
-- **S03 — Preprocess & Classify (vertical slice)** *(NEXT)*
+- **S03 — Preprocess & Classify (vertical slice)** *(code done 2026-12-07; T06 visible-window check pending)*
   - **Exit test**: `iris.arff` to J48 tree in <5 clicks; 100k-row ARFF loads async & scrolls 60fps; 2,000-attribute ARFF opens smoothly as rows; Cancel stops CV in ~1s; metrics match Explorer; run history survives restart with side-by-side comparison.
   - [x] `S03-T01` `WekaEngine` abstraction with in-process (load/filter/preview/short fits) and subprocess (long runs, real process-kill Cancel) + real `Terminal` command execution.
   - [x] `S03-T02` Async ARFF/CSV/`.arff.gz`/`.arff.bz2` loader (`commons-compress`, dataset fingerprint) wired to `DocumentTabs`.
@@ -45,7 +45,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [x] `S03-T05b` Dropped-option warning (decided 2026-12-06): when Weka silently drops or changes something the user typed (J48 `-C` under `-U`/`-R`; RemoveUseless `-M 50.5` -> `50.0`), show an inline warning under the option string and on the field, naming what changed. No dialog; the run still uses Weka's string.
   - [ ] `S03-T06` Visible-window verification (ask user first): 100k-row 60fps, 2,000-attr smoothness, wide-table scrollbar drag throttle (>200 cols), Explorer parity.
 
-- **S04 — Remaining task tabs**
+- **S04 — Remaining task tabs** *(DONE 2026-12-07, off-screen)*
   - **Exit test**: `Cluster`, `Associate`, `Select attributes`, `Visualize` run end-to-end on `iris.arff` with Cancel, History, and verbatim Weka text.
   - [x] `S04-T01` `Cluster` tab reusing `OptionsEditor`, `WekaEngine`, Cancel, History, and verbatim output.
   - [x] `S04-T02` `Associate` tab on the same run/history/verbatim framework.
