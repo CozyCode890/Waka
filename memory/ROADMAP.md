@@ -10,7 +10,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
 
 - **S00 — Prove the stack** *(DONE 2026-10-08)*: Confirmed Mica on `StageStyle.UNIFIED` + D3D9Ex, 100k-row scroll at ~60fps (avg 17.07ms), 2,000-attribute row view (avg 6.38ms), TableView 500-col scroll / 200-col drag ceilings, and `weka-stable` 3.8.7 + `commons-compress`.
 
-- **S01 — The shell** *(DONE 2026-12-06 — Mica-off look of the packaged exe outside the IDE still to be eyeballed)*
+- **S01 — The shell** *(DONE 2026-12-06 — packaged Waka.exe run on screen and approved by the user)*
   - **Exit test**: All shell regions work (rail, side panel, document tabs with X close, bottom panel 4 providers, status bar with real heap, undo toast, command palette, Settings hosted panel), user keymap removes default bindings, all UI strings use `ResourceBundle`, zero `weka.*` in `app`, and `jpackage app-image` launches outside IDE looking finished with Mica off.
   - [x] `S01-T01..T04` Maven reactor (`core`, `app`, `dist`), `only-script` wrapper, `core` UI-free with `weka-stable` + `commons-compress`.
   - [x] `S01-T05..T12` `StageStyle.UNIFIED` + Mica (`FindWindowW`), `ThemeService` (`AUTO`/`LIGHT`/`DARK`), `waka.css` (4 combos), off-screen TestFX harness (`HiddenWindowTest`).
