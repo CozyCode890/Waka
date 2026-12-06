@@ -207,6 +207,23 @@ class HostedPanelAndSettingsTest extends OffScreenApplicationTest {
     }
 
     @Test
+    @DisplayName("the accent label names the colour the swatch shows, in light and in dark")
+    void accentLabelFollowsTheTheme() throws Exception {
+        HostedPanel settingsPanel = application.settingsView().hostedPanel();
+        onFxThread(() -> host().openDocked(settingsPanel));
+
+        onFxThread(() -> application.themeService().setMode(ThemeService.Mode.LIGHT));
+        layOut();
+        assertEquals("#005FB8", onFxThread(() -> application.settingsView().accentValueLabel().getText()),
+                "light theme accent");
+
+        onFxThread(() -> application.themeService().setMode(ThemeService.Mode.DARK));
+        layOut();
+        assertEquals("#4CC2FF", onFxThread(() -> application.settingsView().accentValueLabel().getText()),
+                "dark theme accent");
+    }
+
+    @Test
     @DisplayName("writes the s01-t25 Settings and hosted-header review pictures in light and dark")
     void writesTheReviewPictures() throws Exception {
         HostedPanel settingsPanel = application.settingsView().hostedPanel();

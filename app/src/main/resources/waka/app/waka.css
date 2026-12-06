@@ -1144,6 +1144,18 @@
     -fx-text-fill: -waka-fg1;
 }
 
+/* Proportional option controls sit beside 12px mono fields; at the 14px body size they looked
+   a size too big, so they use the 13px small-body size instead. */
+.waka-option-text,
+.waka-option-combo,
+.waka-option-combo .list-cell {
+    -fx-font-size: 13px;
+}
+
+.waka-option-combo > .list-cell {
+    -fx-padding: 4px 8px;
+}
+
 .waka-option-combo {
     -fx-background-color: -waka-ctl;
     -fx-border-color: -waka-stroke-ctl;

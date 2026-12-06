@@ -11,6 +11,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -48,6 +49,13 @@ class HiddenWindowTest extends OffScreenApplicationTest {
                 "with " + WakaApplication.VISIBLE_PROPERTY + " unset, no run may be visible. "
                 + "If this fails, the default was flipped in code, and every future test run on "
                 + "this machine will take over the screen.");
+    }
+
+    @Test
+    @DisplayName("earlier tests left no window behind: only this test's own window is showing")
+    void earlierTestsLeftNoWindowsBehind() throws Exception {
+        assertEquals(1L, onFxThread(() -> Window.getWindows().stream().filter(Window::isShowing).count()),
+                "OffScreenApplicationTest.closeWaka must hide every stage a test opened");
     }
 
     @Test

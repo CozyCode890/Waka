@@ -100,6 +100,9 @@ abstract class OffScreenApplicationTest {
         try {
             FxToolkit.cleanupApplication(application);
         } finally {
+            // stop() does not hide the stage, and launchWaka() makes a new one per test, so
+            // without this every test left one more showing (off-screen) window behind.
+            FxToolkit.cleanupStages();
             restoreConfigDirProperty();
             deleteDirectory(testConfigDir);
         }

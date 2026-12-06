@@ -20,6 +20,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 
 import waka.app.Geometry;
 import waka.app.ThemeService;
@@ -244,7 +245,15 @@ public final class SettingsView {
         swatch.setPrefSize(ACCENT_SWATCH_SIZE, ACCENT_SWATCH_SIZE);
         swatch.setMaxSize(ACCENT_SWATCH_SIZE, ACCENT_SWATCH_SIZE);
 
+        // The accent differs per theme (CSS -waka-accent), so the label reads the colour the
+        // swatch actually painted instead of the one stored value; it then can never disagree.
         accentValueLabel.setText(accentValue);
+        swatch.backgroundProperty().addListener((property, oldFill, newFill) -> {
+            if (newFill != null && !newFill.getFills().isEmpty()
+                    && newFill.getFills().get(0).getFill() instanceof Color painted) {
+                accentValueLabel.setText(toHex(painted));
+            }
+        });
         accentValueLabel.getStyleClass().addAll("waka-mono", "waka-settings-accent-value");
 
         HBox control = new HBox(Geometry.SPACING * 2, swatch, accentValueLabel);
@@ -252,6 +261,14 @@ public final class SettingsView {
 
         return createSettingCard(
                 "settings.accent.title", "settings.accent.description", control);
+    }
+
+    /** Formats a colour as {@code #RRGGBB}, the way the accent is written everywhere else. */
+    static String toHex(Color color) {
+        return String.format("#%02X%02X%02X",
+                Math.round(color.getRed() * 255),
+                Math.round(color.getGreen() * 255),
+                Math.round(color.getBlue() * 255));
     }
 
     private Region buildRailSideCard(ObjectProperty<RailSide> railSideProperty) {

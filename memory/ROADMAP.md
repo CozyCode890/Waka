@@ -42,6 +42,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [ ] `S03-T03` `Preprocess` view: 26px row-based attribute table (never column-per-attribute), stats/histograms (`--cls1..3`), filters + `UndoToast` undo.
   - [ ] `S03-T04` `Classify` view: scheme + evaluation mode, `WekaEngine` execution, live `Apply`/`Stop`, collapsible `Weka Output` run-blocks + verbatim text.
   - [ ] `S03-T05` Persistent `RunHistoryStore` keyed by `(optionString, datasetFingerprint)`, `Runs` sidebar, and side-by-side comparison in hosted panel.
+  - [ ] `S03-T05b` Dropped-option warning (decided 2026-12-06): when Weka silently drops or changes something the user typed (J48 `-C` under `-U`/`-R`; RemoveUseless `-M 50.5` -> `50.0`), show an inline warning under the option string and on the field, naming what changed. No dialog; the run still uses Weka's string.
   - [ ] `S03-T06` Visible-window verification (ask user first): 100k-row 60fps, 2,000-attr smoothness, wide-table scrollbar drag throttle (>200 cols), Explorer parity.
 
 - **S04 — Remaining task tabs**
@@ -63,9 +64,4 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [ ] `S06-T02` Audit for zero confirmation dialogs (undo everywhere), test on clean Windows 10 non-admin, and update `README.md` for v1 release.
 
 ## Open choices
-- Weka 3.8.7 silently drops conflicting options (J48 `-C` under `-U`/`-R`) and truncates some numbers (RemoveUseless `-M 50.5` -> `50.0`). Waka shows the string Weka will run; should it also warn the user when something they typed was dropped?
-
-## Known nits (fix in passing)
-- Settings: accent swatch label shows the dark-theme hex (`#4CC2FF`) in the light theme.
-- OptionsEditor: the CHOICE combo text renders larger than the other fields.
-- Test JVM accumulates ~40 showing (off-screen) windows across suites; harmless today, worth a cleanup in `OffScreenApplicationTest`.
+*(None)*
