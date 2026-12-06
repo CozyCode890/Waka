@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Pos;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -54,7 +55,7 @@ public final class ShellFrame {
             new SimpleObjectProperty<>(this, "railSide", RailSide.DEFAULT);
 
     private final Rail rail = new Rail(railSide);
-    private final Region sidePanel = verticalRegion("waka-side-panel", Geometry.SIDE_PANEL_WIDTH);
+    private final SidePanel sidePanel = new SidePanel();
     private final Region statusBar = horizontalRegion("waka-status-bar", Geometry.STATUS_BAR_HEIGHT);
 
     private final Region railDivider = verticalRegion("waka-divider", DIVIDER_THICKNESS);
@@ -110,6 +111,23 @@ public final class ShellFrame {
 
         arrangeContentRow();
         railSide.addListener((property, wasOn, isOn) -> arrangeContentRow());
+
+        sidePanel.modeProperty().set(rail.activeMode());
+        rail.activeModeProperty().addListener((property, wasActive, isActive) -> {
+            if (isActive != null) {
+                sidePanel.modeProperty().set(isActive);
+                sidePanel.openProperty().set(true);
+            }
+        });
+        for (RailMode mode : RailMode.values()) {
+            rail.item(mode).addEventFilter(MouseEvent.MOUSE_CLICKED, click -> {
+                if (mode == rail.activeMode()) {
+                    sidePanel.toggle();
+                }
+            });
+        }
+        sidePanel.openProperty().addListener((property, wasOpen, isOpen) -> updateSidePanelDivider(isOpen));
+        updateSidePanelDivider(sidePanel.isOpen());
     }
 
     /** The node to hand to a {@code Scene}. */
@@ -136,7 +154,7 @@ public final class ShellFrame {
     }
 
     /** The 260px panel beside the rail. */
-    public Region sidePanel() {
+    public SidePanel sidePanel() {
         return sidePanel;
     }
 
@@ -184,11 +202,16 @@ public final class ShellFrame {
 
         if (railSide.get() == RailSide.LEFT) {
             contentRow.getChildren().setAll(
-                    rail.region(), railDivider, sidePanel, sidePanelDivider, documentArea);
+                    rail.region(), railDivider, sidePanel.region(), sidePanelDivider, documentArea);
         } else {
             contentRow.getChildren().setAll(
-                    documentArea, sidePanelDivider, sidePanel, railDivider, rail.region());
+                    documentArea, sidePanelDivider, sidePanel.region(), railDivider, rail.region());
         }
+    }
+
+    private void updateSidePanelDivider(boolean isOpen) {
+        sidePanelDivider.setVisible(isOpen);
+        sidePanelDivider.setManaged(isOpen);
     }
 
     /**

@@ -284,13 +284,15 @@
     -fx-background-color: transparent;
 }
 
-.waka-document-tab:hover {
+.waka-document-tab:hover,
+.waka-document-tab-hover {
     -fx-background-color: -waka-ctl;
 }
 
 /* --card fill and a 2px bar on the TOP edge while this is the open dataset. */
 .waka-document-tab-active,
-.waka-document-tab-active:hover {
+.waka-document-tab-active:hover,
+.waka-document-tab-active.waka-document-tab-hover {
     -fx-background-color: -waka-card;
 }
 
@@ -320,7 +322,13 @@
     -fx-icon-color: -waka-fg2;
 }
 
-.waka-document-tab:hover .waka-document-tab-close {
+.waka-document-tab-mark {
+    -fx-background-radius: 4px;
+    -fx-cursor: hand;
+}
+
+.waka-document-tab:hover .waka-document-tab-close,
+.waka-document-tab-hover .waka-document-tab-close {
     -fx-icon-color: -waka-fg1;
 }
 
@@ -461,5 +469,63 @@
     -fx-border-radius: 4px;
     -fx-padding: 0 9px;
     -fx-text-fill: -waka-fg2;
+}
+
+/* ======================================================== Side panel ====================== */
+
+.waka-side-panel,
+.waka-side-body {
+    -fx-background-color: transparent;
+}
+
+.waka-side-head {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8px 0 12px;
+}
+
+.waka-side-head-title {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-side-empty {
+    -fx-background-color: transparent;
+    -fx-padding: 24px 16px;
+}
+
+.waka-side-empty-icon {
+    -fx-icon-size: 24;
+    -fx-icon-color: -waka-fg3;
+}
+
+.waka-side-empty-title {
+    -fx-text-fill: -waka-fg2;
+    -fx-font-weight: 600;
+}
+
+.waka-side-empty-body {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-icon-btn {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.waka-icon-btn:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-icon-btn .ikonli-font-icon {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-fg2;
+}
+
+.waka-icon-btn:hover .ikonli-font-icon {
+    -fx-icon-color: -waka-fg1;
 }
 

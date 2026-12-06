@@ -69,7 +69,7 @@ public final class DocumentTabs {
      * @param title the dataset's file name - data, not a translated string. See {@link DocumentTab}
      */
     public DocumentTab open(String title) {
-        DocumentTab tab = new DocumentTab(title);
+        DocumentTab tab = new DocumentTab(title, this::close);
         tab.region().setOnMouseClicked(click -> activeTab.set(tab));
         tabs.add(tab);
         strip.getChildren().add(tab.region());

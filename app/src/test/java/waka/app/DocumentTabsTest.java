@@ -7,8 +7,11 @@ import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import javafx.event.Event;
 import javafx.geometry.Bounds;
 import javafx.scene.image.Image;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 
 import waka.app.shell.DocumentTab;
 import waka.app.shell.DocumentTabs;
@@ -136,12 +139,75 @@ class DocumentTabsTest extends OffScreenApplicationTest {
     }
 
     @Test
+    @DisplayName("clicking X closes the active tab without bubbling back to select it, while clicking the tab body still selects")
+    void clickingCloseOnActiveTabClosesItWithoutReactivating() throws Exception {
+        DocumentTabs documentTabs = tabs();
+        DocumentTab first = documentTabs.tabs().get(0);
+        DocumentTab second = documentTabs.tabs().get(1);
+
+        onFxThread(() -> Event.fireEvent(second.region().lookup(".waka-document-tab-label"), mouseClick()));
+        assertSame(second, documentTabs.activeTab(),
+                "clicking the tab body outside the close target selects the tab");
+
+        onFxThread(() -> Event.fireEvent(second.closeIcon(), mouseClick()));
+        assertEquals(List.of(first), documentTabs.tabs(),
+                "clicking the X icon closes the active tab");
+        assertSame(first, documentTabs.activeTab(),
+                "closing via X must consume the click so it does not re-activate the closed tab");
+
+        onFxThread(() -> Event.fireEvent(first.closeHitTarget(), mouseClick()));
+        assertTrue(documentTabs.tabs().isEmpty(),
+                "clicking the close hit target closes the remaining tab");
+        assertNull(documentTabs.activeTab());
+    }
+
+    @Test
+    @DisplayName("clicking X on an inactive tab closes it and leaves the active tab untouched")
+    void clickingCloseOnInactiveTabKeepsCurrentActiveTab() throws Exception {
+        DocumentTabs documentTabs = tabs();
+        DocumentTab first = documentTabs.tabs().get(0);
+        DocumentTab second = documentTabs.tabs().get(1);
+        assertSame(first, documentTabs.activeTab());
+
+        onFxThread(() -> Event.fireEvent(second.closeHitTarget(), mouseClick()));
+
+        assertEquals(List.of(first), documentTabs.tabs(),
+                "only the inactive tab whose X was clicked should close");
+        assertSame(first, documentTabs.activeTab(),
+                "the click must not bubble to activate the closing inactive tab");
+    }
+
+    @Test
+    @DisplayName("hovering switches the unsaved dot to X and shows X on a saved tab")
+    void hoveringSwitchesDotToCrossAndRevealsCrossOnSavedTab() throws Exception {
+        DocumentTab saved = tabs().tabs().get(0);
+        DocumentTab unsaved = tabs().tabs().get(1);
+
+        onFxThread(() -> unsaved.hoveredProperty().set(true));
+        assertFalse(onFxThread(() -> unsaved.unsavedDot().isVisible()),
+                "hovering an unsaved tab hides the dot");
+        assertTrue(onFxThread(() -> unsaved.closeIcon().isVisible()),
+                "and shows the close X in its place");
+
+        onFxThread(() -> unsaved.hoveredProperty().set(false));
+        assertTrue(onFxThread(() -> unsaved.unsavedDot().isVisible()),
+                "leaving the unsaved tab restores the dot");
+        assertFalse(onFxThread(() -> unsaved.closeIcon().isVisible()));
+
+        onFxThread(() -> saved.hoveredProperty().set(true));
+        assertFalse(onFxThread(() -> saved.unsavedDot().isVisible()));
+        assertTrue(onFxThread(() -> saved.closeIcon().isVisible()),
+                "hovering a saved tab shows the close X");
+    }
+
+    @Test
     @DisplayName("writes the tab strip's review pictures, magnified 4x")
     void writesTheReviewPictures() throws Exception {
         for (ThemeService.Mode mode : List.of(ThemeService.Mode.LIGHT, ThemeService.Mode.DARK)) {
             onFxThread(() -> {
                 application.themeService().setMode(mode);
                 application.micaEnabledProperty().set(false);
+                tabs().tabs().get(1).hoveredProperty().set(false);
             });
             String theme = mode.name().toLowerCase(Locale.ROOT);
 
@@ -157,7 +223,28 @@ class DocumentTabsTest extends OffScreenApplicationTest {
                 return ShellSnapshot.magnified(application.root(), strip, 4);
             });
             assertWritten(magnified, "s01-t15-tabs-" + theme + "-4x");
+
+            Image hoverMagnified = onFxThread(() -> {
+                tabs().tabs().get(1).hoveredProperty().set(true);
+                layOut();
+                Bounds strip = tabs().region().localToScene(tabs().region().getLayoutBounds());
+                Image image = ShellSnapshot.magnified(application.root(), strip, 4);
+                tabs().tabs().get(1).hoveredProperty().set(false);
+                return image;
+            });
+            assertWritten(hoverMagnified, "s01-t15b-tab-hover-4x-" + theme);
         }
+    }
+
+    private static MouseEvent mouseClick() {
+        return new MouseEvent(
+                MouseEvent.MOUSE_CLICKED,
+                0, 0, 0, 0,
+                MouseButton.PRIMARY, 1,
+                false, false, false, false,
+                true, false, false,
+                true, false, false,
+                null);
     }
 
     private void assertWritten(Image image, String name) throws Exception {

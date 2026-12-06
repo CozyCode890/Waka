@@ -1,5 +1,8 @@
 package waka.app.shell;
 
+import java.util.Objects;
+import java.util.function.Consumer;
+
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -53,14 +56,21 @@ public final class DocumentTab {
     private final Region accentBar = new Region();
     private final FontIcon closeIcon = new FontIcon(Feather.X);
     private final Region unsavedDot = new Region();
+    private final StackPane mark;
 
     private final BooleanProperty active = new SimpleBooleanProperty(this, "active", false);
     private final BooleanProperty unsaved = new SimpleBooleanProperty(this, "unsaved", false);
+    private final BooleanProperty hovered = new SimpleBooleanProperty(this, "hovered", false);
 
     private final String title;
 
     DocumentTab(String title) {
-        this.title = title;
+        this(title, ignored -> {});
+    }
+
+    DocumentTab(String title, Consumer<DocumentTab> onClose) {
+        this.title = Objects.requireNonNull(title, "title");
+        Objects.requireNonNull(onClose, "onClose");
 
         Label label = new Label(title);
         label.getStyleClass().addAll("waka-body-small", "waka-document-tab-label");
@@ -76,10 +86,17 @@ public final class DocumentTab {
 
         // The dot and the X share ONE cell, so the label cannot shift when the pointer
         // arrives. Which of the two is drawn is decided in refreshMark().
-        StackPane mark = new StackPane(unsavedDot, closeIcon);
+        mark = new StackPane(unsavedDot, closeIcon);
         mark.getStyleClass().add("waka-document-tab-mark");
         mark.setMinSize(MARK_SIZE, MARK_SIZE);
         mark.setMaxSize(MARK_SIZE, MARK_SIZE);
+        mark.setPickOnBounds(true);
+        mark.setOnMouseClicked(click -> {
+            // Consume the click so closing an inactive tab does not bubble up and activate it,
+            // and closing the active tab does not re-activate it after handover.
+            click.consume();
+            onClose.accept(this);
+        });
 
         HBox content = new HBox(LABEL_TO_MARK_GAP, label, mark);
         content.setAlignment(Pos.CENTER_LEFT);
@@ -99,7 +116,8 @@ public final class DocumentTab {
         node.setPrefHeight(Geometry.DOCUMENT_TAB_HEIGHT);
         node.setMaxHeight(Geometry.DOCUMENT_TAB_HEIGHT);
 
-        node.hoverProperty().addListener((property, wasOver, isOver) -> refreshMark());
+        node.hoverProperty().addListener((property, wasOver, isOver) -> hovered.set(isOver));
+        hovered.addListener((property, wasOver, isOver) -> refreshMark());
         active.addListener((property, wasActive, isActive) -> refreshActive());
         unsaved.addListener((property, wasUnsaved, isUnsaved) -> refreshMark());
 
@@ -145,6 +163,21 @@ public final class DocumentTab {
         return closeIcon;
     }
 
+    /** Clickable cell holding both the unsaved dot and the close X. */
+    public Region closeHitTarget() {
+        return mark;
+    }
+
+    /**
+     * Whether the pointer is currently over this tab.
+     *
+     * <p>Updated automatically from JavaFX's own hover state and writable so off-screen tests can
+     * exercise the dot-to-X transition without moving a pointer onto the desktop.
+     */
+    public BooleanProperty hoveredProperty() {
+        return hovered;
+    }
+
     private void refreshActive() {
         node.getStyleClass().removeAll("waka-document-tab-active");
         if (active.get()) {
@@ -161,8 +194,12 @@ public final class DocumentTab {
      * with nothing pending shows nothing at all until it is pointed at.
      */
     private void refreshMark() {
-        boolean pointerIsOver = node.isHover();
+        boolean pointerIsOver = hovered.get() || node.isHover();
         closeIcon.setVisible(pointerIsOver);
         unsavedDot.setVisible(unsaved.get() && !pointerIsOver);
+        node.getStyleClass().remove("waka-document-tab-hover");
+        if (pointerIsOver) {
+            node.getStyleClass().add("waka-document-tab-hover");
+        }
     }
 }

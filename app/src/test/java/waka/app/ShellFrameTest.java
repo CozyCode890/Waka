@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import javafx.geometry.Bounds;
 import javafx.scene.image.Image;
-import javafx.scene.layout.Region;
 
 import waka.app.shell.RailSide;
 import waka.app.shell.ShellFrame;
@@ -44,7 +43,7 @@ class ShellFrameTest extends OffScreenApplicationTest {
     @DisplayName("the rail is 48 wide and the side panel 260, both full height")
     void theRightEdgeRegionsAreTheGradedWidths() throws Exception {
         Bounds rail = boundsOf(shell().rail().region());
-        Bounds sidePanel = boundsOf(shell().sidePanel());
+        Bounds sidePanel = boundsOf(shell().sidePanel().region());
 
         assertEquals(widthAsDrawn(48), rail.getWidth(), FLOAT_NOISE,
                 "--w-rail is 48px, with a 20px icon centred in it");
