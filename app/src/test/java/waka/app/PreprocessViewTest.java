@@ -14,6 +14,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import javafx.event.Event;
+import javafx.event.EventType;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -21,6 +23,8 @@ import javafx.scene.control.ScrollBar;
 import javafx.scene.control.TableColumn;
 import javafx.scene.image.Image;
 import javafx.scene.image.PixelReader;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -66,7 +70,7 @@ class PreprocessViewTest extends OffScreenApplicationTest {
     void loadsIrisAsyncUpdatesStatsAndDrawsClassHistogram(@TempDir Path tempDir) throws Exception {
         assertTrue(onFxThread(() -> tabs().tabs().isEmpty()),
                 "workspace must start with no placeholder tabs");
-        assertTrue(onFxThread(() -> application.shell().welcomeOpenButton().isVisible()),
+        assertTrue(onFxThread(() -> treeVisible(application.shell().welcomeOpenButton())),
                 "welcome open button must show when no dataset is open");
         assertEquals(Strings.get("statusBar.noDataset"),
                 onFxThread(() -> statusBar().datasetTextProperty().get()));
@@ -78,7 +82,7 @@ class PreprocessViewTest extends OffScreenApplicationTest {
         assertEquals("iris.arff", onFxThread(() -> tabs().activeTab().title()));
         assertEquals("iris.arff (150 \u00D7 5)",
                 onFxThread(() -> statusBar().datasetTextProperty().get()));
-        assertFalse(onFxThread(() -> application.shell().welcomeOpenButton().isVisible()));
+        assertFalse(onFxThread(() -> treeVisible(application.shell().welcomeOpenButton())));
 
         PreprocessView preprocess = preprocessView();
         assertEquals(5, onFxThread(() -> preprocess.attributeTable().getItems().size()));
@@ -114,7 +118,7 @@ class PreprocessViewTest extends OffScreenApplicationTest {
             application.micaEnabledProperty().set(false);
             layOut();
         });
-        Image lightHist = onFxThread(() -> hist.canvas().snapshot(null));
+        Image lightHist = onFxThread(() -> hist.canvas().snapshot(null, null));
         assertContainsColor(lightHist, LIGHT_CLS1, "light -waka-cls1");
         assertContainsColor(lightHist, LIGHT_CLS2, "light -waka-cls2");
         assertContainsColor(lightHist, LIGHT_CLS3, "light -waka-cls3");
@@ -123,7 +127,7 @@ class PreprocessViewTest extends OffScreenApplicationTest {
             application.themeService().setMode(ThemeService.Mode.DARK);
             layOut();
         });
-        Image darkHist = onFxThread(() -> hist.canvas().snapshot(null));
+        Image darkHist = onFxThread(() -> hist.canvas().snapshot(null, null));
         assertContainsColor(darkHist, DARK_CLS1, "dark -waka-cls1");
         assertContainsColor(darkHist, DARK_CLS2, "dark -waka-cls2");
         assertContainsColor(darkHist, DARK_CLS3, "dark -waka-cls3");
@@ -254,12 +258,12 @@ class PreprocessViewTest extends OffScreenApplicationTest {
 
         int dragEvents = 30;
         onFxThread(() -> {
-            vbar.setValueChanging(true);
+            Event.fireEvent(vbar, scrollBarMouseEvent(MouseEvent.MOUSE_PRESSED));
             for (int i = 1; i <= dragEvents; i++) {
                 double ratio = (double) i / dragEvents;
                 vbar.setValue(vbar.getMin() + ratio * (vbar.getMax() - vbar.getMin()));
             }
-            vbar.setValueChanging(false);
+            Event.fireEvent(vbar, scrollBarMouseEvent(MouseEvent.MOUSE_RELEASED));
         });
 
         long throttledRefreshes = onFxThread(preprocess::previewThrottleRefreshCount);
@@ -333,6 +337,17 @@ class PreprocessViewTest extends OffScreenApplicationTest {
             }
         }
         return null;
+    }
+
+    private static MouseEvent scrollBarMouseEvent(EventType<MouseEvent> type) {
+        return new MouseEvent(
+                type,
+                0, 0, 0, 0,
+                MouseButton.PRIMARY, 1,
+                false, false, false, false,
+                type == MouseEvent.MOUSE_PRESSED, false, false,
+                true, false, false,
+                null);
     }
 
     private static boolean hasModalDialog() {
@@ -417,5 +432,15 @@ class PreprocessViewTest extends OffScreenApplicationTest {
         return (PreprocessView) application.workspace()
                 .taskView(ExplorerTask.PREPROCESS)
                 .orElseThrow();
+    }
+
+    /** A node is on screen only if it and every ancestor are visible. */
+    private static boolean treeVisible(javafx.scene.Node node) {
+        for (javafx.scene.Node n = node; n != null; n = n.getParent()) {
+            if (!n.isVisible()) {
+                return false;
+            }
+        }
+        return true;
     }
 }

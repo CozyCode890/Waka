@@ -14,11 +14,12 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 import javafx.animation.PauseTransition;
-import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableBooleanValue;
 import javafx.collections.FXCollections;
+import javafx.event.EventHandler;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -32,6 +33,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -117,7 +119,8 @@ public final class PreprocessView implements TaskView {
     private boolean syncingControls;
 
     private ScrollBar attachedVerticalScrollBar;
-    private ChangeListener<Boolean> valueChangingListener;
+    private EventHandler<MouseEvent> scrollDragPressFilter;
+    private EventHandler<MouseEvent> scrollDragReleaseFilter;
     private ChangeListener<Number> scrollValueListener;
     private boolean widePreviewThrottled;
     private boolean draggingWidePreview;
@@ -127,7 +130,7 @@ public final class PreprocessView implements TaskView {
 
     public PreprocessView(
             WekaEngine engine,
-            BooleanProperty darkTheme,
+            ObservableBooleanValue darkTheme,
             Consumer<int[]> onRemoveAttributes) {
         this.engine = Objects.requireNonNull(engine, "engine");
         Objects.requireNonNull(darkTheme, "darkTheme");
@@ -728,21 +731,17 @@ public final class PreprocessView implements TaskView {
         detachVerticalScrollThrottle();
 
         attachedVerticalScrollBar = found;
-        valueChangingListener = (obs, wasChanging, isChanging) -> {
-            boolean changing = Boolean.TRUE.equals(isChanging);
-            if (!widePreviewThrottled) {
-                draggingWidePreview = false;
-                return;
-            }
-            if (changing) {
+        scrollDragPressFilter = event -> {
+            if (widePreviewThrottled) {
                 draggingWidePreview = true;
-            } else {
-                draggingWidePreview = false;
-                dragThrottleTimer.stop();
-                dragTimerArmed = false;
-                if (pendingWideScrollRefresh) {
-                    flushWidePreviewRefresh();
-                }
+            }
+        };
+        scrollDragReleaseFilter = event -> {
+            draggingWidePreview = false;
+            dragThrottleTimer.stop();
+            dragTimerArmed = false;
+            if (pendingWideScrollRefresh) {
+                flushWidePreviewRefresh();
             }
         };
         scrollValueListener = (obs, oldVal, newVal) -> {
@@ -755,14 +754,20 @@ public final class PreprocessView implements TaskView {
                 dragThrottleTimer.playFromStart();
             }
         };
-        attachedVerticalScrollBar.valueChangingProperty().addListener(valueChangingListener);
+        attachedVerticalScrollBar.addEventFilter(MouseEvent.MOUSE_PRESSED, scrollDragPressFilter);
+        attachedVerticalScrollBar.addEventFilter(MouseEvent.MOUSE_RELEASED, scrollDragReleaseFilter);
         attachedVerticalScrollBar.valueProperty().addListener(scrollValueListener);
     }
 
     private void detachVerticalScrollThrottle() {
         if (attachedVerticalScrollBar != null) {
-            if (valueChangingListener != null) {
-                attachedVerticalScrollBar.valueChangingProperty().removeListener(valueChangingListener);
+            if (scrollDragPressFilter != null) {
+                attachedVerticalScrollBar.removeEventFilter(
+                        MouseEvent.MOUSE_PRESSED, scrollDragPressFilter);
+            }
+            if (scrollDragReleaseFilter != null) {
+                attachedVerticalScrollBar.removeEventFilter(
+                        MouseEvent.MOUSE_RELEASED, scrollDragReleaseFilter);
             }
             if (scrollValueListener != null) {
                 attachedVerticalScrollBar.valueProperty().removeListener(scrollValueListener);

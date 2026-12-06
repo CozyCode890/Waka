@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import javafx.application.Platform;
-import javafx.beans.property.BooleanProperty;
+import javafx.beans.value.ObservableBooleanValue;
 
 import waka.app.shell.DocumentTab;
 import waka.app.shell.DocumentTabs;
@@ -63,7 +63,7 @@ public final class WorkspaceController {
     public WorkspaceController(
             ShellFrame shell,
             WekaEngine engine,
-            BooleanProperty darkTheme,
+            ObservableBooleanValue darkTheme,
             Supplier<Optional<Path>> fileChooser) {
         this.shell = Objects.requireNonNull(shell, "shell");
         this.engine = Objects.requireNonNull(engine, "engine");
