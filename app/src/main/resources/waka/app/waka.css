@@ -1744,3 +1744,53 @@
     -fx-cursor: hand;
 }
 
+/* =================================================== Select Attributes ==================== */
+
+.waka-select-attributes {
+    -fx-background-color: transparent;
+    -fx-padding: 12px 16px 16px 16px;
+}
+
+.waka-select-attributes-split,
+.waka-select-attributes-params-grid {
+    -fx-background-color: transparent;
+}
+
+.waka-select-attributes-search-field {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl -waka-stroke-ctl -waka-fg3 -waka-stroke-ctl;
+    -fx-border-insets: 0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 0 9px;
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-select-attributes-search-field.waka-input-error {
+    -fx-border-color: -waka-bad;
+}
+
+.waka-select-attributes-edit-btn {
+    -fx-cursor: hand;
+}
+
+.waka-select-attributes-banner {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-warn;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 10px;
+}
+
+.waka-select-attributes-banner-text {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-select-attributes-suggest-btn {
+    -fx-cursor: hand;
+}
+

@@ -139,6 +139,8 @@ public final class WekaSubprocessMain {
                     data, request, progress -> sendEvent(ipcOut, progress));
             case ASSOCIATE -> AssociateRunner.run(
                     data, request, progress -> sendEvent(ipcOut, progress));
+            case SELECT_ATTRIBUTES -> AttributeSelectionRunner.run(
+                    data, request, progress -> sendEvent(ipcOut, progress));
             default -> throw new UnsupportedOperationException(
                     "Subprocess execution is not implemented yet for task kind: "
                             + request.taskKind());

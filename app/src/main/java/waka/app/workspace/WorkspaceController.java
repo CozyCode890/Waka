@@ -27,6 +27,7 @@ import waka.app.tasks.AssociateView;
 import waka.app.tasks.ClassifyView;
 import waka.app.tasks.ClusterView;
 import waka.app.tasks.PreprocessView;
+import waka.app.tasks.SelectAttributesView;
 import waka.app.tasks.TaskView;
 import waka.core.data.DatasetSummary;
 import waka.core.engine.RunHandle;
@@ -35,6 +36,7 @@ import waka.core.engine.RunResult;
 import waka.core.engine.RunStatus;
 import waka.core.engine.WekaEngine;
 import waka.core.i18n.Strings;
+import waka.core.options.OptionApplyResult;
 import waka.core.options.OptionCatalog;
 import waka.core.options.OptionsModel;
 import waka.core.options.SchemeCategory;
@@ -53,6 +55,7 @@ public final class WorkspaceController {
     private final WekaEngine engine;
     private final Supplier<Optional<Path>> fileChooser;
     private final DatasetsSideView datasetsSideView;
+    private final SelectAttributesView selectAttributesView;
 
     private final List<DatasetSession> sessions = new ArrayList<>();
     private final Map<ExplorerTask, TaskView> taskViews = new EnumMap<>(ExplorerTask.class);
@@ -61,6 +64,7 @@ public final class WorkspaceController {
     private RunHandle activeRunHandle;
     private Consumer<RunResult> onRunCompletedListener;
     private boolean syncingToolbar;
+    private boolean editingSearchOptions;
     private boolean disposed;
 
     public WorkspaceController(
@@ -97,6 +101,10 @@ public final class WorkspaceController {
                                 ExplorerTask.PREPROCESS,
                                 OptionCatalog.describe(
                                         "weka.filters.unsupervised.attribute.Discretize"))));
+        this.selectAttributesView = new SelectAttributesView(
+                shell.hostedPanels(),
+                this::openSearchOptionsEditor);
+        registerTaskView(ExplorerTask.SELECT_ATTRIBUTES, selectAttributesView);
 
         wireListeners();
     }
@@ -293,21 +301,82 @@ public final class WorkspaceController {
         });
 
         shell.toolbar().schemeProperty().addListener((obs, oldScheme, newScheme) -> {
-            if (syncingToolbar || activeSession == null || newScheme == null) {
+            if (syncingToolbar || newScheme == null) {
+                return;
+            }
+            editingSearchOptions = false;
+            if (activeSession == null) {
                 return;
             }
             ExplorerTask task = activeSession.activeTask();
             activeSession.setSchemeAndOptions(
                     task, newScheme, shell.optionsEditor().optionStringProperty().get());
+            if (task == ExplorerTask.SELECT_ATTRIBUTES) {
+                selectAttributesView.onEvaluatorSchemeChanged(newScheme);
+            }
         });
 
         shell.toolbar().optionField().textProperty().addListener((obs, oldText, newText) -> {
-            if (syncingToolbar || activeSession == null) {
+            if (syncingToolbar || editingSearchOptions || activeSession == null) {
                 return;
             }
             ExplorerTask task = activeSession.activeTask();
             activeSession.setSchemeAndOptions(
                     task, shell.toolbar().scheme(), newText == null ? "" : newText);
+        });
+
+        shell.toolbar().schemePicker().showingProperty().addListener((obs, wasShowing, isShowing) -> {
+            if (isShowing && editingSearchOptions) {
+                restoreOptionsEditorToPrimaryScheme();
+            }
+        });
+
+        shell.toolbar().optionField().focusedProperty().addListener((obs, wasFocused, isFocused) -> {
+            if (isFocused && editingSearchOptions) {
+                restoreOptionsEditorToPrimaryScheme();
+            }
+        });
+
+        shell.optionsEditor().optionStringProperty().addListener((obs, oldCli, newCli) -> {
+            if (!editingSearchOptions || syncingToolbar) {
+                return;
+            }
+            SchemeDescriptor activeSearch = selectAttributesView.searchSchemeCombo().getValue();
+            if (activeSearch == null
+                    || !shell.optionsEditor().model().scheme().className()
+                            .equals(activeSearch.className())) {
+                editingSearchOptions = false;
+                return;
+            }
+            String nextSearchCli = newCli == null ? "" : newCli;
+            selectAttributesView.updateSearchOptions(nextSearchCli);
+            restoreToolbarPrimaryDisplay();
+        });
+
+        shell.optionsEditor().cliErrorProperty().addListener((obs, oldErr, newErr) -> {
+            if (editingSearchOptions && !syncingToolbar) {
+                shell.toolbar().setCliError("");
+            }
+        });
+
+        shell.optionsEditor().cliWarningProperty().addListener((obs, oldWarn, newWarn) -> {
+            if (editingSearchOptions && !syncingToolbar) {
+                shell.toolbar().setCliWarning("");
+            }
+        });
+
+        selectAttributesView.setOnSearchSchemeChanged((searchScheme, searchOptions) -> {
+            if (editingSearchOptions && searchScheme != null) {
+                openSearchOptionsEditor(searchScheme, searchOptions);
+            }
+        });
+
+        selectAttributesView.setOnSearchOptionsCommitted((searchScheme, searchOptions) -> {
+            if (editingSearchOptions && searchScheme != null
+                    && shell.optionsEditor().model().scheme().className()
+                            .equals(searchScheme.className())) {
+                shell.optionsEditor().applyOptionString(searchOptions == null ? "" : searchOptions);
+            }
         });
     }
 
@@ -321,6 +390,7 @@ public final class WorkspaceController {
     }
 
     private void onActiveTabChanged(DocumentTab newTab) {
+        editingSearchOptions = false;
         if (newTab != null && newTab.userData() instanceof DatasetSession session) {
             this.activeSession = session;
             datasetsSideView.setSessions(sessions, session);
@@ -339,6 +409,10 @@ public final class WorkspaceController {
             TaskView view = taskViews.get(task);
             if (view != null) {
                 view.bindSession(session);
+                if (task == ExplorerTask.SELECT_ATTRIBUTES) {
+                    selectAttributesView.onEvaluatorSchemeChanged(
+                            session.schemeFor(ExplorerTask.SELECT_ATTRIBUTES));
+                }
                 shell.setTaskView(view.region());
             } else {
                 shell.setTaskView(null);
@@ -370,6 +444,7 @@ public final class WorkspaceController {
         if (activeSession == null) {
             return;
         }
+        editingSearchOptions = false;
         activeSession.setActiveTask(newTask);
         syncingToolbar = true;
         try {
@@ -381,6 +456,10 @@ public final class WorkspaceController {
         TaskView view = taskViews.get(newTask);
         if (view != null) {
             view.bindSession(activeSession);
+            if (newTask == ExplorerTask.SELECT_ATTRIBUTES) {
+                selectAttributesView.onEvaluatorSchemeChanged(
+                        activeSession.schemeFor(ExplorerTask.SELECT_ATTRIBUTES));
+            }
             shell.setTaskView(view.region());
         } else {
             shell.setTaskView(null);
@@ -417,6 +496,25 @@ public final class WorkspaceController {
     private String commitToolbarOptions(SchemeDescriptor scheme) {
         String rawText = shell.toolbar().optionField().getText();
         String normalized = rawText == null ? "" : rawText;
+        if (scheme != null && editingSearchOptions) {
+            OptionsModel evalModel = new OptionsModel(scheme);
+            OptionApplyResult applyResult = evalModel.applyOptionStringDetailed(normalized);
+            if (applyResult.error().isPresent()) {
+                shell.toolbar().setCliError(applyResult.error().get());
+                return null;
+            }
+            shell.toolbar().setCliError("");
+            String effective = applyResult.effectiveOptionString();
+            if (!effective.equals(shell.toolbar().optionField().getText())) {
+                syncingToolbar = true;
+                try {
+                    shell.toolbar().optionField().setText(effective);
+                } finally {
+                    syncingToolbar = false;
+                }
+            }
+            return effective;
+        }
         if (scheme != null
                 && shell.optionsEditor().model().scheme().className().equals(scheme.className())) {
             Optional<String> err = shell.optionsEditor().applyOptionString(normalized);
@@ -426,6 +524,87 @@ public final class WorkspaceController {
             return shell.optionsEditor().optionStringProperty().get();
         }
         return normalized;
+    }
+
+    private void openSearchOptionsEditor(
+            SchemeDescriptor searchScheme, String currentSearchOptions) {
+        if (disposed || searchScheme == null) {
+            return;
+        }
+        if (activeSession != null && activeSession.activeTask() == ExplorerTask.SELECT_ATTRIBUTES) {
+            if (!editingSearchOptions) {
+                String currentEvalText = shell.toolbar().optionField().getText();
+                activeSession.setSchemeAndOptions(
+                        ExplorerTask.SELECT_ATTRIBUTES,
+                        shell.toolbar().scheme(),
+                        currentEvalText == null ? "" : currentEvalText);
+            }
+            activeSession.setSecondarySchemeAndOptions(
+                    ExplorerTask.SELECT_ATTRIBUTES,
+                    searchScheme,
+                    currentSearchOptions == null ? "" : currentSearchOptions);
+        }
+
+        syncingToolbar = true;
+        editingSearchOptions = true;
+        try {
+            shell.optionsEditor().setScheme(searchScheme);
+            String targetCli = currentSearchOptions == null ? "" : currentSearchOptions.trim();
+            Optional<String> err = shell.optionsEditor().applyOptionString(targetCli);
+            if (err.isEmpty()) {
+                selectAttributesView.updateSearchOptions(
+                        shell.optionsEditor().optionStringProperty().get());
+            }
+            restoreToolbarPrimaryDisplay();
+        } finally {
+            syncingToolbar = false;
+        }
+        shell.openOptionsEditor();
+    }
+
+    private void restoreOptionsEditorToPrimaryScheme() {
+        if (!editingSearchOptions) {
+            return;
+        }
+        editingSearchOptions = false;
+        SchemeDescriptor primaryScheme = shell.toolbar().scheme();
+        if (primaryScheme == null) {
+            return;
+        }
+        String primaryOptions = activeSession != null
+                ? activeSession.optionStringFor(activeSession.activeTask())
+                : shell.toolbar().optionField().getText();
+        syncingToolbar = true;
+        try {
+            shell.optionsEditor().setScheme(primaryScheme);
+            if (primaryOptions != null && !primaryOptions.isBlank()) {
+                Optional<String> err = shell.optionsEditor().applyOptionString(primaryOptions);
+                if (err.isPresent()) {
+                    shell.toolbar().optionField().setText(primaryOptions);
+                }
+            } else {
+                shell.toolbar().optionField().setText("");
+            }
+        } finally {
+            syncingToolbar = false;
+        }
+    }
+
+    private void restoreToolbarPrimaryDisplay() {
+        String evalOptions = activeSession != null
+                ? activeSession.optionStringFor(activeSession.activeTask())
+                : "";
+        boolean prevSync = syncingToolbar;
+        syncingToolbar = true;
+        try {
+            if (!Objects.equals(evalOptions, shell.toolbar().optionField().getText())) {
+                shell.toolbar().optionField().setText(evalOptions);
+            }
+            shell.toolbar().setCliError("");
+            shell.toolbar().setCliWarning("");
+        } finally {
+            syncingToolbar = prevSync;
+        }
     }
 
     private void applyFilterOnSession(
@@ -532,11 +711,21 @@ public final class WorkspaceController {
                 String schemeLabel = result.schemeDisplayName().isBlank()
                         ? result.schemeClassName()
                         : result.schemeDisplayName();
+                String optionSummary = result.canonicalOptionString();
+                if (!result.secondarySchemeClassName().isBlank()) {
+                    schemeLabel = schemeLabel + " + "
+                            + resolveSchemeDisplayName(result.secondarySchemeClassName());
+                    if (!result.secondaryCanonicalOptionString().isBlank()) {
+                        optionSummary = optionSummary.isBlank()
+                                ? result.secondaryCanonicalOptionString()
+                                : optionSummary + " | " + result.secondaryCanonicalOptionString();
+                    }
+                }
                 String timeText = RUN_TIME_FORMAT.format(result.startedAt());
                 shell.bottomPanel().addRunBlock(new RunBlockView(
                         result.datasetName(),
                         schemeLabel,
-                        result.canonicalOptionString(),
+                        optionSummary,
                         timeText,
                         result.verbatimOutput()));
                 shell.bottomPanel().openProperty().set(true);
@@ -608,5 +797,16 @@ public final class WorkspaceController {
     private static String cleanMessage(Throwable error) {
         String msg = error.getMessage();
         return msg == null || msg.isBlank() ? error.getClass().getSimpleName() : msg.trim();
+    }
+
+    private static String resolveSchemeDisplayName(String className) {
+        try {
+            return OptionCatalog.describe(className).displayName();
+        } catch (RuntimeException ignored) {
+            int dot = className.lastIndexOf('.');
+            return dot >= 0 && dot + 1 < className.length()
+                    ? className.substring(dot + 1)
+                    : className;
+        }
     }
 }

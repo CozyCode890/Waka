@@ -27,6 +27,9 @@ public final class DatasetSession {
     private final String initialFingerprint;
     private final Map<ExplorerTask, SchemeDescriptor> schemesByTask = new EnumMap<>(ExplorerTask.class);
     private final Map<ExplorerTask, String> optionsByTask = new EnumMap<>(ExplorerTask.class);
+    private final Map<ExplorerTask, SchemeDescriptor> secondarySchemesByTask =
+            new EnumMap<>(ExplorerTask.class);
+    private final Map<ExplorerTask, String> secondaryOptionsByTask = new EnumMap<>(ExplorerTask.class);
     private final Map<ExplorerTask, RunResult> resultsByTask = new EnumMap<>(ExplorerTask.class);
 
     private DatasetSummary summary;
@@ -44,6 +47,7 @@ public final class DatasetSession {
         initTaskDefault(ExplorerTask.CLUSTER, SchemeCategory.CLUSTERER);
         initTaskDefault(ExplorerTask.ASSOCIATE, SchemeCategory.ASSOCIATOR);
         initTaskDefault(ExplorerTask.SELECT_ATTRIBUTES, SchemeCategory.ATTRIBUTE_EVALUATOR);
+        initTaskSecondaryDefault(ExplorerTask.SELECT_ATTRIBUTES, SchemeCategory.ATTRIBUTE_SEARCH);
         optionsByTask.put(ExplorerTask.VISUALIZE, "");
     }
 
@@ -101,6 +105,30 @@ public final class DatasetSession {
         optionsByTask.put(task, optionString == null ? "" : optionString);
     }
 
+    /** Returns the selected secondary scheme for {@code task}, or {@code null} when none applies. */
+    public SchemeDescriptor secondarySchemeFor(ExplorerTask task) {
+        Objects.requireNonNull(task, "task");
+        return secondarySchemesByTask.get(task);
+    }
+
+    /** Returns the secondary option string remembered for {@code task}. */
+    public String secondaryOptionStringFor(ExplorerTask task) {
+        Objects.requireNonNull(task, "task");
+        return secondaryOptionsByTask.getOrDefault(task, "");
+    }
+
+    /** Updates the remembered secondary scheme and CLI option string for {@code task}. */
+    public void setSecondarySchemeAndOptions(
+            ExplorerTask task, SchemeDescriptor scheme, String optionString) {
+        Objects.requireNonNull(task, "task");
+        if (scheme == null) {
+            secondarySchemesByTask.remove(task);
+        } else {
+            secondarySchemesByTask.put(task, scheme);
+        }
+        secondaryOptionsByTask.put(task, optionString == null ? "" : optionString);
+    }
+
     /** Returns the most recent {@link RunResult} recorded for {@code task}, if any. */
     public Optional<RunResult> lastResultFor(ExplorerTask task) {
         Objects.requireNonNull(task, "task");
@@ -129,5 +157,11 @@ public final class DatasetSession {
         SchemeDescriptor scheme = OptionCatalog.defaultSchemeFor(category);
         schemesByTask.put(task, scheme);
         optionsByTask.put(task, new OptionsModel(scheme).toOptionString());
+    }
+
+    private void initTaskSecondaryDefault(ExplorerTask task, SchemeCategory category) {
+        SchemeDescriptor scheme = OptionCatalog.defaultSchemeFor(category);
+        secondarySchemesByTask.put(task, scheme);
+        secondaryOptionsByTask.put(task, new OptionsModel(scheme).toOptionString());
     }
 }

@@ -358,7 +358,8 @@ public final class DefaultWekaEngine implements WekaEngine {
     private static boolean isSupportedExecutionTask(TaskKind kind) {
         return kind == TaskKind.CLASSIFY
                 || kind == TaskKind.CLUSTER
-                || kind == TaskKind.ASSOCIATE;
+                || kind == TaskKind.ASSOCIATE
+                || kind == TaskKind.SELECT_ATTRIBUTES;
     }
 
     private static RunResult runTaskInProcess(
@@ -368,6 +369,7 @@ public final class DefaultWekaEngine implements WekaEngine {
             case CLASSIFY -> ClassifyRunner.run(snapshot, request, onProgress);
             case CLUSTER -> ClusterRunner.run(snapshot, request, onProgress);
             case ASSOCIATE -> AssociateRunner.run(snapshot, request, onProgress);
+            case SELECT_ATTRIBUTES -> AttributeSelectionRunner.run(snapshot, request, onProgress);
             default -> throw new UnsupportedOperationException(
                     "Unsupported task kind: " + request.taskKind());
         };
