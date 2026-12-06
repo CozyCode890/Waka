@@ -135,6 +135,11 @@ public final class WakaApplication extends Application {
         theme.followWindowsWhileFocused(stage);
     }
 
+    @Override
+    public void stop() {
+        shell.statusBar().stopHeapPolling();
+    }
+
     /** Auto, light or dark, and whether Mica is on. The Settings screen binds here. */
     public ThemeService themeService() {
         return theme;

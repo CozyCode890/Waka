@@ -529,3 +529,142 @@
     -fx-icon-color: -waka-fg1;
 }
 
+/* ======================================================= Bottom panel ===================== */
+
+.waka-bottom-panel,
+.waka-bottom-body {
+    -fx-background-color: transparent;
+}
+
+.waka-bottom-tabs {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8px 0 8px;
+}
+
+.waka-bottom-tab {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.waka-bottom-tab:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-bottom-tab-label {
+    -fx-text-fill: -waka-fg2;
+    -fx-padding: 0 10px;
+}
+
+.waka-bottom-tab-active .waka-bottom-tab-label {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-bottom-tab-accent {
+    -fx-background-color: -waka-accent;
+}
+
+.waka-bottom-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-bottom-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-bottom-output-list {
+    -fx-background-color: transparent;
+    -fx-padding: 12px 16px;
+    -fx-spacing: 8px;
+}
+
+.waka-run-block {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+}
+
+.waka-run-block-head {
+    -fx-background-color: transparent;
+    -fx-padding: 6px 10px;
+    -fx-spacing: 8px;
+    -fx-cursor: hand;
+}
+
+.waka-run-block-head:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-run-block-chevron {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-fg2;
+}
+
+.waka-run-block-title {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-run-block-body {
+    -fx-text-fill: -waka-fg2;
+    -fx-padding: 4px 10px 10px 32px;
+}
+
+.waka-bottom-empty {
+    -fx-background-color: transparent;
+    -fx-padding: 20px 16px;
+}
+
+.waka-bottom-empty-icon {
+    -fx-icon-size: 20;
+    -fx-icon-color: -waka-fg3;
+}
+
+.waka-bottom-empty-title {
+    -fx-text-fill: -waka-fg2;
+    -fx-font-weight: 600;
+}
+
+.waka-bottom-empty-body {
+    -fx-text-fill: -waka-fg3;
+}
+
+/* ======================================================== Status bar ====================== */
+
+.waka-status-bar {
+    -fx-background-color: -waka-accent-sub;
+    -fx-padding: 0 12px;
+    -fx-spacing: 12px;
+}
+
+.waka-status-activity,
+.waka-status-dataset {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-status-heap,
+.waka-status-version {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-status-sep {
+    -fx-background-color: -waka-divider;
+}
+
+.waka-heap-track {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 3px;
+    -fx-border-radius: 3px;
+}
+
+.waka-heap-fill {
+    -fx-background-color: -waka-accent;
+    -fx-background-radius: 2px;
+}
+

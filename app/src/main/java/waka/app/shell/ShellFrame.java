@@ -12,6 +12,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import waka.app.Geometry;
+import waka.core.i18n.Strings;
 
 /**
  * The shape of the window, and nothing else.
@@ -56,18 +57,20 @@ public final class ShellFrame {
 
     private final Rail rail = new Rail(railSide);
     private final SidePanel sidePanel = new SidePanel();
-    private final Region statusBar = horizontalRegion("waka-status-bar", Geometry.STATUS_BAR_HEIGHT);
+    private final StatusBar statusBar = new StatusBar();
 
     private final Region railDivider = verticalRegion("waka-divider", DIVIDER_THICKNESS);
     private final Region sidePanelDivider = verticalRegion("waka-divider", DIVIDER_THICKNESS);
     private final Region statusBarDivider = horizontalRegion("waka-divider", DIVIDER_THICKNESS);
     private final Region documentTabsDivider = horizontalRegion("waka-divider", DIVIDER_THICKNESS);
     private final Region toolbarDivider = horizontalRegion("waka-divider", DIVIDER_THICKNESS);
+    private final Region bottomPanelDivider = horizontalRegion("waka-divider", DIVIDER_THICKNESS);
 
     private final DocumentTabs documentTabs = new DocumentTabs();
     private final SegmentedBar segmentedBar = new SegmentedBar();
     private final Toolbar toolbar = new Toolbar();
     private final StackPane documentContent = createDocumentContent();
+    private final BottomPanel bottomPanel = new BottomPanel();
     private final VBox documentArea = new VBox();
 
     private final HBox contentRow = new HBox();
@@ -82,7 +85,8 @@ public final class ShellFrame {
         // the task body below it.
         documentArea.getChildren().setAll(
                 documentTabs.region(), documentTabsDivider, segmentedBar.region(),
-                toolbar.region(), toolbarDivider, documentContent);
+                toolbar.region(), toolbarDivider, documentContent,
+                bottomPanelDivider, bottomPanel.region());
 
         // S01 only. The scope fence for this stage has the tabs opening and closing around a
         // placeholder, so there has to be something to open: two of Weka's own sample datasets by
@@ -107,7 +111,7 @@ public final class ShellFrame {
         contentRow.setMaxHeight(Double.MAX_VALUE);
 
         root.getStyleClass().add("waka-shell");
-        root.getChildren().setAll(contentRow, statusBarDivider, statusBar);
+        root.getChildren().setAll(contentRow, statusBarDivider, statusBar.region());
 
         arrangeContentRow();
         railSide.addListener((property, wasOn, isOn) -> arrangeContentRow());
@@ -128,6 +132,12 @@ public final class ShellFrame {
         }
         sidePanel.openProperty().addListener((property, wasOpen, isOpen) -> updateSidePanelDivider(isOpen));
         updateSidePanelDivider(sidePanel.isOpen());
+
+        bottomPanel.openProperty().addListener((property, wasOpen, isOpen) -> updateBottomPanelDivider(isOpen));
+        updateBottomPanelDivider(bottomPanel.isOpen());
+
+        documentTabs.activeTabProperty().addListener((property, oldTab, newTab) -> updateStatusBarDataset(newTab));
+        updateStatusBarDataset(documentTabs.activeTab());
     }
 
     /** The node to hand to a {@code Scene}. */
@@ -183,8 +193,13 @@ public final class ShellFrame {
         return documentContent;
     }
 
+    /** The 224px bottom panel inside the document area, below {@link #documentContent()}. */
+    public BottomPanel bottomPanel() {
+        return bottomPanel;
+    }
+
     /** The 22px strip along the bottom. */
-    public Region statusBar() {
+    public StatusBar statusBar() {
         return statusBar;
     }
 
@@ -212,6 +227,16 @@ public final class ShellFrame {
     private void updateSidePanelDivider(boolean isOpen) {
         sidePanelDivider.setVisible(isOpen);
         sidePanelDivider.setManaged(isOpen);
+    }
+
+    private void updateBottomPanelDivider(boolean isOpen) {
+        bottomPanelDivider.setVisible(isOpen);
+        bottomPanelDivider.setManaged(isOpen);
+    }
+
+    private void updateStatusBarDataset(DocumentTab activeTab) {
+        statusBar.datasetTextProperty().set(
+                activeTab != null ? activeTab.title() : Strings.get("statusBar.noDataset"));
     }
 
     /**

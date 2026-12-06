@@ -62,7 +62,7 @@ class ShellFrameTest extends OffScreenApplicationTest {
     @Test
     @DisplayName("the status bar is 22 high and spans the window")
     void theStatusBarIsTheGradedHeight() throws Exception {
-        Bounds statusBar = boundsOf(shell().statusBar());
+        Bounds statusBar = boundsOf(shell().statusBar().region());
 
         assertEquals(heightAsDrawn(22), statusBar.getHeight(), FLOAT_NOISE,
                 "--h-statusbar is 22px");
