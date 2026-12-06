@@ -106,7 +106,7 @@ public final class ClassifyRunner {
                 outcome.modeLabel(),
                 outcome.modelHeader(),
                 outcome.modelForOutput(),
-                outcome.evaluation());
+                outcome);
         String treeDotGraph = extractTreeDotGraph(outcome.modelForOutput());
 
         return new RunResult(
@@ -131,11 +131,24 @@ public final class ClassifyRunner {
                 List.of());
     }
 
+    /**
+     * What one evaluation mode produced. {@code evalHeader} is the section title Explorer prints
+     * before the summary; {@code testSeconds} is negative for cross-validation, where Explorer
+     * prints no test time.
+     */
     private record EvaluationOutcome(
             Evaluation evaluation,
             Classifier modelForOutput,
             String modeLabel,
-            String modelHeader) {
+            String modelHeader,
+            String evalHeader,
+            double buildSeconds,
+            double testSeconds,
+            String testTarget) {
+    }
+
+    private static double secondsSince(long startNanos) {
+        return (System.nanoTime() - startNanos) / 1_000_000_000.0;
     }
 
     private static EvaluationOutcome evaluate(
@@ -170,12 +183,16 @@ public final class ClassifyRunner {
             emitProgress(onProgress, runId, "BUILDING_MODEL", 0.30,
                     "Building classifier on full training set");
             Classifier fullModel = AbstractClassifier.makeCopy(template);
+            long buildStart = System.nanoTime();
             fullModel.buildClassifier(workingData);
+            double buildSeconds = secondsSince(buildStart);
 
             checkNotInterrupted();
             emitProgress(onProgress, runId, "EVALUATING", 0.70, "Evaluating on supplied test set");
+            long testStart = System.nanoTime();
             Evaluation eval = new Evaluation(workingData);
             eval.evaluateModel(fullModel, testData);
+            double testSeconds = secondsSince(testStart);
 
             String fileLabel = evalConfig.suppliedTestSet().getFileName() != null
                     ? evalConfig.suppliedTestSet().getFileName().toString()
@@ -184,17 +201,24 @@ public final class ClassifyRunner {
                     eval,
                     fullModel,
                     "user supplied test set (" + fileLabel + ")",
-                    "=== Classifier model (full training set) ===");
+                    "=== Classifier model (full training set) ===",
+                    "=== Evaluation on test set ===",
+                    buildSeconds,
+                    testSeconds,
+                    "supplied test set");
         }
 
         if (upper.contains("TRAINING")) {
             emitProgress(onProgress, runId, "BUILDING_MODEL", 0.30,
                     "Building classifier on training set");
             Classifier fullModel = AbstractClassifier.makeCopy(template);
+            long buildStart = System.nanoTime();
             fullModel.buildClassifier(workingData);
+            double buildSeconds = secondsSince(buildStart);
 
             checkNotInterrupted();
             emitProgress(onProgress, runId, "EVALUATING", 0.70, "Evaluating on training data");
+            long testStart = System.nanoTime();
             Evaluation eval = new Evaluation(workingData);
             eval.evaluateModel(fullModel, workingData);
 
@@ -202,7 +226,11 @@ public final class ClassifyRunner {
                     eval,
                     fullModel,
                     "evaluate on training data",
-                    "=== Classifier model (full training set) ===");
+                    "=== Classifier model (full training set) ===",
+                    "=== Evaluation on training set ===",
+                    buildSeconds,
+                    secondsSince(testStart),
+                    "training data");
         }
 
         if (upper.contains("SPLIT")) {
@@ -224,26 +252,38 @@ public final class ClassifyRunner {
             Instances train = new Instances(shuffled, 0, trainSize);
             Instances test = new Instances(shuffled, trainSize, testSize);
 
-            emitProgress(onProgress, runId, "BUILDING_MODEL", 0.30,
+            // Like Explorer: the model shown is built on the full training set, and a
+            // separate copy built on the training split is the one evaluated.
+            emitProgress(onProgress, runId, "BUILDING_MODEL", 0.20,
+                    "Building classifier on full training set");
+            Classifier fullModel = AbstractClassifier.makeCopy(template);
+            long buildStart = System.nanoTime();
+            fullModel.buildClassifier(workingData);
+            double buildSeconds = secondsSince(buildStart);
+
+            checkNotInterrupted();
+            emitProgress(onProgress, runId, "BUILDING_MODEL", 0.45,
                     "Building classifier on training split");
             Classifier splitModel = AbstractClassifier.makeCopy(template);
             splitModel.buildClassifier(train);
 
             checkNotInterrupted();
             emitProgress(onProgress, runId, "EVALUATING", 0.70, "Evaluating on test split");
+            long testStart = System.nanoTime();
             Evaluation eval = new Evaluation(train);
             eval.evaluateModel(splitModel, test);
 
             String modeLabel = String.format(
-                    Locale.ROOT,
-                    "split %.1f%% train, remainder test (seed %d)",
-                    splitPercent,
-                    evalConfig.seed());
+                    Locale.ROOT, "split %.1f%% train, remainder test", splitPercent);
             return new EvaluationOutcome(
                     eval,
-                    splitModel,
+                    fullModel,
                     modeLabel,
-                    "=== Classifier model (training split) ===");
+                    "=== Classifier model (full training set) ===",
+                    "=== Evaluation on test split ===",
+                    buildSeconds,
+                    secondsSince(testStart),
+                    "test split");
         }
 
         int folds = evalConfig.folds() > 0 ? evalConfig.folds() : 10;
@@ -267,14 +307,23 @@ public final class ClassifyRunner {
         emitProgress(onProgress, runId, "BUILDING_MODEL", 0.80,
                 "Building classifier model on full training set");
         Classifier fullModel = AbstractClassifier.makeCopy(template);
+        long buildStart = System.nanoTime();
         fullModel.buildClassifier(workingData);
+        double buildSeconds = secondsSince(buildStart);
 
         String modeLabel = folds + "-fold cross-validation";
+        String cvHeader = workingData.classAttribute().isNominal()
+                ? "=== Stratified cross-validation ==="
+                : "=== Cross-validation ===";
         return new EvaluationOutcome(
                 eval,
                 fullModel,
                 modeLabel,
-                "=== Classifier model (full training set) ===");
+                "=== Classifier model (full training set) ===",
+                cvHeader,
+                buildSeconds,
+                -1.0,
+                "");
     }
 
     private static Classifier instantiateClassifier(String className, String optionString)
@@ -398,7 +447,8 @@ public final class ClassifyRunner {
             String modeLabel,
             String modelHeader,
             Classifier modelForOutput,
-            Evaluation eval) throws Exception {
+            EvaluationOutcome outcome) throws Exception {
+        Evaluation eval = outcome.evaluation();
         StringBuilder sb = new StringBuilder(2048);
         sb.append("=== Run information ===\n\n");
         sb.append("Scheme:       ").append(schemeClass);
@@ -422,8 +472,16 @@ public final class ClassifyRunner {
 
         sb.append(modelHeader).append("\n\n");
         sb.append(modelForOutput.toString()).append('\n');
-
-        sb.append(eval.toSummaryString("\n=== Summary ===\n", false));
+        // Same layout as Explorer's Classify panel: build time, optional test time, the
+        // evaluation-mode header, then Weka's own summary.
+        sb.append("\nTime taken to build model: ")
+                .append(Utils.doubleToString(outcome.buildSeconds(), 2)).append(" seconds\n\n");
+        if (outcome.testSeconds() >= 0) {
+            sb.append("Time taken to test model on ").append(outcome.testTarget()).append(": ")
+                    .append(Utils.doubleToString(outcome.testSeconds(), 2)).append(" seconds\n\n");
+        }
+        sb.append(outcome.evalHeader()).append('\n');
+        sb.append(eval.toSummaryString(false));
         if (data.classAttribute().isNominal()) {
             sb.append('\n').append(eval.toClassDetailsString("=== Detailed Accuracy By Class ===\n"));
             sb.append('\n').append(eval.toMatrixString("=== Confusion Matrix ===\n"));

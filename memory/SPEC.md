@@ -29,6 +29,9 @@
   - `CommandPalette`: 600px wide, 76px from top, fuzzy filter, shows current keybinding.
   - `UndoToast`: bottom-right above status bar, auto-dismissing.
   - **Attributes & Results**: attributes are always 26px rows (never 1 TableView column per attribute); every result screen can show Weka's verbatim monospace output.
+  - **Classify output** follows Explorer's Classify panel: run information, model built on the full training set (also in percentage-split mode), `Time taken to build model`, `Time taken to test model on ...` (not for CV), the mode header (`=== Stratified cross-validation ===` / `=== Cross-validation ===` for numeric class / `=== Evaluation on test split|training set|test set ===`), then `=== Summary ===`. Split mode label has no seed, as in Explorer.
+  - **Toolbar** is hidden on tasks without schemes (Visualize).
+  - **Packaged-runtime check**: `.agy/tools/PackagedSmoke.java` (local, untracked) runs engine Cancel, Terminal and Weka-parity checks with `runtimein\java.exe` and `app\*`.
 
 ## S00 Benchmarks & Technical Gotchas
 *`spike/` has a standalone `pom.xml` outside the reactor for JavaFX 28 re-runs (see `spike/README.md`).*

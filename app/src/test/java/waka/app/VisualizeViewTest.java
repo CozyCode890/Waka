@@ -58,6 +58,14 @@ class VisualizeViewTest extends OffScreenApplicationTest {
         Path irisPath = copyIrisTo(tempDir, "iris.arff");
         application.openDataset(irisPath).get(15, TimeUnit.SECONDS);
 
+        assertTrue(onFxThread(() -> application.shell().isToolbarShown()));
+        onFxThread(() -> application.shell().segmentedBar().activeTaskProperty()
+                .set(ExplorerTask.VISUALIZE));
+        assertFalse(onFxThread(() -> application.shell().isToolbarShown()),
+                "Visualize runs no scheme, so the scheme toolbar and Apply must be hidden");
+        onFxThread(() -> application.shell().segmentedBar().activeTaskProperty()
+                .set(ExplorerTask.CLASSIFY));
+        assertTrue(onFxThread(() -> application.shell().isToolbarShown()));
         onFxThread(() -> application.shell().segmentedBar().activeTaskProperty()
                 .set(ExplorerTask.VISUALIZE));
 

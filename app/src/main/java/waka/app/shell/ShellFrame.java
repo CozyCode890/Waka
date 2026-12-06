@@ -82,6 +82,7 @@ public final class ShellFrame {
     private final DocumentTabs documentTabs = new DocumentTabs();
     private final SegmentedBar segmentedBar = new SegmentedBar();
     private final Toolbar toolbar = new Toolbar();
+    private final javafx.scene.layout.VBox toolbarBlock = new javafx.scene.layout.VBox();
     private final Button welcomeOpenButton = new Button(Strings.get("welcome.openDataset"));
     private final StackPane welcomeCard = createWelcomeCard(welcomeOpenButton);
     private final StackPane taskViewSlot = createTaskViewSlot();
@@ -110,9 +111,13 @@ public final class ShellFrame {
         // together, because an inactive tab paints nothing at all.
         // The toolbar's own hairline uses the same 1px --divider to separate the action row from
         // the task body below it.
+        // The toolbar and its error/warning bars sit in one block so a task without schemes
+        // (Visualize) can hide them together without touching their own visibility rules.
+        toolbarBlock.getChildren().setAll(
+                toolbar.region(), toolbar.errorRegion(), toolbar.warningRegion());
         documentArea.getChildren().setAll(
                 documentTabs.region(), documentTabsDivider, segmentedBar.region(),
-                toolbar.region(), toolbar.errorRegion(), toolbar.warningRegion(), toolbarDivider,
+                toolbarBlock, toolbarDivider,
                 documentContent, bottomPanelDivider, bottomPanel.region());
 
         // Focus parks in the document area, NOT in the toolbar's option string: the field is the
@@ -246,6 +251,17 @@ public final class ShellFrame {
     }
 
     /** Replaces the active Explorer task view displayed in the document area, or clears it when null. */
+    /** Shows or hides the scheme toolbar row; hidden for tasks that run no scheme. */
+    public void setToolbarShown(boolean shown) {
+        toolbarBlock.setVisible(shown);
+        toolbarBlock.setManaged(shown);
+    }
+
+    /** Whether the scheme toolbar row is currently shown. */
+    public boolean isToolbarShown() {
+        return toolbarBlock.isVisible();
+    }
+
     public void setTaskView(Region view) {
         this.currentTaskView = view;
         if (view != null) {

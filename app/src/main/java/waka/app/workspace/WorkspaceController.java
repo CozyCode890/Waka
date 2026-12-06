@@ -428,6 +428,7 @@ public final class WorkspaceController {
         if (newTab == null) {
             this.activeSession = null;
             shell.setTaskView(null);
+            shell.setToolbarShown(true);
             datasetsSideView.setSessions(sessions, null);
             shell.toolbar().schemePicker().setSchemes(OptionCatalog.builtinSchemes());
             for (TaskView view : taskViews.values()) {
@@ -440,6 +441,7 @@ public final class WorkspaceController {
         // A HostedPanel opened as a document tab owns the viewport without discarding dataset sessions.
         this.activeSession = null;
         shell.setTaskView(null);
+        shell.setToolbarShown(true);
         datasetsSideView.setSessions(sessions, null);
         shell.refreshStatusBarDataset();
     }
@@ -450,6 +452,9 @@ public final class WorkspaceController {
         }
         editingSearchOptions = false;
         activeSession.setActiveTask(newTask);
+        // Visualize runs no scheme, so the scheme toolbar (and its Apply) would only show the
+        // previous task's scheme and invite a meaningless run.
+        shell.setToolbarShown(!schemesForTask(newTask).isEmpty());
         syncingToolbar = true;
         try {
             syncSchemePickerAndToolbarForSession(activeSession, newTask);
