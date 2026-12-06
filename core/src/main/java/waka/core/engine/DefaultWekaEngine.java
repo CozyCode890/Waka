@@ -186,7 +186,7 @@ public final class DefaultWekaEngine implements WekaEngine {
                 handle.completeCancelled(startedAt, startNanos);
                 return;
             }
-            if (request.taskKind() != TaskKind.CLASSIFY) {
+            if (!isSupportedExecutionTask(request.taskKind())) {
                 handle.completeFailed(
                         startedAt,
                         startNanos,
@@ -195,7 +195,7 @@ public final class DefaultWekaEngine implements WekaEngine {
                 return;
             }
             Instances snapshot = store.copyInstances(request.datasetId());
-            RunResult raw = ClassifyRunner.run(snapshot, request, onProgress);
+            RunResult raw = runTaskInProcess(snapshot, request, onProgress);
             if (handle.isCancelled() || Thread.currentThread().isInterrupted()) {
                 handle.completeCancelled(startedAt, startNanos);
                 return;
@@ -223,7 +223,7 @@ public final class DefaultWekaEngine implements WekaEngine {
             Consumer<RunProgress> onProgress) {
         Instant startedAt = Instant.now();
         long startNanos = System.nanoTime();
-        if (request.taskKind() != TaskKind.CLASSIFY) {
+        if (!isSupportedExecutionTask(request.taskKind())) {
             handle.completeFailed(
                     startedAt,
                     startNanos,
@@ -353,6 +353,24 @@ public final class DefaultWekaEngine implements WekaEngine {
         lines.add(WekaSubprocessMain.class.getName());
         Files.writeString(argFile, String.join(System.lineSeparator(), lines) + System.lineSeparator(),
                 StandardCharsets.UTF_8);
+    }
+
+    private static boolean isSupportedExecutionTask(TaskKind kind) {
+        return kind == TaskKind.CLASSIFY
+                || kind == TaskKind.CLUSTER
+                || kind == TaskKind.ASSOCIATE;
+    }
+
+    private static RunResult runTaskInProcess(
+            Instances snapshot, RunRequest request, Consumer<RunProgress> onProgress)
+            throws Exception {
+        return switch (request.taskKind()) {
+            case CLASSIFY -> ClassifyRunner.run(snapshot, request, onProgress);
+            case CLUSTER -> ClusterRunner.run(snapshot, request, onProgress);
+            case ASSOCIATE -> AssociateRunner.run(snapshot, request, onProgress);
+            default -> throw new UnsupportedOperationException(
+                    "Unsupported task kind: " + request.taskKind());
+        };
     }
 
     private static boolean shouldRunInSubprocess(RunRequest request, DatasetSummary summary) {

@@ -132,11 +132,17 @@ public final class WekaSubprocessMain {
 
     private static RunResult executeTask(
             Instances data, RunRequest request, PrintStream ipcOut) throws Exception {
-        if (request.taskKind() == TaskKind.CLASSIFY) {
-            return ClassifyRunner.run(data, request, progress -> sendEvent(ipcOut, progress));
-        }
-        throw new UnsupportedOperationException(
-                "Subprocess execution is not implemented yet for task kind: " + request.taskKind());
+        return switch (request.taskKind()) {
+            case CLASSIFY -> ClassifyRunner.run(
+                    data, request, progress -> sendEvent(ipcOut, progress));
+            case CLUSTER -> ClusterRunner.run(
+                    data, request, progress -> sendEvent(ipcOut, progress));
+            case ASSOCIATE -> AssociateRunner.run(
+                    data, request, progress -> sendEvent(ipcOut, progress));
+            default -> throw new UnsupportedOperationException(
+                    "Subprocess execution is not implemented yet for task kind: "
+                            + request.taskKind());
+        };
     }
 
     private static void sendEvent(PrintStream ipcOut, RunProgress progress) {

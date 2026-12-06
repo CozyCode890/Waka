@@ -1703,3 +1703,44 @@
     -fx-font-weight: 600;
 }
 
+/* =================================================== Cluster & Associate ================== */
+
+.waka-cluster,
+.waka-associate {
+    -fx-background-color: transparent;
+    -fx-padding: 12px 16px 16px 16px;
+}
+
+.waka-cluster-split,
+.waka-cluster-params-grid {
+    -fx-background-color: transparent;
+}
+
+.waka-cluster-ignore-list {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-font-size: 12px;
+}
+
+.waka-associate-banner {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-warn;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 10px;
+}
+
+.waka-associate-banner-text {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-associate-discretize-btn {
+    -fx-cursor: hand;
+}
+

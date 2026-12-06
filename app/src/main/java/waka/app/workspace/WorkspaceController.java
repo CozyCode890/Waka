@@ -23,7 +23,9 @@ import waka.app.shell.ExplorerTask;
 import waka.app.shell.RailMode;
 import waka.app.shell.RunBlockView;
 import waka.app.shell.ShellFrame;
+import waka.app.tasks.AssociateView;
 import waka.app.tasks.ClassifyView;
+import waka.app.tasks.ClusterView;
 import waka.app.tasks.PreprocessView;
 import waka.app.tasks.TaskView;
 import waka.core.data.DatasetSummary;
@@ -84,6 +86,17 @@ public final class WorkspaceController {
         registerTaskView(
                 ExplorerTask.CLASSIFY,
                 new ClassifyView(shell.hostedPanels(), this.fileChooser));
+        registerTaskView(
+                ExplorerTask.CLUSTER,
+                new ClusterView(shell.hostedPanels()));
+        registerTaskView(
+                ExplorerTask.ASSOCIATE,
+                new AssociateView(
+                        shell.hostedPanels(),
+                        () -> activateTask(
+                                ExplorerTask.PREPROCESS,
+                                OptionCatalog.describe(
+                                        "weka.filters.unsupervised.attribute.Discretize"))));
 
         wireListeners();
     }

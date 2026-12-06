@@ -47,8 +47,8 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
 
 - **S04 — Remaining task tabs**
   - **Exit test**: `Cluster`, `Associate`, `Select attributes`, `Visualize` run end-to-end on `iris.arff` with Cancel, History, and verbatim Weka text.
-  - [ ] `S04-T01` `Cluster` tab reusing `OptionsEditor`, `WekaEngine`, Cancel, History, and verbatim output.
-  - [ ] `S04-T02` `Associate` tab on the same run/history/verbatim framework.
+  - [x] `S04-T01` `Cluster` tab reusing `OptionsEditor`, `WekaEngine`, Cancel, History, and verbatim output.
+  - [x] `S04-T02` `Associate` tab on the same run/history/verbatim framework.
   - [ ] `S04-T03` `Select attributes` tab (evaluator + search method) on the same framework.
   - [ ] `S04-T04` `Visualize` tab (`--cls1..3` palette) and verify verbatim Weka text across all result views.
 
