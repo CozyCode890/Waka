@@ -20,6 +20,9 @@ public final class WakaPaths {
     /** File name of persisted application settings inside the configuration directory. */
     public static final String SETTINGS_FILE = "settings.json";
 
+    /** Directory name of persisted run history inside the configuration directory. */
+    public static final String HISTORY_DIR = "history";
+
     private static final String APP_DIR_NAME = "Waka";
 
     private WakaPaths() {
@@ -49,6 +52,12 @@ public final class WakaPaths {
     public static Path settingsFile(Path configDir) {
         Objects.requireNonNull(configDir, "configDir");
         return configDir.resolve(SETTINGS_FILE);
+    }
+
+    /** Returns the {@code history} directory inside {@code configDir}. */
+    public static Path historyDir(Path configDir) {
+        Objects.requireNonNull(configDir, "configDir");
+        return configDir.resolve(HISTORY_DIR);
     }
 
     static Path resolveConfigDir(String propertyOverride, String appDataEnv, String userHome) {

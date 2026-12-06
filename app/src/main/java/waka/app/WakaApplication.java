@@ -3,6 +3,8 @@ package waka.app;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -25,9 +27,16 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 import waka.app.options.OptionsEditor;
+import waka.app.runs.RunComparisonView;
+import waka.app.runs.RunsSideView;
 import waka.app.settings.SettingsView;
+import waka.app.shell.BottomPanelProvider;
+import waka.app.shell.DocumentTab;
+import waka.app.shell.HostedPanel;
+import waka.app.shell.HostedPanelHost;
 import waka.app.shell.RailMode;
 import waka.app.shell.RailSide;
+import waka.app.shell.RunBlockView;
 import waka.app.shell.ShellFrame;
 import waka.app.workspace.DatasetSession;
 import waka.app.workspace.WorkspaceController;
@@ -35,7 +44,12 @@ import waka.core.WakaPaths;
 import waka.core.commands.CommandDescriptor;
 import waka.core.commands.CommandRegistry;
 import waka.core.engine.DefaultWekaEngine;
+import waka.core.engine.RunResult;
+import waka.core.engine.RunStatus;
 import waka.core.engine.WekaEngine;
+import waka.core.history.RunComparison;
+import waka.core.history.RunHistoryStore;
+import waka.core.history.RunRecord;
 import waka.core.i18n.Strings;
 import waka.core.keymap.Keymap;
 import waka.core.settings.AppSettings;
@@ -93,6 +107,8 @@ public final class WakaApplication extends Application {
 
     private static final double INITIAL_WIDTH = 1280;
     private static final double INITIAL_HEIGHT = 800;
+    private static final DateTimeFormatter RUN_TIME_FORMAT =
+            DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
     private final ThemeService theme = new ThemeService();
     private final BooleanProperty micaEnabled = new SimpleBooleanProperty(this, "micaEnabled", true);
@@ -106,6 +122,9 @@ public final class WakaApplication extends Application {
     private MicaWindow.Report lastMaterialReport;
     private SettingsStore settingsStore;
     private SettingsView settingsView;
+    private RunHistoryStore runHistoryStore;
+    private RunsSideView runsSideView;
+    private RunComparisonView runComparisonView;
     private WekaEngine engine;
     private WorkspaceController workspace;
     private String configuredAccent = AppSettings.DEFAULT_ACCENT;
@@ -160,6 +179,16 @@ public final class WakaApplication extends Application {
         engine = new DefaultWekaEngine();
         workspace = new WorkspaceController(
                 shell, engine, theme.darkProperty(), this::chooseDatasetFile);
+
+        runHistoryStore = new RunHistoryStore(configDir);
+        runComparisonView = new RunComparisonView();
+        runsSideView = new RunsSideView(
+                runHistoryStore,
+                this::inspectRunRecord,
+                this::compareRunRecords,
+                this::handleRunDeletedForUndo);
+        shell.sidePanel().setModeContent(RailMode.RUNS, runsSideView.region());
+        workspace.setOnRunCompleted(this::handleRunCompleted);
 
         registerCommands();
         reloadKeymap(configDir);
@@ -286,6 +315,21 @@ public final class WakaApplication extends Application {
     /** The UI-free Weka execution engine backing workspace operations. */
     public WekaEngine engine() {
         return engine;
+    }
+
+    /** Persistent run history store backed by {@code history/index.json} and output files. */
+    public RunHistoryStore runHistoryStore() {
+        return runHistoryStore;
+    }
+
+    /** Side panel view listing saved runs with filtering, comparison, and non-modal Undo delete. */
+    public RunsSideView runsSideView() {
+        return runsSideView;
+    }
+
+    /** Side-by-side run comparison view hosted inside {@link ShellFrame#hostedPanels()}. */
+    public RunComparisonView runComparisonView() {
+        return runComparisonView;
     }
 
     /**
@@ -482,6 +526,82 @@ public final class WakaApplication extends Application {
                         "*.*"));
         File chosen = chooser.showOpenDialog(stage);
         return Optional.ofNullable(chosen).map(File::toPath);
+    }
+
+    private void handleRunCompleted(RunResult result) {
+        if (result != null && result.status() == RunStatus.COMPLETED) {
+            runHistoryStore.save(result);
+            runsSideView.refresh();
+        }
+    }
+
+    private void inspectRunRecord(RunRecord record) {
+        if (record == null) {
+            return;
+        }
+        String verbatim = runHistoryStore.loadVerbatimOutput(record.runId());
+        String body = verbatim.isBlank() ? record.evalSummary() : verbatim;
+        if (body.isBlank()) {
+            return;
+        }
+        String schemeLabel = record.schemeDisplayName().isBlank()
+                ? record.schemeClassName()
+                : record.schemeDisplayName();
+        String timeText = RUN_TIME_FORMAT.format(record.startedAt());
+        shell.bottomPanel().addRunBlock(new RunBlockView(
+                record.datasetName(),
+                schemeLabel,
+                record.canonicalOptionString(),
+                timeText,
+                body));
+        shell.bottomPanel().activeProviderProperty().set(BottomPanelProvider.WEKA_OUTPUT);
+        shell.bottomPanel().openProperty().set(true);
+    }
+
+    private void compareRunRecords(RunRecord left, RunRecord right) {
+        if (left == null || right == null) {
+            return;
+        }
+        RunComparison comparison = runHistoryStore.compare(left.runId(), right.runId());
+        runComparisonView.showComparison(comparison);
+        openOrFocusHostedPanel(runComparisonView.hostedPanel());
+    }
+
+    private void openOrFocusHostedPanel(HostedPanel panel) {
+        HostedPanelHost host = shell.hostedPanels();
+        switch (host.modeOf(panel)) {
+            case CLOSED -> host.openDocked(panel);
+            case DOCKED -> {
+                // Already visible in the docked workspace host.
+            }
+            case TAB -> {
+                DocumentTab tab = host.tabOf(panel);
+                if (tab != null) {
+                    shell.documentTabs().activeTabProperty().set(tab);
+                }
+            }
+            case POPOUT -> {
+                Stage popout = host.popoutStage(panel);
+                if (popout != null) {
+                    popout.toFront();
+                }
+            }
+        }
+    }
+
+    private void handleRunDeletedForUndo(RunRecord deleted, String verbatimOutput) {
+        if (deleted == null) {
+            return;
+        }
+        String schemeLabel = deleted.schemeDisplayName().isBlank()
+                ? deleted.schemeClassName()
+                : deleted.schemeDisplayName();
+        shell.undoToast().show(
+                Strings.format("toast.runDeleted", schemeLabel),
+                () -> {
+                    runHistoryStore.restore(deleted, verbatimOutput == null ? "" : verbatimOutput);
+                    runsSideView.refresh();
+                });
     }
 
     private static String stylesheet() {

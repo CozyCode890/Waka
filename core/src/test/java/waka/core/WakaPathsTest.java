@@ -17,6 +17,8 @@ class WakaPathsTest {
             assertEquals(tempDir, WakaPaths.configDir());
             assertEquals(tempDir.resolve("keymap.json"), WakaPaths.keymapFile(WakaPaths.configDir()));
             assertEquals(tempDir.resolve("settings.json"), WakaPaths.settingsFile(WakaPaths.configDir()));
+            assertEquals(tempDir.resolve("history"), WakaPaths.historyDir(WakaPaths.configDir()));
+            assertEquals("history", WakaPaths.HISTORY_DIR);
         } finally {
             if (previous == null) {
                 System.clearProperty(WakaPaths.CONFIG_DIR_PROPERTY);

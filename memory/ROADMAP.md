@@ -41,7 +41,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [x] `S03-T02` Async ARFF/CSV/`.arff.gz`/`.arff.bz2` loader (`commons-compress`, dataset fingerprint) wired to `DocumentTabs`.
   - [x] `S03-T03` `Preprocess` view: 26px row-based attribute table (never column-per-attribute), stats/histograms (`--cls1..3`), filters + `UndoToast` undo.
   - [x] `S03-T04` `Classify` view: scheme + evaluation mode, `WekaEngine` execution, live `Apply`/`Stop`, collapsible `Weka Output` run-blocks + verbatim text.
-  - [ ] `S03-T05` Persistent `RunHistoryStore` keyed by `(optionString, datasetFingerprint)`, `Runs` sidebar, and side-by-side comparison in hosted panel.
+  - [x] `S03-T05` Persistent `RunHistoryStore` keyed by `(optionString, datasetFingerprint)`, `Runs` sidebar, and side-by-side comparison in hosted panel.
   - [x] `S03-T05b` Dropped-option warning (decided 2026-12-06): when Weka silently drops or changes something the user typed (J48 `-C` under `-U`/`-R`; RemoveUseless `-M 50.5` -> `50.0`), show an inline warning under the option string and on the field, naming what changed. No dialog; the run still uses Weka's string.
   - [ ] `S03-T06` Visible-window verification (ask user first): 100k-row 60fps, 2,000-attr smoothness, wide-table scrollbar drag throttle (>200 cols), Explorer parity.
 

@@ -1497,3 +1497,209 @@
     -fx-background-color: transparent;
 }
 
+/* =================================================== Runs & Run Comparison ================ */
+
+.waka-runs-side,
+.waka-runs-content {
+    -fx-background-color: transparent;
+}
+
+.waka-runs-head {
+    -fx-background-color: transparent;
+    -fx-padding: 8px 12px 6px 12px;
+    -fx-spacing: 6px;
+}
+
+.waka-runs-filter {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl -waka-stroke-ctl -waka-fg3 -waka-stroke-ctl;
+    -fx-border-insets: 0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 4px 8px;
+    -fx-font-size: 12px;
+    -fx-text-fill: -waka-fg1;
+    -fx-prompt-text-fill: -waka-fg3;
+}
+
+.waka-runs-compare-bar {
+    -fx-background-color: transparent;
+}
+
+.waka-runs-compare-hint {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-runs-compare-btn {
+    -fx-cursor: hand;
+}
+
+.waka-runs-compare-btn:disabled {
+    -fx-text-fill: -waka-fg-dis;
+    -fx-cursor: default;
+}
+
+.waka-runs-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-runs-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-runs-list {
+    -fx-background-color: transparent;
+    -fx-padding: 4px 8px 12px 8px;
+    -fx-spacing: 6px;
+}
+
+.waka-run-item {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 6px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 8px;
+    -fx-cursor: hand;
+}
+
+.waka-run-item:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-run-item-selected,
+.waka-run-item-selected:hover {
+    -fx-background-color: -waka-accent-sub;
+    -fx-border-color: -waka-accent;
+}
+
+.waka-run-item-scheme {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-run-item-time,
+.waka-run-item-meta {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-run-item-options {
+    -fx-text-fill: -waka-fg2;
+    -fx-font-size: 11px;
+}
+
+.waka-run-item-summary {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-compare-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-compare-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-compare-page {
+    -fx-background-color: transparent;
+    -fx-padding: 16px 20px 20px 20px;
+    -fx-spacing: 14px;
+}
+
+.waka-compare-empty {
+    -fx-text-fill: -waka-fg3;
+    -fx-padding: 32px 16px;
+}
+
+.waka-compare-summary-card {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 12px;
+    -fx-spacing: 6px;
+}
+
+.waka-compare-badge {
+    -fx-background-radius: 4px;
+    -fx-padding: 2px 6px;
+    -fx-font-size: 10px;
+    -fx-font-weight: 600;
+}
+
+.waka-compare-badge-left {
+    -fx-background-color: -waka-accent-sub;
+    -fx-text-fill: -waka-cls1;
+}
+
+.waka-compare-badge-right {
+    -fx-background-color: -waka-accent-sub;
+    -fx-text-fill: -waka-cls2;
+}
+
+.waka-compare-context-badge {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 2px 8px;
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-compare-context-diff {
+    -fx-border-color: -waka-warn;
+    -fx-text-fill: -waka-warn;
+}
+
+.waka-compare-section {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 12px;
+    -fx-spacing: 8px;
+}
+
+.waka-compare-grid-header {
+    -fx-text-fill: -waka-fg3;
+    -fx-font-weight: 600;
+    -fx-padding: 0 0 4px 0;
+}
+
+.waka-compare-grid-cell {
+    -fx-text-fill: -waka-fg1;
+    -fx-padding: 3px 6px 3px 0;
+}
+
+.waka-compare-grid-muted {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-compare-delta-pos {
+    -fx-text-fill: -waka-ok;
+    -fx-font-weight: 600;
+}
+
+.waka-compare-delta-neg {
+    -fx-text-fill: -waka-bad;
+    -fx-font-weight: 600;
+}
+
+.waka-compare-delta-zero {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-compare-verbatim-title {
+    -fx-text-fill: -waka-fg2;
+    -fx-font-weight: 600;
+}
+
