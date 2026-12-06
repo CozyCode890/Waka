@@ -33,11 +33,13 @@ import javafx.util.StringConverter;
 import waka.app.Geometry;
 import waka.app.shell.HostedPanel;
 import waka.core.i18n.Strings;
+import waka.core.options.OptionApplyResult;
 import waka.core.options.OptionCatalog;
 import waka.core.options.OptionChoice;
 import waka.core.options.OptionCodec;
 import waka.core.options.OptionKind;
 import waka.core.options.OptionSpec;
+import waka.core.options.OptionWarning;
 import waka.core.options.OptionsModel;
 import waka.core.options.SchemeDescriptor;
 
@@ -65,6 +67,8 @@ public final class OptionsEditor {
 
     private final HBox cliErrorBanner = new HBox();
     private final Label cliErrorLabel = new Label();
+    private final HBox cliWarningBanner = new HBox();
+    private final Label cliWarningLabel = new Label();
 
     private final VBox formContainer = new VBox();
     private final BooleanProperty advancedExpanded =
@@ -74,10 +78,13 @@ public final class OptionsEditor {
             new SimpleStringProperty(this, "optionString", "");
     private final StringProperty cliError =
             new SimpleStringProperty(this, "cliError", "");
+    private final StringProperty cliWarning =
+            new SimpleStringProperty(this, "cliWarning", "");
 
     private final Map<String, OptionRow> rowsByFlag = new LinkedHashMap<>();
 
     private OptionsModel model;
+    private List<OptionWarning> activeWarnings = List.of();
     private Region advancedHeader;
     private boolean syncingFromModel;
 
@@ -120,12 +127,25 @@ public final class OptionsEditor {
 
         cliError.addListener((obs, oldErr, newErr) -> refreshCliErrorBanner(newErr));
 
+        FontIcon cliWarningIcon = new FontIcon(Feather.ALERT_TRIANGLE);
+        cliWarningIcon.getStyleClass().add("waka-toolbar-warning-icon");
+        cliWarningLabel.getStyleClass().addAll("waka-caption", "waka-toolbar-warning-text");
+        cliWarningLabel.setWrapText(true);
+        HBox.setHgrow(cliWarningLabel, Priority.ALWAYS);
+
+        cliWarningBanner.getStyleClass().add("waka-options-cli-warning");
+        cliWarningBanner.setAlignment(Pos.CENTER_LEFT);
+        cliWarningBanner.getChildren().setAll(cliWarningIcon, cliWarningLabel);
+        refreshCliWarningBanner("");
+
+        cliWarning.addListener((obs, oldWarn, newWarn) -> refreshCliWarningBanner(newWarn));
+
         formContainer.getStyleClass().add("waka-options-form");
         formContainer.setSpacing(Geometry.SPACING * 2);
         formContainer.setMaxWidth(Double.MAX_VALUE);
 
         page.getStyleClass().add("waka-options-page");
-        page.getChildren().setAll(headerBlock, cliErrorBanner, formContainer);
+        page.getChildren().setAll(headerBlock, cliErrorBanner, cliWarningBanner, formContainer);
 
         scrollPane.getStyleClass().add("waka-options-scroll");
         scrollPane.setFitToWidth(true);
@@ -163,6 +183,7 @@ public final class OptionsEditor {
         schemeSummaryLabel.setManaged(hasSummary);
 
         rebuildForm(scheme);
+        applyWarnings(List.of());
         refreshRowStates();
         optionString.set(model.toOptionString());
     }
@@ -182,20 +203,28 @@ public final class OptionsEditor {
         return cliError;
     }
 
+    /** Current CLI warning summary when Weka dropped or modified options, or {@code ""} when none. */
+    public StringProperty cliWarningProperty() {
+        return cliWarning;
+    }
+
     /**
      * Parses and applies {@code cli} onto {@link #model()}, refreshing form controls on success or
      * exposing the inline error message on failure.
      */
     public Optional<String> applyOptionString(String cli) {
         Objects.requireNonNull(cli, "cli");
-        Optional<String> error = model.applyOptionString(cli);
-        if (error.isPresent()) {
-            cliError.set(error.get());
-            return error;
+        OptionApplyResult result = model.applyOptionStringDetailed(cli);
+        if (result.error().isPresent()) {
+            cliError.set(result.error().get());
+            applyWarnings(List.of());
+            return result.error();
         }
         cliError.set("");
         refreshControlsFromModel();
-        optionString.set(model.toOptionString());
+        applyWarnings(result.warnings());
+        refreshRowStates();
+        optionString.set(result.effectiveOptionString());
         return Optional.empty();
     }
 
@@ -204,6 +233,8 @@ public final class OptionsEditor {
         model.resetToDefaults();
         cliError.set("");
         refreshControlsFromModel();
+        applyWarnings(List.of());
+        refreshRowStates();
         optionString.set(model.toOptionString());
     }
 
@@ -224,6 +255,7 @@ public final class OptionsEditor {
                 syncingFromModel = false;
             }
         }
+        applyWarnings(model.refreshWarnings());
         refreshRowStates();
         optionString.set(model.toOptionString());
     }
@@ -238,6 +270,12 @@ public final class OptionsEditor {
     public Label errorLabelFor(String flag) {
         OptionRow row = findRow(flag);
         return row != null ? row.errorLabel : null;
+    }
+
+    /** Returns the inline warning label for {@code flag}, or {@code null} if absent. */
+    public Label warningLabelFor(String flag) {
+        OptionRow row = findRow(flag);
+        return row != null ? row.warningLabel : null;
     }
 
     /** Returns the reset-to-default button for {@code flag}, or {@code null} if absent. */
@@ -260,6 +298,16 @@ public final class OptionsEditor {
     /** Returns the inline CLI error label displayed in the editor header. */
     public Label cliErrorLabel() {
         return cliErrorLabel;
+    }
+
+    /** Returns the inline CLI warning label displayed in the editor header. */
+    public Label cliWarningLabel() {
+        return cliWarningLabel;
+    }
+
+    /** Returns the active non-fatal option warnings currently shown in the editor. */
+    public List<OptionWarning> activeWarnings() {
+        return activeWarnings;
     }
 
     /** Returns the collapsible advanced section header, or {@code null} if the scheme has none. */
@@ -389,14 +437,20 @@ public final class OptionsEditor {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
 
+        Label warningLabel = new Label();
+        warningLabel.getStyleClass().addAll("waka-caption", "waka-option-warning");
+        warningLabel.setWrapText(true);
+        warningLabel.setVisible(false);
+        warningLabel.setManaged(false);
+
         Node control = createControl(spec);
-        OptionRow row = new OptionRow(spec, control, modifiedBadge, resetBtn, errorLabel);
+        OptionRow row = new OptionRow(spec, control, modifiedBadge, resetBtn, errorLabel, warningLabel);
 
         if (spec.kind() == OptionKind.NESTED_SCHEME) {
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
             titleLine.getChildren().addAll(spacer, resetBtn);
-            row.card.getChildren().setAll(titleLine, description, control, errorLabel);
+            row.card.getChildren().setAll(titleLine, description, control, errorLabel, warningLabel);
         } else {
             VBox textColumn = new VBox(2, titleLine, description);
             HBox.setHgrow(textColumn, Priority.ALWAYS);
@@ -406,7 +460,7 @@ public final class OptionsEditor {
 
             HBox mainLine = new HBox(Geometry.SPACING * 3, textColumn, controlsBox);
             mainLine.setAlignment(Pos.CENTER_LEFT);
-            row.card.getChildren().setAll(mainLine, errorLabel);
+            row.card.getChildren().setAll(mainLine, errorLabel, warningLabel);
         }
 
         syncingFromModel = true;
@@ -537,6 +591,7 @@ public final class OptionsEditor {
             row.clearError();
         }
         cliError.set("");
+        applyWarnings(model.refreshWarnings());
         refreshRowStates();
         optionString.set(model.toOptionString());
     }
@@ -568,6 +623,7 @@ public final class OptionsEditor {
             row.clearError();
         }
         cliError.set("");
+        applyWarnings(model.refreshWarnings());
         refreshRowStates();
         optionString.set(model.toOptionString());
     }
@@ -597,6 +653,25 @@ public final class OptionsEditor {
         resetAllButton.setDisable(!anyModifiedOrInvalid && cliError.get().isBlank());
     }
 
+    private void applyWarnings(List<OptionWarning> warnings) {
+        this.activeWarnings = warnings == null ? List.of() : List.copyOf(warnings);
+        Map<String, String> byFlag = new LinkedHashMap<>();
+        List<String> messages = new ArrayList<>(this.activeWarnings.size());
+        for (OptionWarning warning : this.activeWarnings) {
+            byFlag.putIfAbsent(warning.flag(), warning.message());
+            messages.add(warning.message());
+        }
+        for (OptionRow row : rowsByFlag.values()) {
+            String msg = byFlag.get(row.spec.flag());
+            if (msg != null && !msg.isBlank()) {
+                row.showWarning(msg);
+            } else {
+                row.clearWarning();
+            }
+        }
+        cliWarning.set(String.join(" ", messages));
+    }
+
     private void refreshCliErrorBanner(String message) {
         boolean hasError = message != null && !message.isBlank();
         cliErrorLabel.setText(hasError ? message : "");
@@ -604,6 +679,15 @@ public final class OptionsEditor {
         cliErrorLabel.setManaged(hasError);
         cliErrorBanner.setVisible(hasError);
         cliErrorBanner.setManaged(hasError);
+    }
+
+    private void refreshCliWarningBanner(String message) {
+        boolean hasWarning = message != null && !message.isBlank();
+        cliWarningLabel.setText(hasWarning ? message : "");
+        cliWarningLabel.setVisible(hasWarning);
+        cliWarningLabel.setManaged(hasWarning);
+        cliWarningBanner.setVisible(hasWarning);
+        cliWarningBanner.setManaged(hasWarning);
     }
 
     private static final class OptionRow {
@@ -614,18 +698,21 @@ public final class OptionsEditor {
         private final Label modifiedBadge;
         private final Button resetButton;
         private final Label errorLabel;
+        private final Label warningLabel;
 
         private OptionRow(
                 OptionSpec spec,
                 Node control,
                 Label modifiedBadge,
                 Button resetButton,
-                Label errorLabel) {
+                Label errorLabel,
+                Label warningLabel) {
             this.spec = spec;
             this.control = control;
             this.modifiedBadge = modifiedBadge;
             this.resetButton = resetButton;
             this.errorLabel = errorLabel;
+            this.warningLabel = warningLabel;
 
             card.getStyleClass().add("waka-option-row");
             card.setMaxWidth(Double.MAX_VALUE);
@@ -670,6 +757,7 @@ public final class OptionsEditor {
         }
 
         private void showError(String message) {
+            clearWarning();
             errorLabel.setText(message);
             errorLabel.setVisible(true);
             errorLabel.setManaged(true);
@@ -683,6 +771,22 @@ public final class OptionsEditor {
             errorLabel.setVisible(false);
             errorLabel.setManaged(false);
             control.getStyleClass().remove("waka-input-error");
+        }
+
+        private void showWarning(String message) {
+            warningLabel.setText(message);
+            warningLabel.setVisible(true);
+            warningLabel.setManaged(true);
+            if (!control.getStyleClass().contains("waka-input-warn")) {
+                control.getStyleClass().add("waka-input-warn");
+            }
+        }
+
+        private void clearWarning() {
+            warningLabel.setText("");
+            warningLabel.setVisible(false);
+            warningLabel.setManaged(false);
+            control.getStyleClass().remove("waka-input-warn");
         }
 
         private boolean hasError() {

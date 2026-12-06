@@ -168,6 +168,9 @@ public final class OptionParser {
                 i++;
                 continue;
             }
+            if ("--".equals(token)) {
+                break;
+            }
             if (!token.startsWith("-") || token.equals("-")) {
                 i++;
                 continue;
@@ -434,6 +437,13 @@ public final class OptionParser {
             String value = part.trim();
             if (value.isEmpty() || value.contains(" ")) {
                 return List.of();
+            }
+            // Some synopses spell each choice as "value=label", e.g. Apriori "-T <0=confidence | 1=lift>".
+            int equals = value.indexOf('=');
+            if (equals > 0 && equals < value.length() - 1) {
+                String inlineLabel = value.substring(equals + 1);
+                value = value.substring(0, equals);
+                labelsByValue.putIfAbsent(value, inlineLabel);
             }
             String label = labelsByValue.getOrDefault(value, value);
             choices.add(new OptionChoice(value, label));
@@ -718,7 +728,9 @@ public final class OptionParser {
                         case "weka.filters.Filter" -> "Filter";
                         case "weka.clusterers.Clusterer" -> "Clusterer";
                         case "weka.associations.Associator" -> "Associator";
-                        default -> "Attribute Selection";
+                        case "weka.attributeSelection.ASEvaluation" -> "Attribute Evaluator";
+                        case "weka.attributeSelection.ASSearch" -> "Attribute Search";
+                        default -> "Scheme";
                     };
                 }
             } catch (ClassNotFoundException ignored) {

@@ -1049,7 +1049,8 @@
     -fx-icon-color: -waka-accent;
 }
 
-.waka-toolbar-error-bar {
+.waka-toolbar-error-bar,
+.waka-toolbar-warning-bar {
     -fx-background-color: transparent;
     -fx-padding: 2px 16px 6px 16px;
     -fx-spacing: 6px;
@@ -1060,9 +1061,25 @@
     -fx-icon-color: -waka-bad;
 }
 
+.waka-toolbar-warning-icon {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-warn;
+}
+
 .waka-toolbar-error-text,
 .waka-option-error {
     -fx-text-fill: -waka-bad;
+}
+
+.waka-toolbar-warning-text,
+.waka-option-warning {
+    -fx-text-fill: -waka-warn;
+}
+
+.waka-input-warn,
+.waka-option-string.waka-input-warn,
+.waka-option-input.waka-input-warn {
+    -fx-border-color: -waka-warn;
 }
 
 .waka-input-error,
@@ -1118,6 +1135,16 @@
     -fx-background-color: -waka-card;
     -fx-background-radius: 4px;
     -fx-border-color: -waka-bad;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 8px;
+}
+
+.waka-options-cli-warning {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-warn;
     -fx-border-radius: 4px;
     -fx-border-width: 1px;
     -fx-padding: 8px 12px;

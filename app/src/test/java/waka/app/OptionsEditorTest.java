@@ -41,6 +41,7 @@ import waka.app.shell.Toolbar;
 import waka.core.options.OptionCatalog;
 import waka.core.options.OptionChoice;
 import waka.core.options.OptionSpec;
+import waka.core.options.OptionWarning;
 import waka.core.options.SchemeDescriptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -406,6 +407,99 @@ class OptionsEditorTest extends OffScreenApplicationTest {
 
             onFxThread(() -> host().close(panel));
         }
+    }
+
+    @Test
+    @DisplayName("shows inline warnings when Weka drops or modifies options without blocking Apply or opening dialogs")
+    void showsInlineWarningsForDroppedAndAdjustedOptionsAndCapturesSnapshots() throws Exception {
+        HostedPanel panel = editor().hostedPanel();
+        onFxThread(() -> host().openDocked(panel));
+
+        // 1. J48 -U -C 0.1 drops -C
+        selectScheme("weka.classifiers.trees.J48");
+        onFxThread(() -> {
+            toolbar().optionField().setText("-U -C 0.1");
+            Event.fireEvent(toolbar().optionField(), new ActionEvent());
+        });
+
+        assertTrue(onFxThread(() -> toolbar().warningRegion().isVisible()),
+                "toolbar warning strip must appear when Weka drops -C");
+        assertFalse(onFxThread(() -> toolbar().errorRegion().isVisible()));
+        assertFalse(onFxThread(() -> toolbar().warningLabel().getText().isBlank()));
+        assertTrue(onFxThread(() -> toolbar().optionField().getStyleClass().contains("waka-input-warn")));
+        assertFalse(onFxThread(() -> toolbar().optionField().getText().contains("-C")));
+        assertFalse(onFxThread(() -> toolbar().applyButton().isDisabled()));
+
+        Label cWarning = onFxThread(() -> editor().warningLabelFor("C"));
+        assertNotNull(cWarning);
+        assertTrue(onFxThread(cWarning::isVisible),
+                "field warning label for -C must appear in OptionsEditor");
+        assertTrue(onFxThread(() -> cWarning.getText().contains("-C")));
+        assertTrue(onFxThread(() -> cWarning.getText().contains("0.1")));
+        assertTrue(onFxThread(() -> editor().cliWarningLabel().isVisible()));
+        List<OptionWarning> j48Warnings = onFxThread(() -> editor().activeWarnings());
+        assertEquals(1, j48Warnings.size());
+        assertEquals("C", j48Warnings.getFirst().flag());
+        assertFalse(onFxThread(OptionsEditorTest::hasAnyModalWindow));
+
+        for (ThemeService.Mode mode : List.of(ThemeService.Mode.LIGHT, ThemeService.Mode.DARK)) {
+            onFxThread(() -> {
+                application.themeService().setMode(mode);
+                application.micaEnabledProperty().set(false);
+            });
+            Image j48WarnShot = onFxThread(() -> {
+                layOut();
+                return stage().getScene().snapshot(null);
+            });
+            writePicture(j48WarnShot,
+                    "s03-t05b-warning-j48-window-" + mode.name().toLowerCase(Locale.ROOT));
+        }
+
+        // 2. RemoveUseless -M 50.5 adjusts to -M 50.0
+        selectScheme("weka.filters.unsupervised.attribute.RemoveUseless");
+        assertFalse(onFxThread(() -> toolbar().warningRegion().isVisible()),
+                "switching schemes must clear prior option warnings");
+
+        onFxThread(() -> {
+            toolbar().optionField().setText("-M 50.5");
+            Event.fireEvent(toolbar().optionField(), new ActionEvent());
+        });
+
+        assertTrue(onFxThread(() -> toolbar().warningRegion().isVisible()),
+                "toolbar warning strip must appear when Weka rounds -M 50.5");
+        assertEquals("-M 50.0", onFxThread(() -> toolbar().optionField().getText()),
+                "toolbar optionField must show Weka's effective -M 50.0 string");
+
+        Label mWarning = onFxThread(() -> editor().warningLabelFor("M"));
+        assertNotNull(mWarning);
+        assertTrue(onFxThread(mWarning::isVisible));
+        assertTrue(onFxThread(() -> mWarning.getText().contains("50.5")));
+        assertTrue(onFxThread(() -> mWarning.getText().contains("50.0")));
+        assertFalse(onFxThread(OptionsEditorTest::hasAnyModalWindow));
+
+        for (ThemeService.Mode mode : List.of(ThemeService.Mode.LIGHT, ThemeService.Mode.DARK)) {
+            onFxThread(() -> {
+                application.themeService().setMode(mode);
+                application.micaEnabledProperty().set(false);
+            });
+            Image ruWarnShot = onFxThread(() -> {
+                layOut();
+                return stage().getScene().snapshot(null);
+            });
+            writePicture(ruWarnShot,
+                    "s03-t05b-warning-removeuseless-window-" + mode.name().toLowerCase(Locale.ROOT));
+        }
+
+        // 3. Direct form edits also surface and clear inline warnings
+        TextField maxVarField = assertControl(TextField.class, "M");
+        onFxThread(() -> maxVarField.setText("42.7"));
+        assertEquals("-M 42.0", onFxThread(() -> toolbar().optionField().getText()));
+        assertTrue(onFxThread(() -> toolbar().warningRegion().isVisible()));
+        assertTrue(onFxThread(mWarning::isVisible));
+
+        onFxThread(() -> maxVarField.setText("42.0"));
+        assertFalse(onFxThread(() -> toolbar().warningRegion().isVisible()));
+        assertFalse(onFxThread(mWarning::isVisible));
     }
 
     private void selectScheme(String className) throws Exception {

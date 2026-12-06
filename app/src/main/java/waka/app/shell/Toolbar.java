@@ -41,6 +41,8 @@ public final class Toolbar {
     private final HBox row = new HBox();
     private final HBox errorBar = new HBox();
     private final Label errorLabel = new Label();
+    private final HBox warningBar = new HBox();
+    private final Label warningLabel = new Label();
 
     private final ObjectProperty<SchemeDescriptor> scheme = new SimpleObjectProperty<>(
             this, "scheme", OptionCatalog.describe(DEFAULT_SCHEME_CLASS));
@@ -99,6 +101,17 @@ public final class Toolbar {
         errorBar.getChildren().setAll(errorIcon, errorLabel);
         setCliError("");
 
+        FontIcon warningIcon = new FontIcon(Feather.ALERT_TRIANGLE);
+        warningIcon.getStyleClass().add("waka-toolbar-warning-icon");
+        warningLabel.getStyleClass().addAll("waka-caption", "waka-toolbar-warning-text");
+        warningLabel.setWrapText(true);
+        HBox.setHgrow(warningLabel, Priority.ALWAYS);
+
+        warningBar.getStyleClass().add("waka-toolbar-warning-bar");
+        warningBar.setAlignment(Pos.CENTER_LEFT);
+        warningBar.getChildren().setAll(warningIcon, warningLabel);
+        setCliWarning("");
+
         running.addListener((property, wasRunning, isRunning) -> showRunState());
         showRunState();
     }
@@ -116,6 +129,16 @@ public final class Toolbar {
     /** Inline label showing the current CLI option parsing error, if any. */
     public Label errorLabel() {
         return errorLabel;
+    }
+
+    /** Non-modal inline warning strip placed below {@link #region()} when Weka drops or adjusts options. */
+    public Region warningRegion() {
+        return warningBar;
+    }
+
+    /** Inline label showing the current CLI option warning, if any. */
+    public Label warningLabel() {
+        return warningLabel;
     }
 
     /** The 28px button to the left of {@link #optionField()} that opens the scheme picker. */
@@ -175,6 +198,20 @@ public final class Toolbar {
         optionField.getStyleClass().remove("waka-input-error");
         if (hasError) {
             optionField.getStyleClass().add("waka-input-error");
+        }
+    }
+
+    /** Shows or clears the inline CLI warning below the toolbar option field. */
+    public void setCliWarning(String warning) {
+        boolean hasWarning = warning != null && !warning.isBlank();
+        warningLabel.setText(hasWarning ? warning : "");
+        warningLabel.setVisible(hasWarning);
+        warningLabel.setManaged(hasWarning);
+        warningBar.setVisible(hasWarning);
+        warningBar.setManaged(hasWarning);
+        optionField.getStyleClass().remove("waka-input-warn");
+        if (hasWarning) {
+            optionField.getStyleClass().add("waka-input-warn");
         }
     }
 

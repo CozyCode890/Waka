@@ -2,6 +2,7 @@ package waka.core.options;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,6 +18,7 @@ public final class OptionsModel {
     private final SchemeDescriptor scheme;
     private final Map<String, OptionSpec> specsByFlag;
     private final Map<String, String> values;
+    private List<OptionWarning> lastWarnings = List.of();
 
     /**
      * Creates a model initialized to the default values declared by {@code scheme}.
@@ -112,11 +114,31 @@ public final class OptionsModel {
         return OptionCodec.applyOptionString(this, cli);
     }
 
+    /**
+     * Parses and applies a CLI option string onto this model, returning any error, non-fatal
+     * Weka option warnings, and the effective CLI string.
+     */
+    public OptionApplyResult applyOptionStringDetailed(String cli) {
+        return OptionCodec.applyOptionStringDetailed(this, cli);
+    }
+
+    /** Returns the warnings captured by the most recent option application or refresh. */
+    public List<OptionWarning> lastWarnings() {
+        return lastWarnings;
+    }
+
+    /** Recomputes and stores warnings for the current model option values. */
+    public List<OptionWarning> refreshWarnings() {
+        this.lastWarnings = OptionCodec.detectModelWarnings(this);
+        return lastWarnings;
+    }
+
     /** Resets every option back to its scheme default value. */
     public void resetToDefaults() {
         for (OptionSpec spec : scheme.options()) {
             values.put(spec.flag(), spec.defaultValue());
         }
+        lastWarnings = List.of();
     }
 
     void replaceValues(Map<String, String> updatedValues) {
@@ -124,6 +146,10 @@ public final class OptionsModel {
             String next = updatedValues.getOrDefault(spec.flag(), spec.defaultValue());
             values.put(spec.flag(), next);
         }
+    }
+
+    void replaceWarnings(List<OptionWarning> warnings) {
+        this.lastWarnings = warnings == null ? List.of() : List.copyOf(warnings);
     }
 
     private OptionSpec requireSpec(String rawFlag) {

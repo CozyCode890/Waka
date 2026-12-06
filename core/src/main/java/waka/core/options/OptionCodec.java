@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import waka.core.i18n.Strings;
 import weka.core.OptionHandler;
 import weka.core.Utils;
 
@@ -19,6 +20,8 @@ import weka.core.Utils;
  * option strings match Explorer formatting, quoting, flag order, and conditional flags.
  */
 public final class OptionCodec {
+
+    private static final String DROPPED_VALUE = "(dropped)";
 
     private OptionCodec() {
     }
@@ -76,6 +79,14 @@ public final class OptionCodec {
      *     {@code model} unchanged
      */
     public static Optional<String> applyOptionString(OptionsModel model, String cli) {
+        return applyOptionStringDetailed(model, cli).error();
+    }
+
+    /**
+     * Parses {@code cli}, validates it, atomically updates {@code model} on success, and reports
+     * any options that Weka silently dropped or modified in its effective configuration.
+     */
+    public static OptionApplyResult applyOptionStringDetailed(OptionsModel model, String cli) {
         Objects.requireNonNull(model, "model");
         Objects.requireNonNull(cli, "cli");
 
@@ -87,7 +98,10 @@ public final class OptionCodec {
             try {
                 tokens = Utils.splitOptions(trimmed);
             } catch (Exception ex) {
-                return Optional.of("Invalid option syntax: " + cleanErrorMessage(ex));
+                return new OptionApplyResult(
+                        Optional.of("Invalid option syntax: " + cleanErrorMessage(ex)),
+                        List.of(),
+                        toOptionString(model));
             }
         }
 
@@ -95,19 +109,55 @@ public final class OptionCodec {
         Map<String, OptionSpec> specsByFlag = indexSpecsByFlag(scheme);
         Optional<String> tokenError = prevalidateTokens(tokens, specsByFlag);
         if (tokenError.isPresent()) {
-            return tokenError;
+            return new OptionApplyResult(tokenError, List.of(), toOptionString(model));
         }
 
         OptionHandler handler = OptionParser.instantiateHandler(scheme.className());
         try {
             handler.setOptions(Arrays.copyOf(tokens, tokens.length));
         } catch (Exception ex) {
-            return Optional.of(cleanErrorMessage(ex));
+            return new OptionApplyResult(
+                    Optional.of(cleanErrorMessage(ex)),
+                    List.of(),
+                    toOptionString(model));
         }
 
-        Map<String, String> updatedValues = extractUpdatedValues(scheme, handler);
+        Map<String, Integer> arityByFlag = arityByFlag(scheme);
+        Map<String, String> requestedCli = OptionParser.extractCliMap(tokens, arityByFlag);
+        String[] effectiveTokens = handler.getOptions();
+        Map<String, String> effectiveCli = OptionParser.extractCliMap(effectiveTokens, arityByFlag);
+
+        List<OptionWarning> warnings = detectWarnings(scheme, requestedCli, effectiveCli);
+        Map<String, String> updatedValues = extractUpdatedValues(scheme, handler, effectiveCli);
         model.replaceValues(updatedValues);
-        return Optional.empty();
+        model.replaceWarnings(warnings);
+        return new OptionApplyResult(
+                Optional.empty(),
+                warnings,
+                Utils.joinOptions(effectiveTokens));
+    }
+
+    /**
+     * Inspects {@code model}'s current values against Weka's effective {@code getOptions()} output
+     * and returns warnings for any non-default options that Weka silently drops or modifies.
+     */
+    public static List<OptionWarning> detectModelWarnings(OptionsModel model) {
+        Objects.requireNonNull(model, "model");
+        SchemeDescriptor scheme = model.scheme();
+        List<String> rawArgs = buildRawArguments(model);
+        String[] rawTokens = rawArgs.toArray(String[]::new);
+
+        OptionHandler handler = OptionParser.instantiateHandler(scheme.className());
+        try {
+            handler.setOptions(Arrays.copyOf(rawTokens, rawTokens.length));
+        } catch (Exception ex) {
+            return List.of();
+        }
+
+        Map<String, Integer> arityByFlag = arityByFlag(scheme);
+        Map<String, String> requestedCli = OptionParser.extractCliMap(rawTokens, arityByFlag);
+        Map<String, String> effectiveCli = OptionParser.extractCliMap(handler.getOptions(), arityByFlag);
+        return detectWarnings(scheme, requestedCli, effectiveCli);
     }
 
     /**
@@ -341,14 +391,7 @@ public final class OptionCodec {
     }
 
     private static Map<String, String> extractUpdatedValues(
-            SchemeDescriptor scheme, OptionHandler handler) {
-        Map<String, Integer> arityByFlag = new LinkedHashMap<>();
-        for (OptionSpec spec : scheme.options()) {
-            arityByFlag.put(spec.flag(), spec.kind() == OptionKind.BOOLEAN ? 0 : 1);
-        }
-        Map<String, String> effectiveCli =
-                OptionParser.extractCliMap(handler.getOptions(), arityByFlag);
-
+            SchemeDescriptor scheme, OptionHandler handler, Map<String, String> effectiveCli) {
         Map<String, String> updated = new LinkedHashMap<>();
         for (OptionSpec spec : scheme.options()) {
             String flag = spec.flag();
@@ -364,6 +407,106 @@ public final class OptionCodec {
             }
         }
         return updated;
+    }
+
+    private static Map<String, Integer> arityByFlag(SchemeDescriptor scheme) {
+        Map<String, Integer> arityByFlag = new LinkedHashMap<>();
+        for (OptionSpec spec : scheme.options()) {
+            arityByFlag.put(spec.flag(), spec.kind() == OptionKind.BOOLEAN ? 0 : 1);
+        }
+        return arityByFlag;
+    }
+
+    private static List<OptionWarning> detectWarnings(
+            SchemeDescriptor scheme,
+            Map<String, String> requestedCli,
+            Map<String, String> effectiveCli) {
+        if (requestedCli.isEmpty()) {
+            return List.of();
+        }
+        Map<String, OptionSpec> specsByFlag = indexSpecsByFlag(scheme);
+        List<OptionWarning> warnings = new ArrayList<>();
+        for (Map.Entry<String, String> entry : requestedCli.entrySet()) {
+            String flag = entry.getKey();
+            String requested = entry.getValue();
+            OptionSpec spec = specsByFlag.get(flag);
+            if (spec == null) {
+                continue;
+            }
+            if (effectiveCli.containsKey(flag)) {
+                String effective = effectiveCli.get(flag);
+                if (!valuesMatch(spec, requested, effective)) {
+                    String msg = Strings.format(
+                            "options.warning.changed", spec.cliFlag(), requested, effective);
+                    warnings.add(new OptionWarning(flag, requested, effective, msg));
+                }
+            } else if (!valuesMatch(spec, requested, spec.defaultValue())) {
+                String msg = Strings.format(
+                        "options.warning.dropped", spec.cliFlag(), requested);
+                warnings.add(new OptionWarning(flag, requested, DROPPED_VALUE, msg));
+            }
+        }
+        return List.copyOf(warnings);
+    }
+
+    private static boolean valuesMatch(OptionSpec spec, String requested, String effective) {
+        if (Objects.equals(requested, effective)) {
+            return true;
+        }
+        if (requested == null || effective == null) {
+            return false;
+        }
+        String reqTrimmed = requested.trim();
+        String effTrimmed = effective.trim();
+        return switch (spec.kind()) {
+            case BOOLEAN -> Boolean.parseBoolean(reqTrimmed) == Boolean.parseBoolean(effTrimmed);
+            case INT -> {
+                try {
+                    yield Integer.parseInt(reqTrimmed) == Integer.parseInt(effTrimmed);
+                } catch (NumberFormatException ex) {
+                    yield Objects.equals(reqTrimmed, effTrimmed);
+                }
+            }
+            case DOUBLE -> {
+                try {
+                    double reqVal = Double.parseDouble(reqTrimmed);
+                    double effVal = Double.parseDouble(effTrimmed);
+                    yield Double.isFinite(reqVal) && Double.isFinite(effVal)
+                            ? reqVal == effVal
+                            : Objects.equals(reqTrimmed, effTrimmed);
+                } catch (NumberFormatException ex) {
+                    yield Objects.equals(reqTrimmed, effTrimmed);
+                }
+            }
+            case CHOICE -> Objects.equals(reqTrimmed, effTrimmed);
+            case STRING -> Objects.equals(requested, effective);
+            case NESTED_SCHEME -> nestedValuesMatch(reqTrimmed, effTrimmed);
+        };
+    }
+
+    private static boolean nestedValuesMatch(String requested, String effective) {
+        if (Objects.equals(requested, effective)) {
+            return true;
+        }
+        try {
+            String[] reqTokens = Utils.splitOptions(requested);
+            String[] effTokens = Utils.splitOptions(effective);
+            if (reqTokens.length == 0 || effTokens.length == 0) {
+                return Objects.equals(requested, effective);
+            }
+            if (!Objects.equals(reqTokens[0], effTokens[0])) {
+                return false;
+            }
+            SchemeDescriptor nestedScheme = OptionParser.parse(reqTokens[0]);
+            Map<String, Integer> arity = arityByFlag(nestedScheme);
+            Map<String, String> nestedReq = OptionParser.extractCliMap(
+                    Arrays.copyOfRange(reqTokens, 1, reqTokens.length), arity);
+            Map<String, String> nestedEff = OptionParser.extractCliMap(
+                    Arrays.copyOfRange(effTokens, 1, effTokens.length), arity);
+            return detectWarnings(nestedScheme, nestedReq, nestedEff).isEmpty();
+        } catch (Exception ex) {
+            return Objects.equals(requested, effective);
+        }
     }
 
     private static Map<String, OptionSpec> indexSpecsByFlag(SchemeDescriptor scheme) {

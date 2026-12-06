@@ -101,8 +101,8 @@ public final class ShellFrame {
         // the task body below it.
         documentArea.getChildren().setAll(
                 documentTabs.region(), documentTabsDivider, segmentedBar.region(),
-                toolbar.region(), toolbar.errorRegion(), toolbarDivider, documentContent,
-                bottomPanelDivider, bottomPanel.region());
+                toolbar.region(), toolbar.errorRegion(), toolbar.warningRegion(), toolbarDivider,
+                documentContent, bottomPanelDivider, bottomPanel.region());
 
         // S01 only. The scope fence for this stage has the tabs opening and closing around a
         // placeholder, so there has to be something to open: two of Weka's own sample datasets by
@@ -355,6 +355,8 @@ public final class ShellFrame {
 
         optionsEditor.cliErrorProperty().addListener((obs, oldErr, newErr) ->
                 toolbar.setCliError(newErr));
+        optionsEditor.cliWarningProperty().addListener((obs, oldWarn, newWarn) ->
+                toolbar.setCliWarning(newWarn));
 
         Runnable commitOptionField = () -> {
             if (syncingOptions) {
