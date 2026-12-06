@@ -3,7 +3,7 @@
 # makes a bad automatic edit — a pruned fact, a clobbered CURRENT.md — visible and reversible.
 # Do not add memory/ here.
 
-# Build output — generated, never read. Mirrors memory/SOURCE.md §NEVER-READ.
+# Build output — generated, never read.
 target/
 build/
 out/
@@ -11,12 +11,12 @@ bin/
 *.class
 
 # Jars. If weka.jar ends up vendored rather than pulled by the build tool, add an exception
-# for its path here and record that choice in memory/DECISIONS.md.
+# for its path here and record that choice in memory/SPEC.md.
 *.jar
 *.war
 
 # The About music file is the user's own and is never committed. A copyrighted master recording
-# inside a public GPLv3 repo would make the whole distribution non-redistributable — see D-026.
+# inside a public GPLv3 repo would make the whole distribution non-redistributable — see memory/SPEC.md.
 assets/audio/*
 !assets/audio/README.md
 
@@ -30,8 +30,7 @@ replay_pid*.log
 # Logs. If one ever needs committing as evidence, add an exception for its path here.
 *.log
 
-# Claude Code's own config IS tracked — the router, the slash commands and the SessionStart hook
-# are part of this project. Only the per-machine permission file is not.
+# Claude Code per-machine permissions are never committed.
 .claude/settings.local.json
 
 # IDE

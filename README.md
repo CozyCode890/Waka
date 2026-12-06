@@ -2,9 +2,9 @@
 
 Một vỏ desktop hình dáng VS Code đặt lên chính các thuật toán của Weka.
 
-> **Trạng thái: chưa có ứng dụng.** Repo này hiện chỉ chứa kế hoạch, bản vẽ UI, và `spike/` —
-> mã dùng một lần để chứng minh nền tảng kỹ thuật chạy được trên máy build. Giai đoạn **S01
-> (dựng vỏ ứng dụng)** đang làm, chưa có `core/`, `app/` hay `dist/`. Xem [Lộ trình](#lộ-trình).
+> **Trạng thái: đang dựng vỏ ứng dụng (giữa S01).** Đã có Maven reactor (`core/`, `app/`, `dist/`),
+> cửa sổ Mica/theme, icon rail, document tabs, segmented bar và toolbar với **40 test** tự động
+> (chưa có logic Weka). Xem [Lộ trình](#lộ-trình).
 
 ## Weka là gì, Waka là gì
 
@@ -50,25 +50,19 @@ thời gian một lần rồi.
 tin cái số build.
 
 **2. Temurin JDK 25.** Cài bản x64 từ [adoptium.net](https://adoptium.net/). Trên máy build nó
-nằm ở `C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot`.
+nằm ở `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`.
 
-Chọn JDK **không cần quyền admin** nghĩa là đặt `JAVA_HOME` ở phạm vi User, không sửa `PATH`:
+Vì `JAVA_HOME` mặc định trên máy đang trỏ về JDK 21, hãy đặt `JAVA_HOME` cho phiên lệnh
+hiện tại rồi chạy build/test qua Maven wrapper:
 
-```bash
-[Environment]::SetEnvironmentVariable('JAVA_HOME','C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot','User')
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
+.\mvnw.cmd verify
 ```
 
-Lý do: Windows nối User `PATH` **sau** Machine `PATH`, nên một entry User không bao giờ che được
-`jdk-21\bin` đã nằm ở phạm vi Machine. Maven thì đọc `JAVA_HOME`, nên mọi lần build vẫn chạy
-trên 25. Mở shell mới rồi kiểm tra:
-
-```bash
-& "$env:JAVA_HOME\bin\java" -version
-```
-
-> **Bẫy.** `java -version` trơn trên máy này trả lời **21**, vì Machine `PATH` thắng. Bất cứ
-> kiểm tra nào muốn chứng minh build thật sự chạy trên JDK 25 đều phải gọi
-> `$env:JAVA_HOME\bin\java`, không thì đó là một lần fail giả, vĩnh viễn.
+> **Bẫy.** `java -version` trơn trên máy này trả lời **21**, vì Machine `PATH` thắng. Luôn đặt
+> `$env:JAVA_HOME` trỏ tới JDK 25 trong phiên lệnh trước khi chạy `.\mvnw.cmd` để tránh lỗi
+> version class file hoặc test fork sai JDK.
 
 **3. Maven 3.10.0.** `winget` không hề có package `Apache.Maven`, nên dùng scoop:
 
@@ -94,8 +88,8 @@ cũ thay vì tranh luận theo ký ức. Toàn bộ số đo và caveat nằm �
 
 ## Lộ trình
 
-Mỗi stage có bài test thoát riêng; chi tiết và điều kiện done nằm ở
-[`memory/STAGES.md`](memory/STAGES.md).
+Mỗi stage có bài test thoát riêng; chi tiết và tiến độ nằm ở
+[`memory/ROADMAP.md`](memory/ROADMAP.md).
 
 | Stage | Nội dung | Trạng thái |
 |---|---|---|
@@ -108,25 +102,25 @@ Mỗi stage có bài test thoát riêng; chi tiết và điều kiện done nằ
 | **S06** | Ship: installer bundle JRE riêng, chạy trên Windows 10, không cần admin | ⬜ |
 
 Những thứ **không** làm ở v1 được ghi rõ là NON-goal trong
-[`memory/PLAN.md`](memory/PLAN.md) — KnowledgeFlow, Experimenter, nhúng panel Swing của package,
+[`memory/ROADMAP.md`](memory/ROADMAP.md) — KnowledgeFlow, Experimenter, nhúng panel Swing của package,
 UI kết nối database, build macOS/Linux, và gói ngôn ngữ thứ hai. Mỗi dòng ở đó là một yêu cầu
 mà session sau phải từ chối.
 
 ## Cấu trúc repo
 
 ```
-.claude/     slash command + SessionStart hook của Claude Code
-design/      mockup HTML — UI được chấm điểm trước khi build, không phải sau
-memory/      bộ nhớ project: kế hoạch, quyết định, fact, trạng thái stage
+core/        thư viện lõi không JavaFX, nơi duy nhất gọi weka.*
+app/         giao diện JavaFX + AtlantaFX và bộ test off-screen
+dist/        cấu hình đóng gói jlink / jpackage
+design/      mockup HTML cho các màn hình phức tạp
+memory/      lộ trình (ROADMAP.md) và đặc tả kỹ thuật (SPEC.md)
 spike/       mã S00 dùng một lần, pom riêng ngoài reactor Maven
-CLAUDE.md    router: loại việc nào thì đọc file nào, và không đọc gì
+CLAUDE.md    hướng dẫn khởi động, lệnh build/test và quy tắc cốt lõi
 ```
 
-`memory/` được git theo dõi **có chủ ý**, và công khai có chủ ý. Claude Code có quyền ghi tự động
-vào mấy file trong đó, nên version control là thứ duy nhất làm một lần sửa sai — một fact bị
-xoá, một `CURRENT.md` bị ghi đè — hiện ra thành diff và lùi lại được. Nếu bạn muốn hiểu các lựa
-chọn trong code này, [`memory/DECISIONS.md`](memory/DECISIONS.md) ghi cả phương án bị loại và
-lý do loại.
+`memory/` được git theo dõi **có chủ ý**, và công khai có chủ ý. Mọi thay đổi ở lộ trình hay
+đặc tả đều hiện ra thành diff và lùi lại được. Nếu bạn muốn hiểu các lựa chọn kiến trúc và
+bẫy kỹ thuật trong code này, xem [`memory/SPEC.md`](memory/SPEC.md).
 
 ## Giấy phép
 

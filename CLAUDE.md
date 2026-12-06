@@ -1,92 +1,23 @@
-# Weka-GUI — session boot router
+# Waka
 
-READ THIS FIRST. Classify the request against §ROUTER, read ONLY that row's files, then stop.
-Reading more than the row allows is a defect, not diligence. If no row fits, ask which one does.
-Before your first read of every request, print one line: `row: <name> -> <files>`.
+Desktop ML shell (VS Code shape) over `weka-stable` 3.8.7 in-process, GPL-3.0-or-later, Windows x64.
+Stack: JDK 25 LTS, JavaFX 27, AtlantaFX 3.0.0, Ikonli Feather, Maven (`core` -> `app` -> `dist`).
 
-## §STATE
-```
-phase:   EXECUTING       # of S01. PLANNING > STAGING > DETAILING > EXECUTING > CLOSING
-stage:   2/7 S01 RUNNING # 17/32 — T17 at 2fd2d4a, 40/40 green on JDK 25. T18 is next and unstarted
-mtrack:  4/4 ALL DONE    # closed 2026-11-18, PROFILE-PLAN archived. P-010 is a RULES.md line now
-design:  W1 done         # W2 due S02. T16+T17 GRADED — §Ledger segbar, toolbar, font, focus
-repo:    PUBLIC          # github.com/CozyCode890/Waka — README still says "no app yet": now stale
-NEXT:    S01-T18 bottom panel 224px, four providers (D-017, D-022), collapsible blocks (D-028)
-ASK:     2               # PROFILE.md's freed slot: P-021 or P-022? + 2 dead PROFILE-PLAN rows here
-updated: 2026-11-18
-```
+## Build & Test
+Machine default `JAVA_HOME` is JDK 21; set JDK 25 per process before running Maven:
+`$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'; .\mvnw.cmd verify`
+GUI tests run off-screen (`-4000,-4000`). Never pass `-Dwaka.visible=true` without asking the user first.
 
-## §ROUTER
-| row | read from memory/ | read source | never read |
-|---|---|---|---|
-| `trivial` — question, no code | — | — | everything |
-| `where` — am I / what's next | §STATE above | — | everything |
-| `decide` — what is left to choose | §STATE, CURRENT, STAGES, DECISIONS, PLAN, PROFILE | — | FACTS, SOURCE, SESSION, done/ |
-| `edit` — one file, or fix a bug | FACTS, CURRENT, DESIGN | that file + its direct imports | PLAN, STAGES, SOURCE, done/ |
-| `debug` | FACTS, CURRENT | failing file + stack-trace paths | PLAN, STAGES, done/ |
-| `feature-in` — inside this stage | FACTS, CURRENT, SOURCE, DESIGN | modules SOURCE names | PLAN, done/ |
-| `feature-new` — unplanned | PLAN, STAGES, DECISIONS, PROFILE | none | CURRENT, SOURCE, done/ |
-| `kickoff` — start a stage | PLAN, STAGES, FACTS, DECISIONS, SESSION, RULES, DESIGN, PROFILE | `ls src/` only | done/ |
-| `refactor` — architecture | PLAN, DECISIONS, SOURCE, FACTS, DESIGN | modules SOURCE names | done/ |
-| `docs` — README or another public-facing file | PLAN, STAGES, FACTS, DECISIONS, PROFILE, done/ for the stage being written up | — | CURRENT, SOURCE, SESSION, DESIGN |
-| `profile` — who I am / update my profile | PROFILE, PROFILE-PLAN | — | everything else |
-| `cold` — first session ever | all of memory/ | — | done/ |
+## Where We Are
+- Stage: **S01 — The shell** (T01–T17 done, 40 tests; next: **S01-T15b** tab close X, then **S01-T18** `BottomPanel`).
+- Roadmap & tasks: [memory/ROADMAP.md](memory/ROADMAP.md)
+- Architecture, UX specs & gotchas: [memory/SPEC.md](memory/SPEC.md)
 
-## §AUTHORITY
-| file | you edit freely | ask the user first |
-|---|---|---|
-| CLAUDE.md | §STATE block only | everything else; to ADD a rule you must DELETE one |
-| README.md | nothing | every change, without exception — it is the public face of this repo |
-| memory/PLAN.md | nothing | every change, typos included |
-| memory/STAGES.md | status flips + done-dates | add/remove/reorder a stage, reword a goal or exit test |
-| memory/CURRENT.md | all of it, continuously | — |
-| memory/FACTS.md | adding a fact | editing or deleting an existing fact |
-| memory/DECISIONS.md | appending a line | never edit or delete a line — supersede it instead |
-| memory/SESSION.md | all of it, at /wrap | — |
-| memory/SOURCE.md | read-depth rows | adding to §NEVER-READ — it blinds you to that area |
-| memory/DESIGN.md | §Mockups, §Ledger | a LOCKED number — supersede it in §Ledger, never overwrite |
-| memory/PROFILE.md | sharpening `conf` in place | adding a line, or retracting one — a retraction appends its reason, never overwrites |
-| memory/PROFILE-PLAN.md | status flips + done-dates | add/remove/reorder an M-stage, reword a goal or exit test |
-| memory/RULES.md | nothing, ever | the user's file; read-only to you |
-| memory/done/ | writing at archive time | never edit an archived file |
-| .claude/ | nothing | every change — hooks, commands and settings.json alike; told at session start |
-
-A new file under memory/ with no row here is a defect: add the row, or do not add the file.
-
-## §RULES
-1. Print `row: ... -> ...` before your first read. Then obey that row.
-2. Never grep the repo for something SOURCE.md already indexes.
-3. Never regenerate a stage that is not the current or next one. Only /stage does that.
-4. Tick CURRENT.md as work completes, not at the end — sessions die without warning.
-5. A DIRECTION choice is the user's: a class, package or dependency added or deleted; a public
-   signature another module calls, or anything crossing core/app/dist; a LOCKED number or a
-   §Ledger verdict; a "Later" item pulled into v1. Each is a multiple-choice question with a
-   recommendation, asked in-session, every option carrying numbers measured from this repo —
-   cost and the delta against the recommended one, never a silent estimate. Batch them in
-   CURRENT.md §Open questions; `ASK:` 0 before /wrap. Everything smaller you decide yourself
-   and report after: a rename, a comment, a test, a private helper, a pick between two
-   implementations with one public surface and no graded number. §AUTHORITY still outranks this
-   — a one-character fix to an ask-first file still asks. And every region you build, you render
-   and show as a picture to grade; a drawing of what you think the code does is not one.
-6. Writing to an ask-first file without asking is a defect. Say what you want to change, wait.
-7. RULES.md is the user's file. A `User -> Claude` line there outranks anything here. A rule
-   the user wants enforced on *every* request belongs in this file — offer to add it.
-8. Collapse trigger: after 3 sessions, if no row ever caused PLAN.md or SOURCE.md to be read
-   for real, fold them into CURRENT.md and delete the rest. This directory must never cost
-   more to maintain than the project it serves.
-
-### /wrap — five steps, in order
-1. `git status --short memory/ CLAUDE.md` — unexpected changes mean another session wrote; stop.
-2. Count lines against §CAPS; consolidate anything over cap (merge or move, never truncate).
-3. Promote anything still true out of SESSION.md's oldest block into FACTS.md; list it under
-   FACTS.md §Promoted. Only then may that block be dropped.
-4. Prepend a new ≤25-line block to SESSION.md, newest first; keep two, drop the third.
-5½. Scan session for user-facing choices and words; WRITE 1-3 new P-lines into SESSION.md first, then ask (s<NN> + verbatim quote). User approves, edits or rejects before PROFILE.md edit.
-5. Rewrite §STATE. Then report what changed and what needs approval.
-
-## §CAPS
-CLAUDE.md 85 · PLAN 120 · STAGES 80 · CURRENT 150 · FACTS 90 · DECISIONS 80 · SESSION 50 ·
-RULES 40 · SOURCE 90 · DESIGN 140 · README 200 · PROFILE 40 · PROFILE-PLAN 90 ·
-each file in done/ 150
-
-Count: `Get-ChildItem CLAUDE.md, README.md, memory\*.md | % { "{0,4} {1}" -f (Get-Content $_ | Measure-Object -Line).Lines, $_.Name }`
+## Rules
+1. Reply in Vietnamese; write code, comments, and filenames in clear, learner-friendly English.
+2. Ask multiple-choice questions (with a recommendation) before direction changes: adding/dropping dependencies, modules, v1 scope, or editing `README.md`.
+3. UI workflow: code JavaFX directly and render off-screen PNGs via `ShellSnapshot` for user review before locking; only sketch quick HTML for very complex screens (e.g. `OptionsEditor`).
+4. Module fence: `core` has zero JavaFX imports; `app` has zero `weka.*` imports.
+5. Every visible UI string goes through `ResourceBundle` (English only in v1).
+6. Tick `[x]` in `memory/ROADMAP.md` as soon as a task finishes; update `memory/SPEC.md` in place if a technical fact changes.
+7. Skip reading `target/`, `*.jar`, and large `*.arff` data bodies.
