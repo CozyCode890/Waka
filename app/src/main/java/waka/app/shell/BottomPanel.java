@@ -20,6 +20,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -66,6 +67,7 @@ public final class BottomPanel {
 
     public BottomPanel() {
         node.getStyleClass().add("waka-bottom-panel");
+        node.setAccessibleText(Strings.get("shell.bottomPanel"));
         node.setMaxWidth(Double.MAX_VALUE);
 
         buildTabStrip();
@@ -225,6 +227,7 @@ public final class BottomPanel {
         collapseButton.setPrefSize(COLLAPSE_BUTTON_SIZE, COLLAPSE_BUTTON_SIZE);
         collapseButton.setMaxSize(COLLAPSE_BUTTON_SIZE, COLLAPSE_BUTTON_SIZE);
         collapseButton.setAccessibleText(Strings.get("bottomPanel.collapse"));
+        collapseButton.setTooltip(new Tooltip(Strings.get("bottomPanel.collapse")));
         collapseButton.setOnAction(event -> open.set(false));
 
         tabStrip.getChildren().addAll(spacer, collapseButton);

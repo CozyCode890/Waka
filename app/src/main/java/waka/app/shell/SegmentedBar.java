@@ -13,6 +13,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
 import waka.app.Geometry;
+import waka.core.i18n.Strings;
 
 /**
  * The segmented bar inside the dataset's document area.
@@ -69,6 +70,7 @@ public final class SegmentedBar {
         scrollPane.setMaxHeight(Geometry.SEGMENTED_BAR_HEIGHT);
 
         container.getStyleClass().add("waka-dochead");
+        container.setAccessibleText(Strings.get("shell.segmentedBar"));
         container.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(scrollPane, Priority.ALWAYS);
 

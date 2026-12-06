@@ -11,6 +11,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 
 import waka.app.Geometry;
+import waka.core.i18n.Strings;
 
 /**
  * The strip of open datasets across the top of the document area.
@@ -35,9 +36,11 @@ public final class DocumentTabs {
             new SimpleObjectProperty<>(this, "activeTab", null);
 
     private Consumer<ClosedTab> onTabClosed;
+    private Consumer<DocumentTab> onHostedTabClosed;
 
     DocumentTabs() {
         strip.getStyleClass().add("waka-document-tabs");
+        strip.setAccessibleText(Strings.get("shell.documentTabs"));
         strip.setMinHeight(Geometry.DOCUMENT_TAB_HEIGHT);
         strip.setPrefHeight(Geometry.DOCUMENT_TAB_HEIGHT);
         strip.setMaxHeight(Geometry.DOCUMENT_TAB_HEIGHT);
@@ -52,9 +55,13 @@ public final class DocumentTabs {
         });
     }
 
-    /** Registers a callback invoked whenever a tab is closed. */
+    /** Registers a callback invoked whenever a dataset tab is closed. */
     public void setOnTabClosed(Consumer<ClosedTab> onTabClosed) {
         this.onTabClosed = onTabClosed;
+    }
+
+    void setOnHostedTabClosed(Consumer<DocumentTab> onHostedTabClosed) {
+        this.onHostedTabClosed = onHostedTabClosed;
     }
 
     /** The node to put at the top of the document area. */
@@ -82,14 +89,20 @@ public final class DocumentTabs {
      * @param title the dataset's file name - data, not a translated string. See {@link DocumentTab}
      */
     public DocumentTab open(String title) {
-        return insertTab(tabs.size(), title, false, true);
+        return insertTab(tabs.size(), title, null, false, true);
+    }
+
+    /** Opens a hosted panel as a document tab and makes it active. */
+    public DocumentTab open(String title, Region content) {
+        Objects.requireNonNull(content, "content");
+        return insertTab(tabs.size(), title, content, false, true);
     }
 
     /** Reopens a previously closed tab at its former position and activates it. */
     public DocumentTab restore(ClosedTab closed) {
         Objects.requireNonNull(closed, "closed");
         int insertAt = Math.max(0, Math.min(closed.index(), tabs.size()));
-        return insertTab(insertAt, closed.title(), closed.unsaved(), true);
+        return insertTab(insertAt, closed.title(), null, closed.unsaved(), true);
     }
 
     /**
@@ -100,6 +113,15 @@ public final class DocumentTabs {
      * while tabs are still open, which reads as a crash rather than as a closed file.
      */
     public void close(DocumentTab tab) {
+        closeInternal(tab, true);
+    }
+
+    /** Closes a hosted tab during reparenting without triggering an undo toast. */
+    void closeWithoutUndo(DocumentTab tab) {
+        closeInternal(tab, false);
+    }
+
+    private void closeInternal(DocumentTab tab, boolean notifyUserClose) {
         int position = tabs.indexOf(tab);
         if (position < 0) {
             return;
@@ -124,13 +146,20 @@ public final class DocumentTabs {
             }
         }
 
-        if (onTabClosed != null) {
-            onTabClosed.accept(closed);
+        if (notifyUserClose) {
+            if (tab.content() == null) {
+                if (onTabClosed != null) {
+                    onTabClosed.accept(closed);
+                }
+            } else if (onHostedTabClosed != null) {
+                onHostedTabClosed.accept(tab);
+            }
         }
     }
 
-    private DocumentTab insertTab(int index, String title, boolean unsaved, boolean activate) {
-        DocumentTab tab = new DocumentTab(title, this::close);
+    private DocumentTab insertTab(
+            int index, String title, Region content, boolean unsaved, boolean activate) {
+        DocumentTab tab = new DocumentTab(title, content, this::close);
         tab.unsavedProperty().set(unsaved);
         tab.region().setOnMouseClicked(click -> activeTab.set(tab));
         tabs.add(index, tab);

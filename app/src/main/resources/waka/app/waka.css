@@ -794,3 +794,164 @@
     -fx-font-family: "Consolas";
 }
 
+/* =================================================== Hosted panels ======================== */
+
+.waka-hosted-docked-wrap {
+    -fx-background-color: transparent;
+    -fx-padding: 16px;
+}
+
+.waka-hosted-tab-slot,
+.waka-hosted-body {
+    -fx-background-color: transparent;
+}
+
+.waka-hosted-panel {
+    -fx-background-color: transparent;
+}
+
+.waka-hosted-panel-docked {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+}
+
+.waka-popout-root {
+    -fx-background-color: -waka-mica;
+}
+
+.waka-hosted-header {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8px 0 12px;
+    -fx-spacing: 4px;
+}
+
+.waka-hosted-header-title {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+/* ===================================================== Settings view ====================== */
+
+.waka-settings-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-settings-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-settings-page {
+    -fx-background-color: transparent;
+    -fx-padding: 20px 24px;
+    -fx-spacing: 12px;
+}
+
+.waka-settings-header {
+    -fx-padding: 0 0 4px 0;
+}
+
+.waka-settings-heading {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-settings-subtitle {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-settings-card {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 12px 16px;
+}
+
+.waka-settings-row-title {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-settings-row-desc {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-settings-segmented {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 2px;
+    -fx-spacing: 2px;
+}
+
+.waka-settings-seg-btn {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 4px 12px;
+    -fx-font-size: 13px;
+    -fx-text-fill: -waka-fg2;
+    -fx-cursor: hand;
+}
+
+.waka-settings-seg-btn:hover {
+    -fx-background-color: -waka-ctl;
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-settings-seg-btn:selected,
+.waka-settings-seg-btn:selected:hover {
+    -fx-background-color: -waka-accent-sub;
+    -fx-text-fill: -waka-accent;
+    -fx-font-weight: 600;
+}
+
+.waka-settings-toggle {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-padding: 4px 14px;
+    -fx-font-size: 13px;
+    -fx-text-fill: -waka-fg2;
+    -fx-cursor: hand;
+}
+
+.waka-settings-toggle:selected {
+    -fx-background-color: -waka-accent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -waka-accent-fg;
+    -fx-font-weight: 600;
+}
+
+.waka-settings-accent-swatch {
+    -fx-background-color: -waka-accent;
+    -fx-background-radius: 4px;
+}
+
+.waka-settings-accent-value {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-settings-path {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-padding: 4px 8px;
+    -fx-text-fill: -waka-fg2;
+}
+

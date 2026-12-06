@@ -10,6 +10,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
 import waka.app.Geometry;
+import waka.core.i18n.Strings;
 
 /**
  * The per-task action row, 40px tall, holding 28px controls.
@@ -45,36 +46,19 @@ import waka.app.Geometry;
  */
 public final class Toolbar {
 
-    /**
-     * What the field holds in S01.
-     *
-     * <p>Matches the spec's example option string ({@code -M 99.0});
-     * S02 replaces it with the one the real options editor generates.
-     */
-    private static final String GRADED_OPTION_STRING = "-M 99.0";
-
-    /**
-     * The two words on the pair.
-     *
-     * <p>Every visible string will move to the language pack when it arrives. Until then these sit
-     * here as constants, the same holding pattern {@link ExplorerTask} uses for Explorer's six
-     * words - one place per region to collect later.
-     */
-    private static final String APPLY_LABEL = "Apply";
-    private static final String STOP_LABEL = "Stop";
-
     /** Caps the field at 300px so a wide window does not stretch it. */
     private static final double OPTION_FIELD_MAX_WIDTH = 300;
 
     private final HBox row = new HBox();
-    private final TextField optionField = new TextField(GRADED_OPTION_STRING);
-    private final Button applyButton = new Button(APPLY_LABEL);
-    private final Button stopButton = new Button(STOP_LABEL);
+    private final TextField optionField = new TextField(Strings.get("toolbar.defaultOptions"));
+    private final Button applyButton = new Button(Strings.get("toolbar.apply"));
+    private final Button stopButton = new Button(Strings.get("toolbar.stop"));
 
     private final BooleanProperty running = new SimpleBooleanProperty(this, "running", false);
 
     public Toolbar() {
         row.getStyleClass().add("waka-toolbar");
+        row.setAccessibleText(Strings.get("shell.toolbar"));
         row.setMinHeight(Geometry.TOOLBAR_HEIGHT);
         row.setPrefHeight(Geometry.TOOLBAR_HEIGHT);
         row.setMaxHeight(Geometry.TOOLBAR_HEIGHT);

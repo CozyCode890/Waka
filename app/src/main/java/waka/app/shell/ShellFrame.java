@@ -73,7 +73,12 @@ public final class ShellFrame {
     private final DocumentTabs documentTabs = new DocumentTabs();
     private final SegmentedBar segmentedBar = new SegmentedBar();
     private final Toolbar toolbar = new Toolbar();
-    private final StackPane documentContent = createDocumentContent();
+    private final StackPane placeholderCard = createPlaceholderCard();
+    private final StackPane hostedTabSlot = createHostedTabSlot();
+    private final HostedPanelHost hostedPanels =
+            new HostedPanelHost(documentTabs, this::refreshDocumentContent);
+    private final StackPane documentContent =
+            createDocumentContent(placeholderCard, hostedTabSlot, hostedPanels.dockedRegion());
     private final BottomPanel bottomPanel = new BottomPanel();
     private final VBox documentArea = new VBox();
 
@@ -81,8 +86,11 @@ public final class ShellFrame {
     private final VBox shellLayout = new VBox();
     private final StackPane overlayRoot = new StackPane();
 
+    private HostedPanel settingsPanel;
+
     public ShellFrame() {
         documentArea.getStyleClass().add("waka-document-area");
+        documentArea.setAccessibleText(Strings.get("shell.documentArea"));
         VBox.setVgrow(documentContent, Priority.ALWAYS);
         // The hairline under the strip keeps the tab row and the content below it from running
         // together, because an inactive tab paints nothing at all.
@@ -97,8 +105,8 @@ public final class ShellFrame {
         // placeholder, so there has to be something to open: two of Weka's own sample datasets by
         // name, one of them with unsaved work so the unsaved dot can be seen at all. S03 deletes
         // this and opens a tab because a file was actually loaded.
-        documentTabs.open("iris.arff");
-        documentTabs.open("diabetes.arff").unsavedProperty().set(true);
+        documentTabs.open(Strings.get("documentTabs.sample.first"));
+        documentTabs.open(Strings.get("documentTabs.sample.second")).unsavedProperty().set(true);
         documentTabs.activeTabProperty().set(documentTabs.tabs().getFirst());
 
         // Focus parks in the document area, NOT in the toolbar's option string: the field is the
@@ -138,12 +146,19 @@ public final class ShellFrame {
             if (isActive != null) {
                 sidePanel.modeProperty().set(isActive);
                 sidePanel.openProperty().set(true);
+                if (isActive == RailMode.SETTINGS) {
+                    openSettings();
+                }
             }
         });
         for (RailMode mode : RailMode.values()) {
             rail.item(mode).addEventFilter(MouseEvent.MOUSE_CLICKED, click -> {
                 if (mode == rail.activeMode()) {
                     sidePanel.toggle();
+                    if (mode == RailMode.SETTINGS && settingsPanel != null
+                            && hostedPanels.modeOf(settingsPanel) == HostedPanelHost.Mode.CLOSED) {
+                        openSettings();
+                    }
                 }
             });
         }
@@ -153,11 +168,15 @@ public final class ShellFrame {
         bottomPanel.openProperty().addListener((property, wasOpen, isOpen) -> updateBottomPanelDivider(isOpen));
         updateBottomPanelDivider(bottomPanel.isOpen());
 
-        documentTabs.activeTabProperty().addListener((property, oldTab, newTab) -> updateStatusBarDataset(newTab));
+        documentTabs.activeTabProperty().addListener((property, oldTab, newTab) -> {
+            updateStatusBarDataset(newTab);
+            refreshDocumentContent();
+        });
         documentTabs.setOnTabClosed(closed -> undoToast.show(
                 Strings.format("toast.tabClosed", closed.title()),
                 () -> documentTabs.restore(closed)));
         updateStatusBarDataset(documentTabs.activeTab());
+        refreshDocumentContent();
     }
 
     /** The node to hand to a {@code Scene}. */
@@ -233,6 +252,41 @@ public final class ShellFrame {
         return commandPalette;
     }
 
+    /** Host managing docked, pop-out, and tabbed workspace panels. */
+    public HostedPanelHost hostedPanels() {
+        return hostedPanels;
+    }
+
+    /** Registers the Settings hosted panel opened from the rail button and {@code app.settings}. */
+    public void registerSettingsPanel(HostedPanel panel) {
+        this.settingsPanel = panel;
+    }
+
+    /** Opens or focuses the Settings hosted panel in its current or default docked host. */
+    public void openSettings() {
+        if (settingsPanel == null) {
+            return;
+        }
+        switch (hostedPanels.modeOf(settingsPanel)) {
+            case CLOSED -> hostedPanels.openDocked(settingsPanel);
+            case DOCKED -> {
+                // Already visible in the docked workspace host.
+            }
+            case TAB -> {
+                DocumentTab tab = hostedPanels.tabOf(settingsPanel);
+                if (tab != null) {
+                    documentTabs.activeTabProperty().set(tab);
+                }
+            }
+            case POPOUT -> {
+                var stage = hostedPanels.popoutStage(settingsPanel);
+                if (stage != null) {
+                    stage.toFront();
+                }
+            }
+        }
+    }
+
     /**
      * Put the content row's children in the order {@link #railSide} asks for.
      *
@@ -269,6 +323,24 @@ public final class ShellFrame {
                 activeTab != null ? activeTab.title() : Strings.get("statusBar.noDataset"));
     }
 
+    private void refreshDocumentContent() {
+        DocumentTab active = documentTabs.activeTab();
+        Region tabContent = active != null ? active.content() : null;
+        if (tabContent != null) {
+            hostedTabSlot.getChildren().setAll(tabContent);
+            hostedTabSlot.setVisible(true);
+            hostedTabSlot.setManaged(true);
+        } else {
+            hostedTabSlot.getChildren().clear();
+            hostedTabSlot.setVisible(false);
+            hostedTabSlot.setManaged(false);
+        }
+
+        boolean showPlaceholder = tabContent == null && hostedPanels.activeDockedPanel() == null;
+        placeholderCard.setVisible(showPlaceholder);
+        placeholderCard.setManaged(showPlaceholder);
+    }
+
     /**
      * The placeholder that sits below the tab strip for the whole of S01.
      *
@@ -278,7 +350,7 @@ public final class ShellFrame {
      * that test now reads those two tokens off the rail's indicator and the active document tab,
      * which are the nodes that own them by right, so this is only a placeholder again.
      */
-    private static StackPane createDocumentContent() {
+    private static StackPane createPlaceholderCard() {
         Region accentBar = new Region();
         accentBar.getStyleClass().add("waka-document-placeholder-accent");
         accentBar.setMinHeight(Geometry.ACCENT_BAR_THICKNESS);
@@ -288,8 +360,20 @@ public final class ShellFrame {
         card.getStyleClass().add("waka-document-placeholder");
         card.setMaxSize(Geometry.COMMAND_PALETTE_WIDTH, Geometry.BOTTOM_PANEL_HEIGHT);
         StackPane.setAlignment(accentBar, Pos.TOP_CENTER);
+        return card;
+    }
 
-        StackPane content = new StackPane(card);
+    private static StackPane createHostedTabSlot() {
+        StackPane slot = new StackPane();
+        slot.getStyleClass().add("waka-hosted-tab-slot");
+        slot.setVisible(false);
+        slot.setManaged(false);
+        return slot;
+    }
+
+    private static StackPane createDocumentContent(
+            StackPane placeholderCard, StackPane hostedTabSlot, Region dockedHostRegion) {
+        StackPane content = new StackPane(placeholderCard, hostedTabSlot, dockedHostRegion);
         content.getStyleClass().add("waka-document-content");
         return content;
     }

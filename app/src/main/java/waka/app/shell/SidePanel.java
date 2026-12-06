@@ -10,6 +10,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -49,6 +50,7 @@ public final class SidePanel {
 
     public SidePanel() {
         node.getStyleClass().add("waka-side-panel");
+        node.setAccessibleText(Strings.get("shell.sidePanel"));
         node.setMinWidth(Geometry.SIDE_PANEL_WIDTH);
         node.setPrefWidth(Geometry.SIDE_PANEL_WIDTH);
         node.setMaxWidth(Geometry.SIDE_PANEL_WIDTH);
@@ -66,6 +68,7 @@ public final class SidePanel {
         collapseButton.setPrefSize(COLLAPSE_BUTTON_SIZE, COLLAPSE_BUTTON_SIZE);
         collapseButton.setMaxSize(COLLAPSE_BUTTON_SIZE, COLLAPSE_BUTTON_SIZE);
         collapseButton.setAccessibleText(Strings.get("sidePanel.collapse"));
+        collapseButton.setTooltip(new Tooltip(Strings.get("sidePanel.collapse")));
         collapseButton.setOnAction(event -> open.set(false));
 
         header.getStyleClass().add("waka-side-head");

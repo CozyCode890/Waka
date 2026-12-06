@@ -1,6 +1,8 @@
 package waka.app;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Objects;
 
 import atlantafx.base.theme.PrimerDark;
@@ -18,12 +20,16 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import waka.app.settings.SettingsView;
 import waka.app.shell.RailMode;
+import waka.app.shell.RailSide;
 import waka.app.shell.ShellFrame;
 import waka.core.WakaPaths;
 import waka.core.commands.CommandDescriptor;
 import waka.core.commands.CommandRegistry;
 import waka.core.keymap.Keymap;
+import waka.core.settings.AppSettings;
+import waka.core.settings.SettingsStore;
 
 /**
  * The application. One window, one {@link StageStyle#UNIFIED} stage, the native Windows caption
@@ -62,8 +68,8 @@ public final class WakaApplication extends Application {
      * identical work. Frame times taken from a hidden window are junk, so any S03
      * measurement has to stop and ask for the screen instead of quietly measuring nothing.
      */
-    static final double OFFSCREEN_X = -4000;
-    static final double OFFSCREEN_Y = -4000;
+    public static final double OFFSCREEN_X = -4000;
+    public static final double OFFSCREEN_Y = -4000;
 
     /** Set by {@code -Dwaka.visible=true}, and by nothing else. */
     static final String VISIBLE_PROPERTY = "waka.visible";
@@ -88,6 +94,10 @@ public final class WakaApplication extends Application {
     private Stage stage;
     private Region root;
     private MicaWindow.Report lastMaterialReport;
+    private SettingsStore settingsStore;
+    private SettingsView settingsView;
+    private String configuredAccent = AppSettings.DEFAULT_ACCENT;
+    private boolean loadingSettings;
 
     public static void main(String[] arguments) {
         launch(WakaApplication.class, arguments);
@@ -105,7 +115,8 @@ public final class WakaApplication extends Application {
     @Override
     public void start(Stage stage) {
         this.stage = stage;
-        micaEnabled.set(!"false".equalsIgnoreCase(System.getProperty(MICA_PROPERTY)));
+        Path configDir = WakaPaths.configDir();
+        loadAndApplySettings(configDir);
 
         stage.initStyle(StageStyle.UNIFIED);
         stage.setTitle(WINDOW_TITLE);
@@ -124,8 +135,18 @@ public final class WakaApplication extends Application {
         scene.setFill(Color.TRANSPARENT);
         scene.getStylesheets().add(stylesheet());
 
+        settingsView = new SettingsView(
+                theme,
+                shell.railSideProperty(),
+                micaEnabled,
+                shell.bottomPanel().panelHeightProperty(),
+                configDir,
+                configuredAccent);
+        shell.registerSettingsPanel(settingsView.hostedPanel());
+        shell.hostedPanels().bindAppearance(stylesheet(), theme.darkProperty(), stage);
+
         registerCommands();
-        reloadKeymap(WakaPaths.configDir());
+        reloadKeymap(configDir);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (shell.commandPalette().handleKeyPressed(event)) {
                 event.consume();
@@ -142,6 +163,7 @@ public final class WakaApplication extends Application {
         // underneath an AUTO mode.
         theme.darkProperty().addListener((property, wasDark, isDark) -> refreshAppearance(stage, root));
         micaEnabled.addListener((property, wasEnabled, isEnabled) -> refreshAppearance(stage, root));
+        attachSettingsAutoSave();
 
         // Before show(), not after. show() is when JavaFX first applies the stylesheet, and a
         // root with no theme class on it has no -waka-* tokens defined: every rule that refers
@@ -159,6 +181,7 @@ public final class WakaApplication extends Application {
 
     @Override
     public void stop() {
+        shell.hostedPanels().closeAllPopouts();
         shell.statusBar().stopHeapPolling();
         shell.undoToast().dismiss();
     }
@@ -202,6 +225,16 @@ public final class WakaApplication extends Application {
     /** The shell regions. */
     public ShellFrame shell() {
         return shell;
+    }
+
+    /** The settings store backing {@code settings.json} for this run. */
+    public SettingsStore settingsStore() {
+        return settingsStore;
+    }
+
+    /** The Settings view hosted inside {@link ShellFrame#hostedPanels()}. */
+    public SettingsView settingsView() {
+        return settingsView;
     }
 
     /**
@@ -313,7 +346,77 @@ public final class WakaApplication extends Application {
                 () -> {
                     shell.rail().activeModeProperty().set(RailMode.SETTINGS);
                     shell.sidePanel().openProperty().set(true);
+                    shell.openSettings();
                 });
+    }
+
+    private void loadAndApplySettings(Path configDir) {
+        settingsStore = new SettingsStore(configDir);
+        boolean hasSavedSettings = Files.exists(settingsStore.file());
+        AppSettings loaded = settingsStore.load();
+        configuredAccent = loaded.accent();
+
+        loadingSettings = true;
+        try {
+            theme.setMode(parseThemeMode(loaded.theme()));
+            boolean forceMicaOff = "false".equalsIgnoreCase(System.getProperty(MICA_PROPERTY));
+            micaEnabled.set(!forceMicaOff && loaded.micaEnabled());
+            shell.railSideProperty().set(parseRailSide(loaded.railSide()));
+            shell.bottomPanel().panelHeightProperty().set(loaded.bottomPanelHeight());
+            if (hasSavedSettings) {
+                shell.sidePanel().openProperty().set(loaded.sidePanelOpen());
+                shell.bottomPanel().openProperty().set(loaded.bottomPanelOpen());
+            }
+        } finally {
+            loadingSettings = false;
+        }
+    }
+
+    private void attachSettingsAutoSave() {
+        theme.modeProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
+        shell.railSideProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
+        micaEnabled.addListener((obs, oldVal, newVal) -> saveCurrentSettings());
+        shell.bottomPanel().panelHeightProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
+        shell.sidePanel().openProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
+        shell.bottomPanel().openProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
+    }
+
+    private void saveCurrentSettings() {
+        if (settingsStore == null || loadingSettings) {
+            return;
+        }
+        AppSettings snapshot = new AppSettings(
+                theme.getMode().name(),
+                configuredAccent,
+                shell.railSide().name(),
+                micaEnabled.get(),
+                shell.sidePanel().isOpen(),
+                shell.bottomPanel().isOpen(),
+                Geometry.SIDE_PANEL_WIDTH,
+                shell.bottomPanel().panelHeightProperty().get());
+        settingsStore.save(snapshot);
+    }
+
+    private static ThemeService.Mode parseThemeMode(String raw) {
+        if (raw == null) {
+            return ThemeService.Mode.AUTO;
+        }
+        return switch (raw.trim().toUpperCase(Locale.ROOT)) {
+            case "LIGHT" -> ThemeService.Mode.LIGHT;
+            case "DARK" -> ThemeService.Mode.DARK;
+            default -> ThemeService.Mode.AUTO;
+        };
+    }
+
+    private static RailSide parseRailSide(String raw) {
+        if (raw == null) {
+            return RailSide.DEFAULT;
+        }
+        return switch (raw.trim().toUpperCase(Locale.ROOT)) {
+            case "LEFT" -> RailSide.LEFT;
+            case "RIGHT" -> RailSide.RIGHT;
+            default -> RailSide.DEFAULT;
+        };
     }
 
     private static String stylesheet() {

@@ -58,6 +58,7 @@ public final class StatusBar {
 
     public StatusBar() {
         bar.getStyleClass().add("waka-status-bar");
+        bar.setAccessibleText(Strings.get("shell.statusBar"));
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setMinHeight(Geometry.STATUS_BAR_HEIGHT);
         bar.setPrefHeight(Geometry.STATUS_BAR_HEIGHT);

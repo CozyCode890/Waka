@@ -1,5 +1,7 @@
 package waka.app.shell;
 
+import waka.core.i18n.Strings;
+
 /**
  * The six Explorer tasks in exact Weka order.
  *
@@ -9,20 +11,21 @@ package waka.app.shell;
  */
 public enum ExplorerTask {
 
-    PREPROCESS("Preprocess"),
-    CLASSIFY("Classify"),
-    CLUSTER("Cluster"),
-    ASSOCIATE("Associate"),
-    SELECT_ATTRIBUTES("Select attributes"),
-    VISUALIZE("Visualize");
+    PREPROCESS("explorer.task.preprocess"),
+    CLASSIFY("explorer.task.classify"),
+    CLUSTER("explorer.task.cluster"),
+    ASSOCIATE("explorer.task.associate"),
+    SELECT_ATTRIBUTES("explorer.task.selectAttributes"),
+    VISUALIZE("explorer.task.visualize");
 
-    private final String label;
+    private final String labelKey;
 
-    ExplorerTask(String label) {
-        this.label = label;
+    ExplorerTask(String labelKey) {
+        this.labelKey = labelKey;
     }
 
+    /** Returns the localized task label from {@link Strings}. */
     public String label() {
-        return label;
+        return Strings.get(labelKey);
     }
 }

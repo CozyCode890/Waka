@@ -12,6 +12,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -19,6 +20,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import waka.app.Geometry;
+import waka.core.i18n.Strings;
 
 /**
  * One document tab, representing one dataset.
@@ -63,13 +65,19 @@ public final class DocumentTab {
     private final BooleanProperty hovered = new SimpleBooleanProperty(this, "hovered", false);
 
     private final String title;
+    private final Region tabContent;
 
     DocumentTab(String title) {
-        this(title, ignored -> {});
+        this(title, null, ignored -> {});
     }
 
     DocumentTab(String title, Consumer<DocumentTab> onClose) {
+        this(title, null, onClose);
+    }
+
+    DocumentTab(String title, Region tabContent, Consumer<DocumentTab> onClose) {
         this.title = Objects.requireNonNull(title, "title");
+        this.tabContent = tabContent;
         Objects.requireNonNull(onClose, "onClose");
 
         Label label = new Label(title);
@@ -91,6 +99,8 @@ public final class DocumentTab {
         mark.setMinSize(MARK_SIZE, MARK_SIZE);
         mark.setMaxSize(MARK_SIZE, MARK_SIZE);
         mark.setPickOnBounds(true);
+        mark.setAccessibleText(Strings.get("documentTab.close"));
+        Tooltip.install(mark, new Tooltip(Strings.get("documentTab.close")));
         mark.setOnMouseClicked(click -> {
             // Consume the click so closing an inactive tab does not bubble up and activate it,
             // and closing the active tab does not re-activate it after handover.
@@ -131,6 +141,11 @@ public final class DocumentTab {
 
     public String title() {
         return title;
+    }
+
+    /** Optional content region when this tab hosts a {@link HostedPanel}, or {@code null} for datasets. */
+    public Region content() {
+        return tabContent;
     }
 
     /** True while this is the tab the document area is showing. */

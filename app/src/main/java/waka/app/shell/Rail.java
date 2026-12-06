@@ -9,12 +9,14 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Pos;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import waka.app.Geometry;
+import waka.core.i18n.Strings;
 
 /**
  * The rail: 48px of application modes down one edge of the window.
@@ -50,6 +52,7 @@ public final class Rail {
      */
     Rail(ObservableValue<RailSide> railSide) {
         node.getStyleClass().add("waka-rail");
+        node.setAccessibleText(Strings.get("shell.rail"));
         node.setMinWidth(Geometry.RAIL_WIDTH);
         node.setPrefWidth(Geometry.RAIL_WIDTH);
         node.setMaxWidth(Geometry.RAIL_WIDTH);
@@ -117,6 +120,8 @@ public final class Rail {
         // and disappearing cannot shift the icon off centre.
         StackPane item = new StackPane(icon, indicator);
         item.getStyleClass().add("waka-rail-item");
+        item.setAccessibleText(mode.label());
+        Tooltip.install(item, new Tooltip(mode.label()));
         item.setMinSize(Geometry.RAIL_WIDTH, ITEM_HEIGHT);
         item.setMaxSize(Geometry.RAIL_WIDTH, ITEM_HEIGHT);
         item.setOnMouseClicked(click -> activeMode.set(mode));

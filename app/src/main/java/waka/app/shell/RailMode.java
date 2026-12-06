@@ -3,6 +3,8 @@ package waka.app.shell;
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.feather.Feather;
 
+import waka.core.i18n.Strings;
+
 /**
  * The application modes on the rail, top to bottom, with Settings pinned to the bottom.
  *
@@ -20,24 +22,31 @@ import org.kordamp.ikonli.feather.Feather;
  */
 public enum RailMode {
 
-    DATASETS(Feather.DATABASE),
-    SEARCH(Feather.SEARCH),
-    RUNS(Feather.ACTIVITY),
-    PACKAGES(Feather.PACKAGE),
+    DATASETS(Feather.DATABASE, "rail.mode.datasets"),
+    SEARCH(Feather.SEARCH, "rail.mode.search"),
+    RUNS(Feather.ACTIVITY, "rail.mode.runs"),
+    PACKAGES(Feather.PACKAGE, "rail.mode.packages"),
 
     /**
      * Pinned to the bottom of the rail; opens Settings as a hosted panel rather than a dialog.
      */
-    SETTINGS(Feather.SETTINGS);
+    SETTINGS(Feather.SETTINGS, "rail.mode.settings");
 
     private final Ikon icon;
+    private final String labelKey;
 
-    RailMode(Ikon icon) {
+    RailMode(Ikon icon, String labelKey) {
         this.icon = icon;
+        this.labelKey = labelKey;
     }
 
     public Ikon icon() {
         return icon;
+    }
+
+    /** Returns the localized tooltip and accessible label from {@link Strings}. */
+    public String label() {
+        return Strings.get(labelKey);
     }
 
     /** True for the one mode that sits at the bottom, separated from the rest. */
