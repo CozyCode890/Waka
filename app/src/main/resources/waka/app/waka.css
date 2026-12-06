@@ -970,6 +970,49 @@
     -fx-icon-color: -waka-fg2;
 }
 
+.waka-scheme-picker-scrim {
+    -fx-background-color: transparent;
+}
+
+.waka-scheme-menu {
+    -fx-background-color: -waka-mica, -waka-card;
+    -fx-background-insets: 0, 0;
+    -fx-background-radius: 8px, 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-padding: 4px;
+    -fx-spacing: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.24), 16, 0, 0, 4);
+}
+
+.waka-scheme-item {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 6px 10px;
+    -fx-text-fill: -waka-fg1;
+    -fx-cursor: hand;
+}
+
+.waka-scheme-item:hover,
+.waka-scheme-item:focused {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-scheme-item-active,
+.waka-scheme-item-active:hover {
+    -fx-background-color: -waka-accent-sub;
+    -fx-font-weight: 600;
+}
+
+.waka-scheme-item-check {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-accent;
+}
+
 .waka-toolbar-error-bar {
     -fx-background-color: transparent;
     -fx-padding: 2px 16px 6px 16px;

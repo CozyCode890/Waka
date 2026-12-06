@@ -153,6 +153,10 @@ public final class WakaApplication extends Application {
                 event.consume();
                 return;
             }
+            if (shell.toolbar().schemePicker().handleKeyPressed(event)) {
+                event.consume();
+                return;
+            }
             keymapDispatcher.handle(event);
         });
 

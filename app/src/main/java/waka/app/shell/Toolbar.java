@@ -168,6 +168,8 @@ public final class Toolbar {
     public void setCliError(String error) {
         boolean hasError = error != null && !error.isBlank();
         errorLabel.setText(hasError ? error : "");
+        errorLabel.setVisible(hasError);
+        errorLabel.setManaged(hasError);
         errorBar.setVisible(hasError);
         errorBar.setManaged(hasError);
         optionField.getStyleClass().remove("waka-input-error");

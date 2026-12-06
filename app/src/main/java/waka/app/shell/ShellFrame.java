@@ -139,7 +139,8 @@ public final class ShellFrame {
         overlayRoot.getStyleClass().add("waka-overlay-root");
         overlayRoot.setPickOnBounds(false);
         overlayRoot.getChildren().setAll(
-                shellLayout, undoToast.region(), commandPalette.region());
+                shellLayout, undoToast.region(), toolbar.schemePicker().region(),
+                commandPalette.region());
 
         arrangeContentRow();
         railSide.addListener((property, wasOn, isOn) -> arrangeContentRow());

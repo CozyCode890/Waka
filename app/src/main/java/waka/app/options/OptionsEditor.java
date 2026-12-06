@@ -600,6 +600,8 @@ public final class OptionsEditor {
     private void refreshCliErrorBanner(String message) {
         boolean hasError = message != null && !message.isBlank();
         cliErrorLabel.setText(hasError ? message : "");
+        cliErrorLabel.setVisible(hasError);
+        cliErrorLabel.setManaged(hasError);
         cliErrorBanner.setVisible(hasError);
         cliErrorBanner.setManaged(hasError);
     }

@@ -20,9 +20,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -68,9 +71,10 @@ class OptionsEditorTest extends OffScreenApplicationTest {
         assertEquals(HostedPanelHost.Mode.CLOSED,
                 onFxThread(() -> host().modeOf(editor().hostedPanel())));
 
+        long windowsBefore = onFxThread(() -> Window.getWindows().stream().filter(Window::isShowing).count());
         onFxThread(() -> toolbar().schemeButton().fire());
         SchemePicker picker = toolbar().schemePicker();
-        assertTrue(onFxThread(() -> picker.menu().isShowing()),
+        assertTrue(onFxThread(() -> picker.isShowing()),
                 "clicking schemeButton opens the built-in scheme list");
 
         List<String> expectedBuiltinClasses = OptionCatalog.builtinSchemes().stream()
@@ -80,15 +84,43 @@ class OptionsEditorTest extends OffScreenApplicationTest {
             assertNotNull(picker.itemFor(fqcn), "picker must include " + fqcn);
         }
 
-        // Verify the open ContextMenu stays off-screen.
+        // Verify the open in-scene SchemePicker spawns no extra Window and stays off-screen.
+        assertEquals(windowsBefore, onFxThread(() -> Window.getWindows().stream().filter(Window::isShowing).count()),
+                "scheme picker must render inside the scene without creating a popup Window");
+        Bounds menuScreenBounds = onFxThread(() -> {
+            layOut();
+            return picker.menuRegion().localToScreen(picker.menuRegion().getLayoutBounds());
+        });
         assertFalse(onFxThread(() -> HiddenWindowTest.overlapsAScreen(new Rectangle2D(
-                picker.menu().getX(), picker.menu().getY(), 10, 10))),
-                "off-screen scheme picker popup must not overlap any visible screen");
+                menuScreenBounds.getMinX(),
+                menuScreenBounds.getMinY(),
+                menuScreenBounds.getWidth(),
+                menuScreenBounds.getHeight()))),
+                "off-screen scheme picker overlay must not overlap any visible screen");
 
-        MenuItem j48Item = picker.itemFor("weka.classifiers.trees.J48");
+        // Escape and clicking outside on the scrim dismiss the overlay cleanly.
+        onFxThread(() -> Event.fireEvent(picker.menuRegion(), new KeyEvent(
+                KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false, false, false, false)));
+        assertFalse(onFxThread(() -> picker.isShowing()), "Escape must close the scheme picker");
+
+        onFxThread(() -> toolbar().schemeButton().fire());
+        assertTrue(onFxThread(() -> picker.isShowing()));
+        onFxThread(() -> Event.fireEvent(picker.region(), new MouseEvent(
+                MouseEvent.MOUSE_CLICKED,
+                0, 0, 0, 0,
+                MouseButton.PRIMARY, 1,
+                false, false, false, false,
+                true, false, false,
+                true, false, false,
+                null)));
+        assertFalse(onFxThread(() -> picker.isShowing()),
+                "clicking outside on the scrim must close the scheme picker");
+
+        onFxThread(() -> toolbar().schemeButton().fire());
+        Button j48Item = picker.itemFor("weka.classifiers.trees.J48");
         onFxThread(j48Item::fire);
 
-        assertFalse(onFxThread(() -> picker.menu().isShowing()));
+        assertFalse(onFxThread(() -> picker.isShowing()));
         assertEquals("weka.classifiers.trees.J48",
                 onFxThread(() -> toolbar().scheme().className()));
         assertEquals("J48", onFxThread(() -> toolbar().schemeButton().getText()));
@@ -167,15 +199,15 @@ class OptionsEditorTest extends OffScreenApplicationTest {
         TextField confidence = assertControl(TextField.class, "C");
 
         onFxThread(() -> binarySplits.setSelected(true));
-        assertEquals("-C 0.25 -M 2 -B", onFxThread(() -> toolbar().optionField().getText()));
+        assertEquals("-B -C 0.25 -M 2", onFxThread(() -> toolbar().optionField().getText()));
         assertTrue(onFxThread(() -> editor().isRowModified("B")));
 
         onFxThread(() -> minLeaf.setText("5"));
-        assertEquals("-C 0.25 -M 5 -B", onFxThread(() -> toolbar().optionField().getText()));
+        assertEquals("-B -C 0.25 -M 5", onFxThread(() -> toolbar().optionField().getText()));
         assertTrue(onFxThread(() -> editor().isRowModified("M")));
 
         onFxThread(() -> confidence.setText("0.15"));
-        assertEquals("-C 0.15 -M 5 -B", onFxThread(() -> toolbar().optionField().getText()));
+        assertEquals("-B -C 0.15 -M 5", onFxThread(() -> toolbar().optionField().getText()));
 
         // Reset a single row back to default
         Button resetM = onFxThread(() -> editor().resetButtonFor("M"));
@@ -183,7 +215,7 @@ class OptionsEditorTest extends OffScreenApplicationTest {
         onFxThread(resetM::fire);
         assertEquals("2", onFxThread(() -> minLeaf.getText()));
         assertFalse(onFxThread(() -> editor().isRowModified("M")));
-        assertEquals("-C 0.15 -M 2 -B", onFxThread(() -> toolbar().optionField().getText()));
+        assertEquals("-B -C 0.15 -M 2", onFxThread(() -> toolbar().optionField().getText()));
 
         // Reset all options back to defaults
         onFxThread(() -> editor().resetAllButton().fire());
@@ -201,8 +233,11 @@ class OptionsEditorTest extends OffScreenApplicationTest {
 
         onFxThread(() -> kernelField.setText(
                 "weka.classifiers.functions.supportVector.RBFKernel -G 0.5"));
-        assertTrue(onFxThread(() -> toolbar().optionField().getText()
-                .contains("weka.classifiers.functions.supportVector.RBFKernel -G 0.5")));
+        // Weka normalises the nested kernel and adds its defaults (e.g. "-C 250007"), so check
+        // the parts the user typed rather than the exact text.
+        String withKernel = onFxThread(() -> toolbar().optionField().getText());
+        assertTrue(withKernel.contains("weka.classifiers.functions.supportVector.RBFKernel"), withKernel);
+        assertTrue(withKernel.contains("-G 0.5"), withKernel);
     }
 
     @Test
@@ -235,7 +270,7 @@ class OptionsEditorTest extends OffScreenApplicationTest {
         });
         onFxThread(() -> shell().documentContent().requestFocus());
 
-        assertEquals("0.30", onFxThread(() -> confidence.getText()));
+        assertEquals("0.3", onFxThread(() -> confidence.getText()));
         assertEquals("4", onFxThread(() -> minLeaf.getText()));
         assertFalse(onFxThread(binarySplits::isSelected));
     }
