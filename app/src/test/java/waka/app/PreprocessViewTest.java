@@ -272,6 +272,27 @@ class PreprocessViewTest extends OffScreenApplicationTest {
         assertTrue(throttledRefreshes < dragEvents,
                 "expected throttled refresh count (" + throttledRefreshes
                         + ") < drag events (" + dragEvents + ")");
+
+        // Second drag: let the throttle timer flush mid-drag, keep dragging, and only then
+        // release. The visible cells must show real values again, not throttled blanks.
+        onFxThread(() -> {
+            Event.fireEvent(vbar, scrollBarMouseEvent(MouseEvent.MOUSE_PRESSED));
+            vbar.setValue(vbar.getMin());
+        });
+        Thread.sleep(400);
+        onFxThread(() -> vbar.setValue((vbar.getMin() + vbar.getMax()) / 2));
+        Thread.sleep(400);
+        onFxThread(() -> {
+            preprocess.dataPreviewTable().layout();
+            Event.fireEvent(vbar, scrollBarMouseEvent(MouseEvent.MOUSE_RELEASED));
+        });
+        waitUntil(5_000, () -> onFxThread(() -> {
+            preprocess.dataPreviewTable().layout();
+            return preprocess.dataPreviewTable().lookupAll(".table-cell").stream()
+                    .filter(node -> node instanceof javafx.scene.control.TableCell<?, ?>)
+                    .map(node -> ((javafx.scene.control.TableCell<?, ?>) node).getText())
+                    .anyMatch(text -> text != null && !text.isBlank());
+        }));
     }
 
     @Test

@@ -740,7 +740,8 @@ public final class PreprocessView implements TaskView {
             draggingWidePreview = false;
             dragThrottleTimer.stop();
             dragTimerArmed = false;
-            if (pendingWideScrollRefresh) {
+            if (widePreviewThrottled) {
+                // Cells may have been left blank mid-drag; always show real values on release.
                 flushWidePreviewRefresh();
             }
         };
@@ -788,10 +789,19 @@ public final class PreprocessView implements TaskView {
     private void flushWidePreviewRefresh() {
         pendingWideScrollRefresh = false;
         flushingWideThrottle = true;
-        try {
-            dataPreviewTable.refresh();
-        } finally {
+        // refresh() only marks cells dirty; they are re-filled in the next layout pass.
+        // Keep real values switched on until that pass has run, then go back to cheap cells.
+        dataPreviewTable.refresh();
+        javafx.scene.Scene scene = dataPreviewTable.getScene();
+        if (scene == null) {
             flushingWideThrottle = false;
+        } else {
+            Runnable[] once = new Runnable[1];
+            once[0] = () -> {
+                flushingWideThrottle = false;
+                scene.removePostLayoutPulseListener(once[0]);
+            };
+            scene.addPostLayoutPulseListener(once[0]);
         }
         previewThrottleRefreshCount.incrementAndGet();
     }
