@@ -50,7 +50,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [x] `S04-T01` `Cluster` tab reusing `OptionsEditor`, `WekaEngine`, Cancel, History, and verbatim output.
   - [x] `S04-T02` `Associate` tab on the same run/history/verbatim framework.
   - [x] `S04-T03` `Select attributes` tab (evaluator + search method) on the same framework.
-  - [ ] `S04-T04` `Visualize` tab (`--cls1..3` palette) and verify verbatim Weka text across all result views.
+  - [x] `S04-T04` `Visualize` tab (`--cls1..3` palette) and verify verbatim Weka text across all result views.
 
 - **S05 — Package manager & About**
   - **Exit test**: Install a package from UI and use its classifier without restart; 3 states + version pinning + dependency preview visible; About shows Weka attribution, GPLv3 notice, and audio player.

@@ -29,6 +29,7 @@ import waka.app.tasks.ClusterView;
 import waka.app.tasks.PreprocessView;
 import waka.app.tasks.SelectAttributesView;
 import waka.app.tasks.TaskView;
+import waka.app.tasks.VisualizeView;
 import waka.core.data.DatasetSummary;
 import waka.core.engine.RunHandle;
 import waka.core.engine.RunRequest;
@@ -105,6 +106,9 @@ public final class WorkspaceController {
                 shell.hostedPanels(),
                 this::openSearchOptionsEditor);
         registerTaskView(ExplorerTask.SELECT_ATTRIBUTES, selectAttributesView);
+        registerTaskView(
+                ExplorerTask.VISUALIZE,
+                new VisualizeView(engine, darkTheme));
 
         wireListeners();
     }
