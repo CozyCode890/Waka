@@ -80,11 +80,11 @@ class BottomPanelTest extends OffScreenApplicationTest {
             }
         }
 
-        Label terminalBody = onFxThread(() ->
-                (Label) bottomPanel().providerView(BottomPanelProvider.TERMINAL)
-                        .lookup(".waka-bottom-empty-body"));
-        assertEquals(Strings.get("bottomPanel.terminal.emptyBody"),
-                onFxThread(() -> terminalBody.getText()));
+        assertSame(onFxThread(() -> bottomPanel().terminalView().region()),
+                onFxThread(() -> bottomPanel().providerView(BottomPanelProvider.TERMINAL)),
+                "TERMINAL tab must host the live TerminalView");
+        assertTrue(onFxThread(() -> bottomPanel().terminalView().inputField().isVisible()));
+        assertTrue(onFxThread(() -> bottomPanel().terminalView().outputArea().isVisible()));
     }
 
     @Test

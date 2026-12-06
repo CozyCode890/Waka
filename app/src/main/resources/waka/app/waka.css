@@ -633,6 +633,42 @@
     -fx-text-fill: -waka-fg3;
 }
 
+.waka-terminal {
+    -fx-background-color: transparent;
+}
+
+.waka-terminal-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 6px 12px;
+    -fx-spacing: 8px;
+}
+
+.waka-terminal-prompt {
+    -fx-text-fill: -waka-accent;
+    -fx-font-weight: 600;
+}
+
+.waka-terminal-input {
+    -fx-text-fill: -waka-fg1;
+    -fx-prompt-text-fill: -waka-fg3;
+}
+
+.waka-terminal-output {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 4px 8px;
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-terminal-output > .scroll-pane,
+.waka-terminal-output > .scroll-pane > .viewport,
+.waka-terminal-output .content {
+    -fx-background-color: transparent;
+}
+
 /* ======================================================== Status bar ====================== */
 
 .waka-status-bar {

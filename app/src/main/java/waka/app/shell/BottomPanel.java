@@ -29,15 +29,15 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
 
 import waka.app.Geometry;
+import waka.app.terminal.TerminalView;
 import waka.core.i18n.Strings;
 
 /**
  * The collapsible 224px bottom panel inside the document area.
  *
  * <p>Houses a 34px tab strip for the four {@link BottomPanelProvider} tabs ({@code Weka Output},
- * {@code Terminal}, {@code Package Log}, {@code Problems}) and their content panes. In S01,
- * {@code Weka Output} displays a sample collapsible {@link RunBlockView}, while the remaining three
- * providers display compact empty states.
+ * {@code Terminal}, {@code Package Log}, {@code Problems}) and their content panes, including the
+ * live {@link TerminalView} console.
  */
 public final class BottomPanel {
 
@@ -58,6 +58,7 @@ public final class BottomPanel {
     private final VBox runBlocksBox = new VBox();
     private final Region wekaOutputEmptyState;
     private final List<RunBlockView> runBlocks = new ArrayList<>();
+    private final TerminalView terminalView = new TerminalView();
 
     private final BooleanProperty open = new SimpleBooleanProperty(this, "open", true);
     private final DoubleProperty panelHeight =
@@ -95,10 +96,7 @@ public final class BottomPanel {
         wekaOutputScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
         providerViews.put(BottomPanelProvider.WEKA_OUTPUT, wekaOutputScroll);
-        providerViews.put(BottomPanelProvider.TERMINAL, createEmptyState(
-                Feather.TERMINAL,
-                "bottomPanel.terminal.emptyTitle",
-                "bottomPanel.terminal.emptyBody"));
+        providerViews.put(BottomPanelProvider.TERMINAL, terminalView.region());
         providerViews.put(BottomPanelProvider.PACKAGE_LOG, createEmptyState(
                 Feather.PACKAGE,
                 "bottomPanel.packageLog.emptyTitle",
@@ -202,6 +200,11 @@ public final class BottomPanel {
     /** The view region for a given provider, exposed for state inspection in tests. */
     public Region providerView(BottomPanelProvider provider) {
         return providerViews.get(provider);
+    }
+
+    /** The interactive terminal console hosted inside the {@code Terminal} tab. */
+    public TerminalView terminalView() {
+        return terminalView;
     }
 
     private void buildTabStrip() {

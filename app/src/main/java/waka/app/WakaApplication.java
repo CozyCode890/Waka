@@ -190,6 +190,7 @@ public final class WakaApplication extends Application {
         shell.hostedPanels().closeAllPopouts();
         shell.statusBar().stopHeapPolling();
         shell.undoToast().dismiss();
+        shell.bottomPanel().terminalView().shutdown();
     }
 
     /** The registry of commands available to the command palette and keymap. */

@@ -37,7 +37,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
 
 - **S03 — Preprocess & Classify (vertical slice)** *(NEXT)*
   - **Exit test**: `iris.arff` to J48 tree in <5 clicks; 100k-row ARFF loads async & scrolls 60fps; 2,000-attribute ARFF opens smoothly as rows; Cancel stops CV in ~1s; metrics match Explorer; run history survives restart with side-by-side comparison.
-  - [ ] `S03-T01` `WekaEngine` abstraction with in-process (load/filter/preview/short fits) and subprocess (long runs, real process-kill Cancel) + real `Terminal` command execution.
+  - [x] `S03-T01` `WekaEngine` abstraction with in-process (load/filter/preview/short fits) and subprocess (long runs, real process-kill Cancel) + real `Terminal` command execution.
   - [ ] `S03-T02` Async ARFF/CSV/`.arff.gz`/`.arff.bz2` loader (`commons-compress`, dataset fingerprint) wired to `DocumentTabs`.
   - [ ] `S03-T03` `Preprocess` view: 26px row-based attribute table (never column-per-attribute), stats/histograms (`--cls1..3`), filters + `UndoToast` undo.
   - [ ] `S03-T04` `Classify` view: scheme + evaluation mode, `WekaEngine` execution, live `Apply`/`Stop`, collapsible `Weka Output` run-blocks + verbatim text.
