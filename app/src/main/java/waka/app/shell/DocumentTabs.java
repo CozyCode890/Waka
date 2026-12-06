@@ -1,8 +1,11 @@
 package waka.app.shell;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import javafx.beans.property.ObjectProperty;
@@ -37,6 +40,9 @@ public final class DocumentTabs {
 
     private Consumer<ClosedTab> onTabClosed;
     private Consumer<DocumentTab> onHostedTabClosed;
+    private final List<BiConsumer<DocumentTab, ClosedTab>> tabClosedObservers = new ArrayList<>();
+    private final List<Consumer<DocumentTab>> tabRestoredObservers = new ArrayList<>();
+    private final Map<ClosedTab, Object> closedUserData = new IdentityHashMap<>();
 
     DocumentTabs() {
         strip.getStyleClass().add("waka-document-tabs");
@@ -58,6 +64,16 @@ public final class DocumentTabs {
     /** Registers a callback invoked whenever a dataset tab is closed. */
     public void setOnTabClosed(Consumer<ClosedTab> onTabClosed) {
         this.onTabClosed = onTabClosed;
+    }
+
+    /** Registers an observer notified with the closed tab and its metadata before the undo callback runs. */
+    public void addOnTabClosedObserver(BiConsumer<DocumentTab, ClosedTab> observer) {
+        tabClosedObservers.add(Objects.requireNonNull(observer, "observer"));
+    }
+
+    /** Registers an observer notified whenever a closed dataset tab is restored. */
+    public void addOnTabRestoredObserver(Consumer<DocumentTab> observer) {
+        tabRestoredObservers.add(Objects.requireNonNull(observer, "observer"));
     }
 
     void setOnHostedTabClosed(Consumer<DocumentTab> onHostedTabClosed) {
@@ -92,6 +108,11 @@ public final class DocumentTabs {
         return insertTab(tabs.size(), title, null, false, true);
     }
 
+    /** Opens a dataset tab with explicit initial activation control. */
+    public DocumentTab open(String title, boolean activate) {
+        return insertTab(tabs.size(), title, null, false, activate);
+    }
+
     /** Opens a hosted panel as a document tab and makes it active. */
     public DocumentTab open(String title, Region content) {
         Objects.requireNonNull(content, "content");
@@ -102,7 +123,16 @@ public final class DocumentTabs {
     public DocumentTab restore(ClosedTab closed) {
         Objects.requireNonNull(closed, "closed");
         int insertAt = Math.max(0, Math.min(closed.index(), tabs.size()));
-        return insertTab(insertAt, closed.title(), null, closed.unsaved(), true);
+        DocumentTab restored = insertTab(insertAt, closed.title(), null, closed.unsaved(), false);
+        Object savedUserData = closedUserData.remove(closed);
+        if (savedUserData != null) {
+            restored.setUserData(savedUserData);
+        }
+        for (Consumer<DocumentTab> observer : List.copyOf(tabRestoredObservers)) {
+            observer.accept(restored);
+        }
+        activeTab.set(restored);
+        return restored;
     }
 
     /**
@@ -148,6 +178,12 @@ public final class DocumentTabs {
 
         if (notifyUserClose) {
             if (tab.content() == null) {
+                if (tab.userData() != null) {
+                    closedUserData.put(closed, tab.userData());
+                }
+                for (BiConsumer<DocumentTab, ClosedTab> observer : List.copyOf(tabClosedObservers)) {
+                    observer.accept(tab, closed);
+                }
                 if (onTabClosed != null) {
                     onTabClosed.accept(closed);
                 }

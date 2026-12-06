@@ -1,5 +1,6 @@
 package waka.app;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * a placeholder is proven one step away from where it matters.
  */
 class ColourTokenTest extends OffScreenApplicationTest {
+
+    @BeforeEach
+    void openSampleTab() throws Exception {
+        onFxThread(() -> application.shell().documentTabs().open("iris.arff"));
+    }
 
     @Test
     @DisplayName("dark accent resolves to the graded #4CC2FF")

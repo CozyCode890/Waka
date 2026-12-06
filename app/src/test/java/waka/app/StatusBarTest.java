@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -30,6 +31,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class StatusBarTest extends OffScreenApplicationTest {
 
     private static final long BYTES_PER_MEGABYTE = 1024L * 1024L;
+
+    @BeforeEach
+    void openSampleTabs() throws Exception {
+        onFxThread(() -> {
+            DocumentTabs tabs = shell().documentTabs();
+            DocumentTab first = tabs.open("iris.arff");
+            tabs.open("diabetes.arff");
+            tabs.activeTabProperty().set(first);
+        });
+    }
 
     @Test
     @DisplayName("the status bar is 22px high, uses --accent-sub fill, and holds no action buttons")

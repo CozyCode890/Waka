@@ -41,13 +41,13 @@ public final class SchemePicker {
     private static final double EDGE_MARGIN = 8;
     private static final double ANCHOR_GAP = 2;
 
-    private final List<SchemeDescriptor> schemes;
     private final Pane scrim = new Pane();
     private final VBox menuCard = new VBox();
     private final BooleanProperty showing = new SimpleBooleanProperty(this, "showing", false);
     private final Map<String, Button> itemsByClassName = new LinkedHashMap<>();
     private final Map<String, FontIcon> checksByClassName = new LinkedHashMap<>();
 
+    private List<SchemeDescriptor> schemes = List.of();
     private Consumer<SchemeDescriptor> onSchemeSelected = ignored -> {
     };
 
@@ -56,7 +56,7 @@ public final class SchemePicker {
     }
 
     public SchemePicker(List<SchemeDescriptor> schemes) {
-        this.schemes = List.copyOf(Objects.requireNonNull(schemes, "schemes"));
+        Objects.requireNonNull(schemes, "schemes");
 
         scrim.getStyleClass().add("waka-scheme-picker-scrim");
         scrim.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
@@ -78,6 +78,19 @@ public final class SchemePicker {
                 event.consume();
             }
         });
+
+        scrim.getChildren().setAll(menuCard);
+        setSchemes(schemes);
+    }
+
+    /** Replaces the list of schemes shown by this picker and rebuilds its menu items. */
+    public void setSchemes(List<SchemeDescriptor> schemes) {
+        Objects.requireNonNull(schemes, "schemes");
+        hide();
+        this.schemes = List.copyOf(schemes);
+        itemsByClassName.clear();
+        checksByClassName.clear();
+        menuCard.getChildren().clear();
 
         for (SchemeDescriptor scheme : this.schemes) {
             FontIcon check = new FontIcon(Feather.CHECK);
@@ -102,8 +115,6 @@ public final class SchemePicker {
             checksByClassName.put(scheme.className(), check);
             menuCard.getChildren().add(item);
         }
-
-        scrim.getChildren().setAll(menuCard);
     }
 
     /** Full-window overlay scrim holding the floating scheme menu card. */

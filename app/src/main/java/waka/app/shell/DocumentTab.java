@@ -66,6 +66,7 @@ public final class DocumentTab {
 
     private final String title;
     private final Region tabContent;
+    private Object userData;
 
     DocumentTab(String title) {
         this(title, null, ignored -> {});
@@ -146,6 +147,16 @@ public final class DocumentTab {
     /** Optional content region when this tab hosts a {@link HostedPanel}, or {@code null} for datasets. */
     public Region content() {
         return tabContent;
+    }
+
+    /** Caller-owned payload associated with this tab (for example a dataset session). */
+    public Object userData() {
+        return userData;
+    }
+
+    /** Attaches caller-owned metadata to this tab. */
+    public void setUserData(Object data) {
+        this.userData = data;
     }
 
     /** True while this is the tab the document area is showing. */

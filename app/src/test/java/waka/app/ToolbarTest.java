@@ -18,7 +18,7 @@ import waka.app.shell.Toolbar;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>40px tall with 28px controls, carrying the Apply/Stop pair that
  * swaps state without moving and an option string that is always visible, mono and
- * editable. Both are inert in S01, and that is asserted rather than assumed.
+ * editable.
  */
 class ToolbarTest extends OffScreenApplicationTest {
 
@@ -141,14 +141,28 @@ class ToolbarTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("both controls are inert until S02")
-    void bothControlsAreInert() throws Exception {
-        assertNull(onFxThread(() -> {
-            return toolbar().applyButton().getOnAction();
-        }), "Apply has nothing to apply in S01, so it is given no handler at all");
-        assertNull(onFxThread(() -> {
-            return toolbar().stopButton().getOnAction();
-        }), "Stop has nothing to stop in S01, so it is given no handler at all");
+    @DisplayName("Apply and Stop have handlers wired and keep their fixed positions")
+    void applyAndStopHaveHandlersAndKeepFixedPositions() throws Exception {
+        Button apply = toolbar().applyButton();
+        Button stop = toolbar().stopButton();
+
+        assertNotNull(onFxThread(() -> {
+            return apply.getOnAction();
+        }), "Apply must be wired to the workspace action handler");
+        assertNotNull(onFxThread(() -> {
+            return stop.getOnAction();
+        }), "Stop must be wired to the workspace stop handler");
+
+        Bounds applyBefore = boundsOf(apply);
+        Bounds stopBefore = boundsOf(stop);
+
+        onFxThread(apply::fire);
+        onFxThread(stop::fire);
+
+        assertFalse(toolbar().isRunning(),
+                "firing Apply or Stop without an active dataset leaves idle state intact");
+        assertSameBox(applyBefore, boundsOf(apply), "Apply");
+        assertSameBox(stopBefore, boundsOf(stop), "Stop");
     }
 
     @Test

@@ -1263,4 +1263,191 @@
     -fx-spacing: 8px;
 }
 
+/* =================================================== Welcome & Datasets =================== */
+
+.waka-task-view-slot {
+    -fx-background-color: transparent;
+}
+
+.waka-welcome-body {
+    -fx-background-color: transparent;
+    -fx-padding: 28px 32px;
+}
+
+.waka-welcome-icon {
+    -fx-icon-size: 28;
+    -fx-icon-color: -waka-accent;
+}
+
+.waka-welcome-title {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-welcome-subtitle {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-welcome-open-btn .ikonli-font-icon {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-accent-fg;
+}
+
+.waka-datasets-side,
+.waka-datasets-content {
+    -fx-background-color: transparent;
+}
+
+.waka-datasets-head {
+    -fx-background-color: transparent;
+    -fx-padding: 8px 12px 8px 12px;
+}
+
+.waka-datasets-open-btn {
+    -fx-cursor: hand;
+}
+
+.waka-datasets-open-icon {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-fg1;
+}
+
+.waka-datasets-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-datasets-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-datasets-list {
+    -fx-background-color: transparent;
+    -fx-padding: 4px 8px 12px 8px;
+    -fx-spacing: 4px;
+}
+
+.waka-dataset-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-padding: 6px 10px;
+    -fx-cursor: hand;
+}
+
+.waka-dataset-item:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-dataset-item-active,
+.waka-dataset-item-active:hover {
+    -fx-background-color: -waka-accent-sub;
+    -fx-border-color: -waka-stroke-ctl -waka-stroke-ctl -waka-stroke-ctl -waka-accent;
+    -fx-border-width: 1px 1px 1px 2px;
+}
+
+.waka-dataset-item-name {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-dataset-item-active .waka-dataset-item-name {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-dataset-item-meta {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-dataset-item-dot {
+    -fx-background-color: -waka-accent;
+    -fx-background-radius: 7px;
+}
+
+/* =================================================== Preprocess & Histogram =============== */
+
+.waka-preprocess {
+    -fx-background-color: transparent;
+    -fx-padding: 12px 16px 16px 16px;
+}
+
+.waka-preprocess-header {
+    -fx-background-color: transparent;
+}
+
+.waka-preprocess-relation {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-preprocess-dims,
+.waka-preprocess-class-label,
+.waka-preprocess-empty-stats {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-preprocess-split,
+.waka-preprocess-body {
+    -fx-background-color: transparent;
+}
+
+.waka-preprocess-card {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 12px;
+}
+
+.waka-preprocess-section-head {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-selected-attr-name {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-stat-key {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-stat-value {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-attr-table,
+.waka-preview-table {
+    -fx-background-color: transparent;
+    -fx-border-color: -waka-divider;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+}
+
+.waka-attr-table .table-cell,
+.waka-preview-table .table-cell {
+    -fx-padding: 0 8px;
+    -fx-font-size: 13px;
+}
+
+.waka-histogram-wrap,
+.waka-histogram-canvas-host {
+    -fx-background-color: transparent;
+}
+
+.waka-cls1-probe {
+    -fx-background-color: -waka-cls1;
+}
+
+.waka-cls2-probe {
+    -fx-background-color: -waka-cls2;
+}
+
+.waka-cls3-probe {
+    -fx-background-color: -waka-cls3;
+}
 

@@ -1,5 +1,9 @@
 package waka.app.shell;
 
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
+
 import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -43,6 +47,8 @@ public final class SidePanel {
     private final FontIcon emptyIcon = new FontIcon(Feather.DATABASE);
     private final Label emptyTitle = new Label();
     private final Label emptyBody = new Label();
+    private final VBox emptyState;
+    private final Map<RailMode, Region> modeContents = new EnumMap<>(RailMode.class);
 
     private final BooleanProperty open = new SimpleBooleanProperty(this, "open", true);
     private final ObjectProperty<RailMode> mode =
@@ -90,7 +96,7 @@ public final class SidePanel {
         emptyBody.setTextAlignment(TextAlignment.CENTER);
         emptyBody.setAlignment(Pos.CENTER);
 
-        VBox emptyState = new VBox(Geometry.SPACING * 2, emptyIcon, emptyTitle, emptyBody);
+        emptyState = new VBox(Geometry.SPACING * 2, emptyIcon, emptyTitle, emptyBody);
         emptyState.getStyleClass().add("waka-side-empty");
         emptyState.setAlignment(Pos.TOP_CENTER);
 
@@ -151,6 +157,17 @@ public final class SidePanel {
         return bodyContainer;
     }
 
+    /** Registers or clears a custom content region for {@code mode}. */
+    public void setModeContent(RailMode mode, Region content) {
+        Objects.requireNonNull(mode, "mode");
+        if (content == null) {
+            modeContents.remove(mode);
+        } else {
+            modeContents.put(mode, content);
+        }
+        refreshMode();
+    }
+
     private void refreshVisibility(boolean isNowOpen) {
         node.setVisible(isNowOpen);
         node.setManaged(isNowOpen);
@@ -163,6 +180,8 @@ public final class SidePanel {
         emptyIcon.setIconCode(current.icon());
         emptyTitle.setText(Strings.get(prefix + ".emptyTitle"));
         emptyBody.setText(Strings.get(prefix + ".emptyBody"));
+        Region custom = modeContents.get(current);
+        bodyContainer.getChildren().setAll(custom != null ? custom : emptyState);
     }
 
     private static String keyPrefix(RailMode mode) {

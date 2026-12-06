@@ -1,9 +1,12 @@
 package waka.app;
 
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
@@ -16,6 +19,7 @@ import javafx.scene.Scene;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
@@ -25,9 +29,14 @@ import waka.app.settings.SettingsView;
 import waka.app.shell.RailMode;
 import waka.app.shell.RailSide;
 import waka.app.shell.ShellFrame;
+import waka.app.workspace.DatasetSession;
+import waka.app.workspace.WorkspaceController;
 import waka.core.WakaPaths;
 import waka.core.commands.CommandDescriptor;
 import waka.core.commands.CommandRegistry;
+import waka.core.engine.DefaultWekaEngine;
+import waka.core.engine.WekaEngine;
+import waka.core.i18n.Strings;
 import waka.core.keymap.Keymap;
 import waka.core.settings.AppSettings;
 import waka.core.settings.SettingsStore;
@@ -97,6 +106,8 @@ public final class WakaApplication extends Application {
     private MicaWindow.Report lastMaterialReport;
     private SettingsStore settingsStore;
     private SettingsView settingsView;
+    private WekaEngine engine;
+    private WorkspaceController workspace;
     private String configuredAccent = AppSettings.DEFAULT_ACCENT;
     private boolean loadingSettings;
 
@@ -146,6 +157,10 @@ public final class WakaApplication extends Application {
         shell.registerSettingsPanel(settingsView.hostedPanel());
         shell.hostedPanels().bindAppearance(stylesheet(), theme.darkProperty(), stage);
 
+        engine = new DefaultWekaEngine();
+        workspace = new WorkspaceController(
+                shell, engine, theme.darkProperty(), this::chooseDatasetFile);
+
         registerCommands();
         reloadKeymap(configDir);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
@@ -191,6 +206,11 @@ public final class WakaApplication extends Application {
         shell.statusBar().stopHeapPolling();
         shell.undoToast().dismiss();
         shell.bottomPanel().terminalView().shutdown();
+        if (workspace != null) {
+            workspace.shutdown();
+        } else if (engine != null) {
+            engine.close();
+        }
     }
 
     /** The registry of commands available to the command palette and keymap. */
@@ -247,6 +267,25 @@ public final class WakaApplication extends Application {
     /** The non-modal scheme options editor hosted inside {@link ShellFrame#hostedPanels()}. */
     public OptionsEditor optionsEditor() {
         return shell.optionsEditor();
+    }
+
+    /** Opens a dataset file asynchronously into a new workspace tab and returns its session. */
+    public CompletableFuture<DatasetSession> openDataset(Path file) {
+        if (workspace == null) {
+            return CompletableFuture.failedFuture(
+                    new IllegalStateException("Workspace is not initialized yet"));
+        }
+        return workspace.openDataset(file);
+    }
+
+    /** Coordinates open dataset sessions, Explorer task views, and engine runs. */
+    public WorkspaceController workspace() {
+        return workspace;
+    }
+
+    /** The UI-free Weka execution engine backing workspace operations. */
+    public WekaEngine engine() {
+        return engine;
     }
 
     /**
@@ -429,6 +468,20 @@ public final class WakaApplication extends Application {
             case "RIGHT" -> RailSide.RIGHT;
             default -> RailSide.DEFAULT;
         };
+    }
+
+    private Optional<Path> chooseDatasetFile() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(Strings.get("dialog.openDataset.title"));
+        chooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter(
+                        Strings.get("dialog.openDataset.filterSupported"),
+                        "*.arff", "*.csv", "*.arff.gz", "*.arff.bz2", "*.csv.gz", "*.csv.bz2"),
+                new FileChooser.ExtensionFilter(
+                        Strings.get("dialog.openDataset.filterAll"),
+                        "*.*"));
+        File chosen = chooser.showOpenDialog(stage);
+        return Optional.ofNullable(chosen).map(File::toPath);
     }
 
     private static String stylesheet() {

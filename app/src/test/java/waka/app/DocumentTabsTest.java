@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +32,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * than a robot, because moving a real pointer would need the window on the screen.
  */
 class DocumentTabsTest extends OffScreenApplicationTest {
+
+    @BeforeEach
+    void openSampleTabs() throws Exception {
+        onFxThread(() -> {
+            DocumentTabs documentTabs = tabs();
+            DocumentTab first = documentTabs.open("iris.arff");
+            DocumentTab second = documentTabs.open("diabetes.arff");
+            second.unsavedProperty().set(true);
+            documentTabs.activeTabProperty().set(first);
+        });
+    }
 
     @Test
     @DisplayName("the tab is 35px tall, and its accent bar is 2px")

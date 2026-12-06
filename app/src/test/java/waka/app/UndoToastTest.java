@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.testfx.util.WaitForAsyncUtils;
@@ -34,6 +35,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * integration.
  */
 class UndoToastTest extends OffScreenApplicationTest {
+
+    @BeforeEach
+    void openSampleTabs() throws Exception {
+        onFxThread(() -> {
+            DocumentTabs tabs = shell().documentTabs();
+            DocumentTab first = tabs.open("iris.arff");
+            DocumentTab second = tabs.open("diabetes.arff");
+            second.unsavedProperty().set(true);
+            tabs.activeTabProperty().set(first);
+        });
+    }
 
     @Test
     @DisplayName("the toast sits in the bottom-right corner above the status bar")
