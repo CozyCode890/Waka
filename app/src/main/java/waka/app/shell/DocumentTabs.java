@@ -2,6 +2,8 @@ package waka.app.shell;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -22,11 +24,17 @@ import waka.app.Geometry;
  */
 public final class DocumentTabs {
 
+    /** Metadata captured when a tab closes so an undo action can reopen it in place. */
+    public record ClosedTab(String title, int index, boolean unsaved, boolean wasActive) {
+    }
+
     private final HBox strip = new HBox();
     private final List<DocumentTab> tabs = new ArrayList<>();
 
     private final ObjectProperty<DocumentTab> activeTab =
             new SimpleObjectProperty<>(this, "activeTab", null);
+
+    private Consumer<ClosedTab> onTabClosed;
 
     DocumentTabs() {
         strip.getStyleClass().add("waka-document-tabs");
@@ -42,6 +50,11 @@ public final class DocumentTabs {
                 isActive.activeProperty().set(true);
             }
         });
+    }
+
+    /** Registers a callback invoked whenever a tab is closed. */
+    public void setOnTabClosed(Consumer<ClosedTab> onTabClosed) {
+        this.onTabClosed = onTabClosed;
     }
 
     /** The node to put at the top of the document area. */
@@ -69,12 +82,14 @@ public final class DocumentTabs {
      * @param title the dataset's file name - data, not a translated string. See {@link DocumentTab}
      */
     public DocumentTab open(String title) {
-        DocumentTab tab = new DocumentTab(title, this::close);
-        tab.region().setOnMouseClicked(click -> activeTab.set(tab));
-        tabs.add(tab);
-        strip.getChildren().add(tab.region());
-        activeTab.set(tab);
-        return tab;
+        return insertTab(tabs.size(), title, false, true);
+    }
+
+    /** Reopens a previously closed tab at its former position and activates it. */
+    public DocumentTab restore(ClosedTab closed) {
+        Objects.requireNonNull(closed, "closed");
+        int insertAt = Math.max(0, Math.min(closed.index(), tabs.size()));
+        return insertTab(insertAt, closed.title(), closed.unsaved(), true);
     }
 
     /**
@@ -90,20 +105,39 @@ public final class DocumentTabs {
             return;
         }
 
+        boolean wasActive = activeTab.get() == tab;
+        ClosedTab closed = new ClosedTab(
+                tab.title(), position, tab.unsavedProperty().get(), wasActive);
+
         tabs.remove(position);
         strip.getChildren().remove(tab.region());
         tab.activeProperty().set(false);
 
-        if (activeTab.get() != tab) {
-            return;
+        if (wasActive) {
+            if (tabs.isEmpty()) {
+                activeTab.set(null);
+            } else {
+                // The neighbour to the left, or the new first tab when the one closed was itself first.
+                // Written out rather than folded into one expression: the three cases are easy to get
+                // subtly wrong, and closing the LAST of three tabs is the one that catches a clever line.
+                activeTab.set(tabs.get(position > 0 ? position - 1 : 0));
+            }
         }
-        if (tabs.isEmpty()) {
-            activeTab.set(null);
-            return;
+
+        if (onTabClosed != null) {
+            onTabClosed.accept(closed);
         }
-        // The neighbour to the left, or the new first tab when the one closed was itself first.
-        // Written out rather than folded into one expression: the three cases are easy to get
-        // subtly wrong, and closing the LAST of three tabs is the one that catches a clever line.
-        activeTab.set(tabs.get(position > 0 ? position - 1 : 0));
+    }
+
+    private DocumentTab insertTab(int index, String title, boolean unsaved, boolean activate) {
+        DocumentTab tab = new DocumentTab(title, this::close);
+        tab.unsavedProperty().set(unsaved);
+        tab.region().setOnMouseClicked(click -> activeTab.set(tab));
+        tabs.add(index, tab);
+        strip.getChildren().add(index, tab.region());
+        if (activate) {
+            activeTab.set(tab);
+        }
+        return tab;
     }
 }

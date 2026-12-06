@@ -1,8 +1,13 @@
 package waka.app;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -15,6 +20,8 @@ import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
+
+import waka.core.WakaPaths;
 
 /**
  * The harness every GUI test in this project inherits: one real JavaFX stage, driven by TestFX,
@@ -60,6 +67,9 @@ abstract class OffScreenApplicationTest {
 
     protected WakaApplication application;
 
+    private Path testConfigDir;
+    private String previousConfigDirProperty;
+
     @BeforeAll
     static void bootJavaFxWithNothingOnScreen() throws TimeoutException {
         Stage testFxOwnStage = FxToolkit.registerPrimaryStage();
@@ -73,7 +83,11 @@ abstract class OffScreenApplicationTest {
     }
 
     @BeforeEach
-    void launchWaka() throws TimeoutException {
+    void launchWaka() throws IOException, TimeoutException {
+        previousConfigDirProperty = System.getProperty(WakaPaths.CONFIG_DIR_PROPERTY);
+        testConfigDir = Files.createTempDirectory("waka-test-config-");
+        System.setProperty(WakaPaths.CONFIG_DIR_PROPERTY, testConfigDir.toString());
+
         // A fresh stage per test, never shown, so start() may still choose its style. Also means
         // one test cannot leave a window behind for FindWindowW to pick up in the next.
         FxToolkit.registerStage(Stage::new);
@@ -82,8 +96,37 @@ abstract class OffScreenApplicationTest {
     }
 
     @AfterEach
-    void closeWaka() throws TimeoutException {
-        FxToolkit.cleanupApplication(application);
+    void closeWaka() throws IOException, TimeoutException {
+        try {
+            FxToolkit.cleanupApplication(application);
+        } finally {
+            restoreConfigDirProperty();
+            deleteDirectory(testConfigDir);
+        }
+    }
+
+    /** Isolated temporary configuration directory active for the current test. */
+    protected Path configDir() {
+        return testConfigDir;
+    }
+
+    private void restoreConfigDirProperty() {
+        if (previousConfigDirProperty == null) {
+            System.clearProperty(WakaPaths.CONFIG_DIR_PROPERTY);
+        } else {
+            System.setProperty(WakaPaths.CONFIG_DIR_PROPERTY, previousConfigDirProperty);
+        }
+    }
+
+    private static void deleteDirectory(Path dir) throws IOException {
+        if (dir == null || !Files.exists(dir)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(dir)) {
+            for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
+                Files.deleteIfExists(path);
+            }
+        }
     }
 
     protected Stage stage() {

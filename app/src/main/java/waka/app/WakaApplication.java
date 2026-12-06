@@ -1,5 +1,8 @@
 package waka.app;
 
+import java.nio.file.Path;
+import java.util.Objects;
+
 import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
 
@@ -8,13 +11,19 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import waka.app.shell.RailMode;
 import waka.app.shell.ShellFrame;
+import waka.core.WakaPaths;
+import waka.core.commands.CommandDescriptor;
+import waka.core.commands.CommandRegistry;
+import waka.core.keymap.Keymap;
 
 /**
  * The application. One window, one {@link StageStyle#UNIFIED} stage, the native Windows caption
@@ -72,6 +81,9 @@ public final class WakaApplication extends Application {
     private final ThemeService theme = new ThemeService();
     private final BooleanProperty micaEnabled = new SimpleBooleanProperty(this, "micaEnabled", true);
     private final ShellFrame shell = new ShellFrame();
+    private final CommandRegistry commands = new CommandRegistry();
+    private Keymap keymap = Keymap.loadDefaults();
+    private final KeymapDispatcher keymapDispatcher = new KeymapDispatcher(this::keymap, commands);
 
     private Stage stage;
     private Region root;
@@ -112,6 +124,16 @@ public final class WakaApplication extends Application {
         scene.setFill(Color.TRANSPARENT);
         scene.getStylesheets().add(stylesheet());
 
+        registerCommands();
+        reloadKeymap(WakaPaths.configDir());
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (shell.commandPalette().handleKeyPressed(event)) {
+                event.consume();
+                return;
+            }
+            keymapDispatcher.handle(event);
+        });
+
         stage.setScene(scene);
         placeWindow(stage);
 
@@ -138,6 +160,24 @@ public final class WakaApplication extends Application {
     @Override
     public void stop() {
         shell.statusBar().stopHeapPolling();
+        shell.undoToast().dismiss();
+    }
+
+    /** The registry of commands available to the command palette and keymap. */
+    public CommandRegistry commands() {
+        return commands;
+    }
+
+    /** The active keymap loaded from the bundled defaults and user overrides. */
+    public Keymap keymap() {
+        return keymap;
+    }
+
+    /** Loads keybindings from {@code configDir} and updates the command palette badges. */
+    public void reloadKeymap(Path configDir) {
+        Objects.requireNonNull(configDir, "configDir");
+        this.keymap = Keymap.load(configDir);
+        shell.commandPalette().bind(commands, keymap);
     }
 
     /** Auto, light or dark, and whether Mica is on. The Settings screen binds here. */
@@ -232,6 +272,48 @@ public final class WakaApplication extends Application {
         Rectangle2D visible = Screen.getPrimary().getVisualBounds();
         stage.setX(visible.getMinX() + (visible.getWidth() - INITIAL_WIDTH) / 2);
         stage.setY(visible.getMinY() + (visible.getHeight() - INITIAL_HEIGHT) / 2);
+    }
+
+    private void registerCommands() {
+        commands.register(
+                new CommandDescriptor(
+                        "view.toggleSidePanel",
+                        "command.category.view",
+                        "command.view.toggleSidePanel"),
+                () -> shell.sidePanel().toggle());
+        commands.register(
+                new CommandDescriptor(
+                        "view.toggleBottomPanel",
+                        "command.category.view",
+                        "command.view.toggleBottomPanel"),
+                () -> shell.bottomPanel().toggle());
+        commands.register(
+                new CommandDescriptor(
+                        "view.commandPalette",
+                        "command.category.view",
+                        "command.view.commandPalette"),
+                () -> {
+                    if (shell.commandPalette().isOpen()) {
+                        shell.commandPalette().close();
+                    } else {
+                        shell.commandPalette().open();
+                    }
+                });
+        commands.register(
+                new CommandDescriptor(
+                        "view.toggleRailSide",
+                        "command.category.view",
+                        "command.view.toggleRailSide"),
+                () -> shell.railSideProperty().set(shell.railSide().opposite()));
+        commands.register(
+                new CommandDescriptor(
+                        "app.settings",
+                        "command.category.app",
+                        "command.app.settings"),
+                () -> {
+                    shell.rail().activeModeProperty().set(RailMode.SETTINGS);
+                    shell.sidePanel().openProperty().set(true);
+                });
     }
 
     private static String stylesheet() {

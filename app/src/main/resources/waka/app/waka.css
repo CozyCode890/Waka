@@ -668,3 +668,129 @@
     -fx-background-radius: 2px;
 }
 
+/* ======================================================== Undo toast ====================== */
+
+.waka-toast {
+    -fx-background-color: -waka-mica, -waka-card;
+    -fx-background-insets: 0, 0;
+    -fx-background-radius: 8px, 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.22), 16, 0, 0, 4);
+}
+
+.waka-toast-message {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-toast-undo {
+    -fx-background-color: -waka-accent-sub;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 4px 10px;
+    -fx-text-fill: -waka-accent;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+}
+
+.waka-toast-undo:hover {
+    -fx-background-color: -waka-accent;
+    -fx-text-fill: -waka-accent-fg;
+}
+
+/* =================================================== Command palette ====================== */
+
+.waka-palette-scrim {
+    -fx-background-color: rgba(0, 0, 0, 0.30);
+}
+
+.waka-palette {
+    -fx-background-color: -waka-mica, -waka-card;
+    -fx-background-insets: 0, 0;
+    -fx-background-radius: 8px, 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.28), 24, 0, 0, 8);
+}
+
+.waka-palette-input-wrap {
+    -fx-padding: 10px 12px;
+}
+
+.waka-palette-input {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl -waka-stroke-ctl -waka-accent -waka-stroke-ctl;
+    -fx-border-insets: 0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 6px 10px;
+    -fx-text-fill: -waka-fg1;
+    -fx-prompt-text-fill: -waka-fg3;
+}
+
+.waka-palette-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-palette-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-palette-list {
+    -fx-background-color: transparent;
+    -fx-padding: 6px;
+    -fx-spacing: 2px;
+}
+
+.waka-palette-row {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-padding: 7px 10px;
+    -fx-spacing: 8px;
+    -fx-cursor: hand;
+}
+
+.waka-palette-row:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-palette-row-selected,
+.waka-palette-row-selected:hover {
+    -fx-background-color: -waka-accent-sub;
+}
+
+.waka-palette-row-label {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-palette-row-selected .waka-palette-row-label {
+    -fx-font-weight: 600;
+}
+
+.waka-palette-empty {
+    -fx-text-fill: -waka-fg3;
+    -fx-padding: 16px 12px;
+}
+
+.waka-kbd {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 2px 6px;
+    -fx-text-fill: -waka-fg2;
+    -fx-font-size: 11px;
+    -fx-font-family: "Consolas";
+}
+

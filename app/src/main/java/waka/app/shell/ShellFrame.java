@@ -3,6 +3,7 @@ package waka.app.shell;
 import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
@@ -51,6 +52,7 @@ public final class ShellFrame {
      * {@code --divider}.
      */
     private static final double DIVIDER_THICKNESS = 1;
+    private static final double TOAST_EDGE_MARGIN = 12;
 
     private final ObjectProperty<RailSide> railSide =
             new SimpleObjectProperty<>(this, "railSide", RailSide.DEFAULT);
@@ -58,6 +60,8 @@ public final class ShellFrame {
     private final Rail rail = new Rail(railSide);
     private final SidePanel sidePanel = new SidePanel();
     private final StatusBar statusBar = new StatusBar();
+    private final UndoToast undoToast = new UndoToast();
+    private final CommandPalette commandPalette = new CommandPalette();
 
     private final Region railDivider = verticalRegion("waka-divider", DIVIDER_THICKNESS);
     private final Region sidePanelDivider = verticalRegion("waka-divider", DIVIDER_THICKNESS);
@@ -74,7 +78,8 @@ public final class ShellFrame {
     private final VBox documentArea = new VBox();
 
     private final HBox contentRow = new HBox();
-    private final VBox root = new VBox();
+    private final VBox shellLayout = new VBox();
+    private final StackPane overlayRoot = new StackPane();
 
     public ShellFrame() {
         documentArea.getStyleClass().add("waka-document-area");
@@ -110,8 +115,20 @@ public final class ShellFrame {
         VBox.setVgrow(contentRow, Priority.ALWAYS);
         contentRow.setMaxHeight(Double.MAX_VALUE);
 
-        root.getStyleClass().add("waka-shell");
-        root.getChildren().setAll(contentRow, statusBarDivider, statusBar.region());
+        shellLayout.getStyleClass().add("waka-shell");
+        shellLayout.getChildren().setAll(contentRow, statusBarDivider, statusBar.region());
+
+        StackPane.setAlignment(undoToast.region(), Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(undoToast.region(), new Insets(
+                0,
+                TOAST_EDGE_MARGIN,
+                Geometry.STATUS_BAR_HEIGHT + DIVIDER_THICKNESS + TOAST_EDGE_MARGIN,
+                0));
+
+        overlayRoot.getStyleClass().add("waka-overlay-root");
+        overlayRoot.setPickOnBounds(false);
+        overlayRoot.getChildren().setAll(
+                shellLayout, undoToast.region(), commandPalette.region());
 
         arrangeContentRow();
         railSide.addListener((property, wasOn, isOn) -> arrangeContentRow());
@@ -137,12 +154,15 @@ public final class ShellFrame {
         updateBottomPanelDivider(bottomPanel.isOpen());
 
         documentTabs.activeTabProperty().addListener((property, oldTab, newTab) -> updateStatusBarDataset(newTab));
+        documentTabs.setOnTabClosed(closed -> undoToast.show(
+                Strings.format("toast.tabClosed", closed.title()),
+                () -> documentTabs.restore(closed)));
         updateStatusBarDataset(documentTabs.activeTab());
     }
 
     /** The node to hand to a {@code Scene}. */
     public Region region() {
-        return root;
+        return overlayRoot;
     }
 
     /**
@@ -201,6 +221,16 @@ public final class ShellFrame {
     /** The 22px strip along the bottom. */
     public StatusBar statusBar() {
         return statusBar;
+    }
+
+    /** The non-modal bottom-right undo toast overlay. */
+    public UndoToast undoToast() {
+        return undoToast;
+    }
+
+    /** The floating command palette overlay. */
+    public CommandPalette commandPalette() {
+        return commandPalette;
     }
 
     /**
