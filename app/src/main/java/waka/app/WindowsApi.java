@@ -19,7 +19,7 @@ import java.lang.invoke.MethodHandle;
  * its own functions and keeps its own constants - this class holds only the linking, which is
  * the part that would otherwise be copied.
  *
- * <p>Windows-only by design. PLAN's NON-goals rule out macOS and Linux builds, so there is no
+ * <p>Windows-only by design (macOS and Linux are out of scope for v1), so there is no
  * abstraction here waiting for a second implementation: a class that calls into Windows says so
  * in its name instead.
  */

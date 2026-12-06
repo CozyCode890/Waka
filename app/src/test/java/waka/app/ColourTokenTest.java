@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Proves that DESIGN.md §Colour actually reaches a node, rather than merely being written down
+ * Proves that the palette tokens actually reach a node, rather than merely being written down
  * in {@code waka.css}.
  *
  * <p>This test exists because the first version of that stylesheet looked right and did nothing:
@@ -20,8 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * swallowed, leaving the surfaces unpainted. A stylesheet cannot be reviewed by reading it.
  *
  * <p>It reads the two tokens off the nodes that own them: {@code --accent} from the rail's
- * active-mode bar (G-003, S01-T14) and {@code --card} from the active document tab (G-005,
- * S01-T15). It pointed at the S01 placeholder until those two existed, because a token proven on
+ * active-mode bar and {@code --card} from the active document tab. It pointed at the S01 placeholder until those two existed, because a token proven on
  * a placeholder is proven one step away from where it matters.
  */
 class ColourTokenTest extends OffScreenApplicationTest {
@@ -35,7 +34,7 @@ class ColourTokenTest extends OffScreenApplicationTest {
         });
 
         assertEquals(Color.web("#4CC2FF"), backgroundOf(".waka-rail-indicator"),
-                "DESIGN §Colour locks the dark accent at #4CC2FF. If this is null or a String, "
+                "Dark accent must resolve to #4CC2FF. If this is null or a String, "
                 + "the -waka-* token did not resolve and every colour in waka.css is inert.");
     }
 
@@ -48,7 +47,7 @@ class ColourTokenTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("G-016: turning Mica off swaps the card fill for a solid one")
+    @DisplayName("turning Mica off swaps the card fill for a solid one")
     void micaOffSwapsTheLayerFills() throws Exception {
         onFxThread(() -> {
             application.themeService().setMode(ThemeService.Mode.LIGHT);
@@ -63,7 +62,7 @@ class ColourTokenTest extends OffScreenApplicationTest {
                 "light --card over Mica is #FFF at 70%");
         assertEquals(Color.web("#FAFAFA"), withoutMica,
                 "light --card with Mica off is the solid #FAFAFA, not the same alpha over "
-                + "nothing - that is what G-016 changed");
+                + "nothing");
     }
 
     /** The first background fill actually computed for the first node matching this selector. */

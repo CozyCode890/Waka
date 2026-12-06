@@ -48,7 +48,7 @@ import javafx.util.Duration;
  */
 public final class StackProbe extends Application {
 
-    /** DESIGN.md geometry: 26px rows. FACTS: horizontal virtualization only engages when
+    /** 26px rows; horizontal virtualization only engages when
      *  setFixedCellSize is set, so every table in this probe sets it. */
     private static final double ROW_HEIGHT = 26.0;
 
@@ -119,7 +119,7 @@ public final class StackProbe extends Application {
         Scene scene = new Scene(root, 1280, 820);
         scene.setFill(Color.TRANSPARENT);
 
-        // FACTS: StageStyle.TRANSPARENT forces JavaFX's UploadingPainter unconditionally on
+        // StageStyle.TRANSPARENT forces JavaFX's UploadingPainter unconditionally on
         // Windows, which costs a full-frame GPU readback. UNIFIED is the whole point of probe A.
         stage.initStyle(StageStyle.UNIFIED);
         stage.setTitle(windowTitle);
@@ -244,7 +244,7 @@ public final class StackProbe extends Application {
     /**
      * One column count per step, measured three ways. Scrolling down alone would flatter the
      * table at wide column counts; scrolling sideways is what brings new columns into view, and
-     * FACTS says TableColumn cells are not pooled, so that is where the cost should appear.
+     * TableColumn cells are not pooled, so that is where the cost should appear.
      */
     private void runColumnSweep(BorderPane root, int step, Runnable whenFinished) {
         if (step >= COLUMN_SWEEP.length) {
@@ -482,7 +482,7 @@ public final class StackProbe extends Application {
         System.out.println("probe | java=" + System.getProperty("java.version")
                 + " javafx=" + System.getProperty("javafx.runtime.version")
                 + " os=" + System.getProperty("os.name") + " " + System.getProperty("os.version"));
-        // S00-T07: this flag must be absent. FACTS says it caps JavaFX at 60fps and is not needed
+        // This flag must be absent: it caps JavaFX at 60fps and is not needed
         // from JavaFX 27, so a value other than null here invalidates the frame-time numbers.
         System.out.println("probe | stageStyle=" + stage.getStyle()
                 + " fixedCellSize=" + ROW_HEIGHT

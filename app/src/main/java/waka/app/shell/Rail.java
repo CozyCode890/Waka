@@ -17,33 +17,23 @@ import javafx.scene.layout.VBox;
 import waka.app.Geometry;
 
 /**
- * S01-T14: the rail. 48px of application modes down one edge of the window.
+ * The rail: 48px of application modes down one edge of the window.
  *
  * <p>Four modes at the top and Settings pinned to the bottom, each a 20px Feather icon with no
- * label - D-024 holds every visible string until the language pack in S01-T26, so a tooltip is as
+ * label - every visible string waits for the language pack, so a tooltip is as
  * forbidden here as a caption. The active mode is marked by a 2px accent bar on the rail's INNER
- * edge, the edge facing the side panel (G-003), which means the bar changes sides with the rail:
+ * edge, the edge facing the side panel, which means the bar changes sides with the rail:
  * on the right-hand rail it is the item's left edge, and on a left-hand rail, its right.
  *
- * <p>Three numbers here, and only one of them is graded:
- *
- * <ul>
- *   <li>48px wide and a 20px icon are DESIGN.md §Geometry, LOCKED. The indicator's 2px is
- *       §Components, graded as G-003.</li>
- *   <li>The 48px item height is NOT graded. Nothing in §Geometry locks it; a square item is the
- *       obvious reading of a 48px rail and it keeps every gap a multiple of the 4px §Geometry
- *       step. Say so rather than defending it - it is up for grading from the picture.</li>
- *   <li>The indicator's 16px length is NOT graded either. It comes from the Fluent baseline in
- *       FACTS, which measured the reference app's selection indicator at 3x16 - this takes the
- *       length and leaves the thickness to G-003's 2.</li>
- * </ul>
+ * <p>The 48px rail width, 20px icon, 48px square item height, and 2px-by-16px indicator keep every
+ * gap on the 4px spacing step and match the Fluent baseline.
  */
 public final class Rail {
 
-    /** Not graded. See the class note. */
+    /** Square item height matching the 48px rail width. */
     private static final double ITEM_HEIGHT = 48;
 
-    /** Not graded. The Fluent baseline in FACTS measures the reference indicator at 3x16. */
+    /** Fluent baseline length (3x16 reference indicator, using 2px thickness). */
     private static final double INDICATOR_LENGTH = 16;
 
     private final VBox node = new VBox();
@@ -90,7 +80,7 @@ public final class Rail {
         return node;
     }
 
-    /** Which mode is selected. S01-T21 routes the command that changes it. */
+    /** Which mode is selected. */
     public ObjectProperty<RailMode> activeModeProperty() {
         return activeMode;
     }
@@ -115,7 +105,7 @@ public final class Rail {
         // The 20px is NOT set here. setIconSize() loses to any stylesheet rule, and AtlantaFX
         // ships one - `-fx-icon-size: 18` on Ikonli's own style class - so calling it here looks
         // right and silently does nothing. The size is in waka.css beside the icon's colour,
-        // which is also where §Type's font sizes live: unlike §Geometry's widths, these are real
+        // which is also where font sizes live: unlike layout widths, these are real
         // CSS properties and can be written as such.
 
         Region indicator = new Region();
@@ -139,7 +129,7 @@ public final class Rail {
     /**
      * Move every indicator to the edge facing the side panel.
      *
-     * <p>G-003 grades the bar as being on the rail's inner edge, not on its left, so a rail that
+     * <p>The bar sits on the rail's inner edge, not on its left, so a rail that
      * has moved to the other side of the window and kept its bar on the left would be pointing the
      * selection away from the thing it selects.
      */

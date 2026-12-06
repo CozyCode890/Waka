@@ -19,12 +19,12 @@ import javafx.scene.transform.Transform;
  * Writes what the application actually rendered to a PNG, so a region can be looked at and graded
  * without putting a window on anyone's screen.
  *
- * <p>This exists because of the gap S01-T12 left open: eight tests prove the shell's geometry and
- * colour are what DESIGN.md locks, and not one of them can say whether the result looks right. The
- * honest answer to that used to be "wait for S01-T29 and the screen". It does not have to be:
+ * <p>The automated tests prove the shell's geometry and
+ * colour, and not one of them can say whether the result looks right. The
+ * honest answer to that used to be "wait for a visible window". It does not have to be:
  * {@code Scene.snapshot} renders the scene graph on demand, and a scene parked at -4000,-4000
  * renders exactly the same pixels as one in front of the user. So the review picture is the real
- * one - the regions, the sizes and the fills the running application produced - and D-030's rule
+ * one - the regions, the sizes and the fills the running application produced - and the rule
  * about the screen is never touched.
  *
  * <p>Two things a snapshot cannot show, and claiming otherwise would be a lie:
@@ -38,7 +38,7 @@ import javafx.scene.transform.Transform;
  *       What the picture shows is everything below it.</li>
  * </ul>
  *
- * <p>No AWT reaches the application: {@code java.desktop} is used here, in test scope, and D-016's
+ * <p>No AWT reaches the application: {@code java.desktop} is used here, in test scope, and the
  * jlink image still links only the JDK and {@code javafx.*}.
  */
 final class ShellSnapshot {

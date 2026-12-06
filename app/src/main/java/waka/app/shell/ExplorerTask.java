@@ -1,9 +1,9 @@
 package waka.app.shell;
 
 /**
- * The six Explorer tasks in exact Weka order (D-012, G-007).
+ * The six Explorer tasks in exact Weka order.
  *
- * <p>Never shortened, never translated in v1 (D-024), never replaced by icons. Explorer's exact
+ * <p>Never shortened, never translated in v1, never replaced by icons. Explorer's exact
  * words are untouchable so that any student or researcher arriving from Weka finds Classify
  * exactly where they expect it.
  */

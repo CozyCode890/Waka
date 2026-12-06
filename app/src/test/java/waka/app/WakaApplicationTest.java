@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * S01-T11: the harness, put to work on the window S01-T05 to T08 build.
+ * The harness, put to work on the main window.
  *
  * <p>These are not screenshots and cannot be. What they check is everything about the window that
  * is a fact rather than a judgement: that the stage is the style Mica requires, that the window
@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * reach both the stylesheet and the native window, and that the registry read behind AUTO mode
  * agrees with what Windows' own tool reports.
  *
- * <p>Whether the result looks right is S01-T29's question, and it needs eyes and permission.
+ * <p>Whether the result looks right needs eyes and permission.
  */
 class WakaApplicationTest extends OffScreenApplicationTest {
 
@@ -36,11 +36,11 @@ class WakaApplicationTest extends OffScreenApplicationTest {
         assertEquals(StageStyle.UNIFIED, onFxThread(() -> stage().getStyle()),
                 "Mica needs UNIFIED or TRANSPARENT, because GlassScene.getClearColor() is an "
                 + "opaque white for every other style; TRANSPARENT forces the slow uploading "
-                + "painter, so UNIFIED is the only option left. See D-014.");
+                + "painter, so UNIFIED is the only option left.");
 
         assertEquals(WakaApplication.WINDOW_TITLE, onFxThread(() -> stage().getTitle()),
                 "the title is how MicaWindow finds the native handle, so it is load-bearing "
-                + "rather than decoration. See D-034.");
+                + "rather than decoration.");
 
         assertTrue(onFxThread(() -> stage().isShowing()), "the window should be showing");
 
@@ -83,7 +83,7 @@ class WakaApplicationTest extends OffScreenApplicationTest {
                         + ", so waka.css cannot pick the right palette");
                 assertTrue(styleClasses.contains(mica ? "mica-on" : "mica-off"),
                         combination + ": the root carries " + styleClasses
-                        + ", so waka.css cannot pick the right layer fills (G-016)");
+                        + ", so waka.css cannot pick the right layer fills");
 
                 MicaWindow.Report report = application.lastMaterialReport();
                 assertEquals(mica, report.micaRequested(),

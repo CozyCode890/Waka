@@ -24,25 +24,24 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * S01-T14: the rail, measured off the real scene graph.
+ * The rail, measured off the real scene graph.
  *
- * <p>Same rule as {@link ShellFrameTest}: the numbers are written as literals from DESIGN.md, not
+ * <p>Same rule as {@link ShellFrameTest}: the numbers are written as literals from the spec, not
  * read back out of {@link Geometry}, and they go through {@code widthAsDrawn} because this display
- * rounds a region up to a whole device pixel. The two numbers in {@code Rail} that DESIGN does not
- * grade - the 48px item height and the indicator's 16px length - are deliberately NOT asserted
- * here. A test on an ungraded number only makes it harder to change once the user has looked at
- * the picture.
+ * rounds a region up to a whole device pixel. The 48px item height and 16px indicator length in
+ * {@code Rail} are deliberately NOT asserted here. A test on an ungraded number only makes it
+ * harder to change once the user has looked at the picture.
  */
 class RailTest extends OffScreenApplicationTest {
 
     @Test
-    @DisplayName("G-002: four modes, with Settings pinned below them")
+    @DisplayName("four modes, with Settings pinned below them")
     void theRailCarriesTheFiveModes() throws Exception {
         assertEquals(List.of(RailMode.DATASETS, RailMode.SEARCH, RailMode.RUNS,
                         RailMode.PACKAGES, RailMode.SETTINGS),
                 List.of(RailMode.values()),
-                "G-002 added Search as a fourth mode when W1 was graded; the Weka tasks stay off "
-                + "the rail and inside a document tab's segmented bar (D-012)");
+                "the rail has four top modes including Search; the Weka tasks stay off "
+                + "the rail and inside a document tab's segmented bar");
 
         Bounds packages = boundsOf(rail().item(RailMode.PACKAGES));
         Bounds settings = boundsOf(rail().item(RailMode.SETTINGS));
@@ -58,25 +57,25 @@ class RailTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("the icon is the 20px §Geometry locks")
+    @DisplayName("the icon is 20px")
     void theIconIsTheGradedSize() throws Exception {
         for (RailMode mode : RailMode.values()) {
             FontIcon icon = onFxThread(
                     () -> (FontIcon) rail().item(mode).lookup(".waka-rail-icon"));
             assertNotNull(icon, mode + " has no icon node");
             assertEquals(20, icon.getIconSize(),
-                    "DESIGN §Geometry locks the rail icon at 20px, centred in the 48px rail");
+                    "the rail icon is 20px, centred in the 48px rail");
         }
     }
 
     @Test
-    @DisplayName("G-003: the active mode's bar is 2px on the rail's INNER edge")
+    @DisplayName("the active mode's bar is 2px on the rail's INNER edge")
     void theIndicatorIsTwoPixelsOnTheInnerEdge() throws Exception {
         Bounds indicator = boundsOf(rail().indicator(RailMode.DATASETS));
         Bounds item = boundsOf(rail().item(RailMode.DATASETS));
 
         assertEquals(widthAsDrawn(2), indicator.getWidth(), FLOAT_NOISE,
-                "G-003 grades the active-mode bar at 2px");
+                "the active-mode bar is 2px wide");
         assertEquals(item.getMinX(), indicator.getMinX(), FLOAT_NOISE,
                 "with the rail on the RIGHT, the inner edge - the one facing the side panel - is "
                 + "the item's left edge");
@@ -87,7 +86,7 @@ class RailTest extends OffScreenApplicationTest {
                 boundsOf(rail().indicator(RailMode.DATASETS)).getMaxX(), FLOAT_NOISE,
                 "moved to the left edge of the window, the inner edge is now the item's RIGHT. A "
                 + "bar that stayed on the left would point the selection away from the panel it "
-                + "selects, which is the thing G-003 actually graded.");
+                + "selects.");
     }
 
     @Test

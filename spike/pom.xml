@@ -21,7 +21,7 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>25</maven.compiler.release>
 
-    <!-- Exact version strings confirmed against Maven Central in S00-T03. JavaFX GA on the 27
+    <!-- Exact version strings confirmed against Maven Central. JavaFX GA on the 27
          line is the plain string 27: no 27.0.1 exists. AtlantaFX 3.x contains only 3.0.0. -->
     <javafx.version>27</javafx.version>
     <atlantafx.version>3.0.0</atlantafx.version>
@@ -66,7 +66,7 @@
 
     <dependency>
       <!-- Declared only to prove it resolves and that its stylesheet applies. Confirming the
-           token names against DESIGN.md is S01's job, not this stage's. -->
+           token names against memory/SPEC.md is S01's job, not this stage's. -->
       <groupId>io.github.mkpaz</groupId>
       <artifactId>atlantafx-base</artifactId>
       <version>${atlantafx.version}</version>
@@ -122,7 +122,7 @@
                  puts on the module path. MicaWindow falls back to FindWindowW if this flag is
                  ever removed, which is how we learn what dropping it would cost in S01. -->
             <option>--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED</option>
-            <!-- S00-T07 and T08 read the painter and the GPU out of this log. -->
+            <!-- Read the painter and the GPU out of this log. -->
             <option>-Dprism.verbose=true</option>
             <option>-Dprobe=${probe}</option>
             <option>-Dtheme=${theme}</option>
@@ -141,7 +141,7 @@
           <mainClass>waka.spike.WekaLinkProbe</mainClass>
           <systemProperties>
             <systemProperty>
-              <!-- FACTS warns that some Weka entry points boot Swing inside our process. With
+              <!-- Some Weka entry points boot Swing inside our process. With
                    headless on, such an attempt throws instead of quietly succeeding here and
                    failing in S02. -->
               <key>java.awt.headless</key>

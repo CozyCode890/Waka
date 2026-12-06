@@ -22,23 +22,23 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * S01-T16: the segmented bar, measured off the real scene graph.
+ * The segmented bar, measured off the real scene graph.
  *
- * <p>The bar is 32px tall (DESIGN.md §Geometry, LOCKED), carries the six Explorer tasks in exact
- * order with exact words (G-007), and scrolls horizontally when narrow rather than shortening or
+ * <p>The bar is 32px tall, carries the six Explorer tasks in exact
+ * order with exact words, and scrolls horizontally when narrow rather than shortening or
  * wrapping any label.
  */
 class SegmentedBarTest extends OffScreenApplicationTest {
 
     @Test
-    @DisplayName("the segmented bar is the 32px §Geometry locks")
+    @DisplayName("the segmented bar is 32px tall")
     void theBarIsTheGradedHeight() throws Exception {
         assertEquals(heightAsDrawn(32), boundsOf(bar().bar()).getHeight(), FLOAT_NOISE,
-                "DESIGN §Geometry locks --h-segbar at 32px");
+                "--h-segbar is 32px");
     }
 
     @Test
-    @DisplayName("G-007: the six Explorer words in full, in exact Weka order")
+    @DisplayName("the six Explorer words in full, in exact Weka order")
     void theSixExplorerWordsInOrder() throws Exception {
         assertEquals(List.of(
                 ExplorerTask.PREPROCESS,
@@ -48,7 +48,7 @@ class SegmentedBarTest extends OffScreenApplicationTest {
                 ExplorerTask.SELECT_ATTRIBUTES,
                 ExplorerTask.VISUALIZE),
                 List.of(ExplorerTask.values()),
-                "G-007 locks Explorer's six tasks in their exact order");
+                "Explorer's six tasks must appear in their exact order");
 
         assertEquals(List.of(
                 "Preprocess",
@@ -58,7 +58,7 @@ class SegmentedBarTest extends OffScreenApplicationTest {
                 "Select attributes",
                 "Visualize"),
                 List.of(ExplorerTask.values()).stream().map(ExplorerTask::label).toList(),
-                "Explorer's words are untouchable - never shortened and never translated in v1 (D-024)");
+                "Explorer's words are untouchable - never shortened and never translated in v1");
 
         for (ExplorerTask task : ExplorerTask.values()) {
             Label label = bar().segment(task);
@@ -93,7 +93,7 @@ class SegmentedBarTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("G-007: the bar scrolls horizontally when narrow rather than truncating words")
+    @DisplayName("the bar scrolls horizontally when narrow rather than truncating words")
     void scrollsWhenNarrow() throws Exception {
         ScrollPane scrollPane = bar().scrollPane();
 

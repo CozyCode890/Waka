@@ -22,16 +22,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * S01-T17: the toolbar, measured off the real scene graph.
+ * The toolbar, measured off the real scene graph.
  *
- * <p>40px tall with 28px controls (DESIGN.md §Geometry, LOCKED), carrying the Apply/Stop pair that
- * swaps state without moving (G-013) and an option string that is always visible, mono and
- * editable (G-008). Both are inert in S01, and that is asserted rather than assumed.
+ * <p>40px tall with 28px controls, carrying the Apply/Stop pair that
+ * swaps state without moving and an option string that is always visible, mono and
+ * editable. Both are inert in S01, and that is asserted rather than assumed.
  */
 class ToolbarTest extends OffScreenApplicationTest {
 
     /**
-     * The two faces DESIGN.md §Type names for mono, in its own order: "Cascadia Mono → Consolas".
+     * The two mono faces from the typography spec: "Cascadia Mono → Consolas".
      *
      * <p>Either is a pass. Pinning one would make this test a statement about which fonts this
      * machine happens to have; what it actually has to prove is that the field came out in a real
@@ -44,14 +44,14 @@ class ToolbarTest extends OffScreenApplicationTest {
     private static final String SILENT_FALLBACK_FAMILY = "System";
 
     @Test
-    @DisplayName("the toolbar is the 40px §Geometry locks")
+    @DisplayName("the toolbar is 40px tall")
     void theToolbarIsTheGradedHeight() throws Exception {
         assertEquals(heightAsDrawn(40), boundsOf(toolbar().region()).getHeight(), FLOAT_NOISE,
-                "DESIGN §Geometry locks --h-toolbar at 40px");
+                "--h-toolbar is 40px");
     }
 
     @Test
-    @DisplayName("every control inside the toolbar is the 28px §Geometry locks")
+    @DisplayName("every control inside the toolbar is 28px tall")
     void everyControlIsTheGradedHeight() throws Exception {
         double expected = heightAsDrawn(28);
 
@@ -64,7 +64,7 @@ class ToolbarTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("G-013: Apply and Stop swap the accent, and neither one moves")
+    @DisplayName("Apply and Stop swap the accent, and neither one moves")
     void thePairSwapsStateWithoutMoving() throws Exception {
         Button apply = toolbar().applyButton();
         Button stop = toolbar().stopButton();
@@ -85,7 +85,7 @@ class ToolbarTest extends OffScreenApplicationTest {
         assertTrue(hasClass(apply, "waka-toolbar-button-idle"),
                 "running: Apply is the grey half");
 
-        // The half of G-013 that a style-class check cannot see. The verdict is "one fixed
+        // What a style-class check cannot see: both buttons stay in one fixed
         // position, so the control never moves or appears" - a pair that swapped colour and
         // shifted by a pixel would pass every assertion above and still be the wrong design.
         assertSameBox(applyWhenIdle, boundsOf(apply), "Apply");
@@ -96,7 +96,7 @@ class ToolbarTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("G-008: the option string is always visible, mono and editable")
+    @DisplayName("the option string is always visible, mono and editable")
     void theOptionStringIsAlwaysVisibleMonoAndEditable() throws Exception {
         TextField field = toolbar().optionField();
 
@@ -108,8 +108,8 @@ class ToolbarTest extends OffScreenApplicationTest {
             return field.getText();
         });
         assertEquals("-M 99.0", optionText,
-                "DESIGN §Components writes G-008 with this exact example string");
-        assertTrue(hasClass(field, "waka-mono"), "§Type puts option strings in the mono face");
+                "matches the spec's example option string");
+        assertTrue(hasClass(field, "waka-mono"), "option strings use the mono face");
 
         String family = onFxThread(() -> {
             layOut();
@@ -119,7 +119,7 @@ class ToolbarTest extends OffScreenApplicationTest {
         // JavaFX cannot load does not throw and does not warn: Font.getFamily() simply answers
         // "System" and the text renders in the platform's default face. That is how this region
         // was first written in Cascadia Mono and came out in the body font, and it is also what
-        // DESIGN §Type's "Segoe UI Variable Text" is still doing everywhere else in the shell.
+        // "Segoe UI Variable Text" used to do before switching to static Segoe UI.
         List<String> loadable = onFxThread(() -> {
             return javafx.scene.text.Font.getFamilies();
         });
@@ -128,11 +128,11 @@ class ToolbarTest extends OffScreenApplicationTest {
         assertTrue(loadable.contains(family),
                 "the field resolved to " + family + ", which JavaFX does not list as a family");
         assertTrue(MONO_FAMILIES.contains(family),
-                "the field resolved to " + family + ", not one of §Type's mono faces "
+                "the field resolved to " + family + ", not one of the expected mono faces "
                         + MONO_FAMILIES);
 
         assertTrue(onFxThread(field::isEditable),
-                "G-008 says editable - not a read-only echo of a form");
+                "the option string must be editable - not a read-only echo of a form");
         assertFalse(onFxThread(field::isDisabled), "and not disabled either");
 
         onFxThread(() -> toolbar().runningProperty().set(true));
@@ -168,7 +168,7 @@ class ToolbarTest extends OffScreenApplicationTest {
             });
             writePicture(wholeWindow, "s01-t17-toolbar-window-" + theme);
 
-            // G-013 cannot be graded from one picture: the verdict IS the swap. Both states, same
+            // The swap cannot be seen from one picture: both states, same
             // theme, same rectangle, so the two can be put side by side.
             for (String state : List.of("idle", "running")) {
                 onFxThread(() -> toolbar().runningProperty().set(state.equals("running")));

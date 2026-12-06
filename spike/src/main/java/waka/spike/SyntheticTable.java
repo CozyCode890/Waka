@@ -63,9 +63,9 @@ public final class SyntheticTable {
         return VALUE_POOL[(rowIndex * 31 + columnIndex * 17) & (POOL_SIZE - 1)];
     }
 
-    // ---- attribute rows: the shape the application actually ships (DESIGN.md) ----
+    // ---- attribute rows: the shape the application actually ships ----
 
-    /** One row of the attribute list. DESIGN.md: attributes are rows, never columns. */
+    /** One row of the attribute list: attributes are rows, never columns. */
     public record AttributeRow(int number, String name, String type,
                                int missingCount, int distinctCount) {
     }

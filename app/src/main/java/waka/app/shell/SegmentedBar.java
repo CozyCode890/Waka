@@ -15,19 +15,18 @@ import javafx.scene.layout.Region;
 import waka.app.Geometry;
 
 /**
- * S01-T16: the segmented bar inside the dataset's document area.
+ * The segmented bar inside the dataset's document area.
  *
  * <p>Explorer's six tasks - Preprocess, Classify, Cluster, Associate, Select attributes,
- * Visualize - in full, never shortened, never translated in v1 (D-024), never replaced by icons.
- * The bar scrolls horizontally when narrow (G-007) so labels are never truncated or folded.
+ * Visualize - in full, never shortened, never translated in v1, never replaced by icons.
+ * The bar scrolls horizontally when narrow so labels are never truncated or folded.
  *
  * <p>Numbers:
  * <ul>
- *   <li>{@link Geometry#SEGMENTED_BAR_HEIGHT} (32px) is DESIGN.md §Geometry, LOCKED 2026-10-07.</li>
- *   <li>The 4px control radius is §Geometry {@code --r-ctl}, graded as G-017.</li>
+ *   <li>Height is {@link Geometry#SEGMENTED_BAR_HEIGHT} (32px) and control radius is 4px
+ *       ({@code --r-ctl}).</li>
  *   <li>Padding inside each segment (13px horizontal) and around the bar in {@code dochead} (12px
- *       top/bottom, 16px horizontal) follow DESIGN.md §Geometry {@code --sp} (multiples of 4)
- *       and the W1 shell mockup.</li>
+ *       top/bottom, 16px horizontal) follow the 4px spacing step ({@code --sp}).</li>
  * </ul>
  */
 public final class SegmentedBar {

@@ -20,28 +20,28 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * S01-T15: the document tabs.
+ * The document tabs.
  *
  * <p>Half of this is geometry off the real scene graph, as in {@link ShellFrameTest}; the other
  * half is the open/close behaviour, which has no picture and no graded number but is the part a
  * user would notice breaking. Hovering is driven through {@code DocumentTab}'s own state rather
- * than a robot, because moving a real pointer would need the window on the screen (D-030).
+ * than a robot, because moving a real pointer would need the window on the screen.
  */
 class DocumentTabsTest extends OffScreenApplicationTest {
 
     @Test
-    @DisplayName("the tab is the 35px §Geometry locks, and its accent bar the graded 2px")
+    @DisplayName("the tab is 35px tall, and its accent bar is 2px")
     void theTabIsTheGradedHeight() throws Exception {
         DocumentTab first = tabs().tabs().getFirst();
 
         assertEquals(heightAsDrawn(35), boundsOf(first.region()).getHeight(), FLOAT_NOISE,
-                "DESIGN §Geometry locks --h-doctab at 35px");
+                "--h-doctab is 35px");
         assertEquals(heightAsDrawn(2), boundsOf(first.accentBar()).getHeight(), FLOAT_NOISE,
-                "G-005 grades the active tab's bar at 2px");
+                "the active tab's bar is 2px");
     }
 
     @Test
-    @DisplayName("G-005: the accent bar is on the TOP edge, and only on the active tab")
+    @DisplayName("the accent bar is on the TOP edge, and only on the active tab")
     void theAccentBarIsOnTopOfTheActiveTabOnly() throws Exception {
         DocumentTab active = tabs().activeTab();
         DocumentTab other = tabs().tabs().get(1);
@@ -50,7 +50,7 @@ class DocumentTabsTest extends OffScreenApplicationTest {
         Bounds bar = boundsOf(active.accentBar());
 
         assertEquals(tab.getMinY(), bar.getMinY(), FLOAT_NOISE,
-                "the bar sits ON the tab's top edge. G-005 put it there rather than beside the "
+                "the bar sits ON the tab's top edge rather than beside the "
                 + "label, which is what tells a document tab apart from the rail's indicator.");
         assertEquals(tab.getWidth(), bar.getWidth(), FLOAT_NOISE,
                 "and it runs the tab's full width");
@@ -74,7 +74,7 @@ class DocumentTabsTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("G-006: the unsaved dot becomes the close X under the pointer")
+    @DisplayName("the unsaved dot becomes the close X under the pointer")
     void theDotBecomesTheCloseCross() throws Exception {
         DocumentTab unsavedTab = tabs().tabs().get(1);
         assertTrue(onFxThread(() -> unsavedTab.unsavedProperty().get()),
@@ -83,7 +83,7 @@ class DocumentTabsTest extends OffScreenApplicationTest {
         assertTrue(onFxThread(() -> unsavedTab.unsavedDot().isVisible()),
                 "with the pointer elsewhere, unsaved work shows as a dot");
         assertFalse(onFxThread(() -> unsavedTab.closeIcon().isVisible()),
-                "and the X is not drawn at the same time - G-006 grades them as ONE mark that "
+                "and the X is not drawn at the same time - they are ONE mark that "
                 + "changes, not two marks side by side");
 
         Bounds dot = boundsOf(unsavedTab.unsavedDot());
@@ -92,7 +92,7 @@ class DocumentTabsTest extends OffScreenApplicationTest {
         // One device pixel, not FLOAT_NOISE. The dot is a 7px box and the X is a glyph of its
         // own width, and a StackPane centres each of them independently and then snaps the result
         // to the pixel grid - so two differently sized children cannot land on the same centre to
-        // better than half a grid step. 0.6px measured here. What G-006 actually asks is that the
+        // better than half a grid step. 0.6px measured here. What matters is that the
         // two marks occupy one cell, and a layout that put them side by side would miss by 14px.
         double oneDevicePixel = 1 / onFxThread(() -> stage().getOutputScaleX());
         assertEquals(dot.getMinX() + dot.getWidth() / 2, cross.getMinX() + cross.getWidth() / 2,

@@ -15,12 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The guard. S01-T12: if anything in this project's test harness puts a window on the visible
+ * The guard: if anything in this project's test harness puts a window on the visible
  * screen, the build stops here and says so.
  *
  * <p>The rule it enforces: the person at the keyboard studies on this machine while the
  * application is being built, so a test run must never seize the screen, and bringing a window
- * onto it is asked for in that session, every time (D-030). A rule like that cannot live only in
+ * onto it is asked for in that session, every time. A rule like that cannot live only in
  * a memory file, because the session that breaks it will be the one that did not read the file.
  * It lives here, where the build checks it.
  *
@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code FxToolkit.registerPrimaryStage()} shows, and which no amount of care about our own
  * window would have found.
  *
- * <p>There is one authorised way through: passing {@code -Dwaka.visible=true}, which S01-T29 and
- * every S03 performance measurement need, because a hidden window is throttled and its frame
+ * <p>There is one authorised way through: passing {@code -Dwaka.visible=true}, which
+ * performance measurements need, because a hidden window is throttled and its frame
  * times are meaningless. That path does not fail - it prints a banner and the test is skipped, so
  * a visible run shows up in the surefire report rather than happening quietly. An accidental
  * visible window, with no flag, fails the build.
@@ -60,7 +60,7 @@ class HiddenWindowTest extends OffScreenApplicationTest {
                     screen. That is only correct if the person at the keyboard was asked
                     in this session and said yes. If you are reading this in a build log
                     and nobody was asked, the flag is in a pom, a launch config or a
-                    script where it does not belong. See D-030.
+                    script where it does not belong.
                     ====================================================================""");
             Assumptions.abort("a visible run was explicitly requested with -D"
                     + WakaApplication.VISIBLE_PROPERTY + "=true");
@@ -70,7 +70,7 @@ class HiddenWindowTest extends OffScreenApplicationTest {
 
         assertTrue(onScreen.isEmpty(),
                 "a test run has put " + onScreen.size() + " window(s) on screen: " + onScreen
-                + ". That is what D-030 forbids - this machine is being studied on while the "
+                + ". This machine is being studied on while the "
                 + "application is built. Park the window at " + WakaApplication.OFFSCREEN_X + ","
                 + WakaApplication.OFFSCREEN_Y + ", or hide it if it is a window nothing uses.");
     }

@@ -17,7 +17,7 @@ import weka.core.converters.ConverterUtils.DataSource;
  * of any kind. Deliberately a task and not an exit test, because the stage's three bets are about
  * the user interface and this one is about a build file.
  *
- * <p>Run it with {@code java.awt.headless=true}, which the pom sets. FACTS warns that some Weka
+ * <p>Run it with {@code java.awt.headless=true}, which the pom sets. Some Weka
  * entry points boot Swing inside our process; with headless on, such an attempt throws here
  * instead of quietly succeeding and failing in S02, where the options editor already leans on
  * Weka's OptionHandler.

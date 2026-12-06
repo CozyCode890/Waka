@@ -11,11 +11,11 @@ import javafx.scene.layout.Region;
 import waka.app.Geometry;
 
 /**
- * S01-T15: the strip of open datasets across the top of the document area.
+ * The strip of open datasets across the top of the document area.
  *
- * <p>Several datasets open at once is the one thing PLAN says the Explorer cannot do at all, so
- * this strip is not decoration - it is the feature. D-012 makes one tab one dataset, and the six
- * Weka tasks live in a segmented bar INSIDE the active tab (S01-T16) rather than on the rail.
+ * <p>Several datasets open at once is a key capability the Explorer lacks, so
+ * this strip is not decoration - it is the feature: one tab is one dataset, and the six
+ * Weka tasks live in a segmented bar INSIDE the active tab rather than on the rail.
  *
  * <p>Opening and closing work in S01; what a tab contains does not. The scope fence for this stage
  * says the tabs open and close around a placeholder, and loading an actual ARFF is S03's job.

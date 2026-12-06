@@ -30,7 +30,7 @@ import javafx.stage.Stage;
  */
 public final class ThemeService {
 
-    /** What the user can choose. AUTO is the default (DESIGN.md §Ledger, "theme"). */
+    /** What the user can choose. AUTO is the default. */
     public enum Mode {
         AUTO, LIGHT, DARK
     }
@@ -64,7 +64,7 @@ public final class ThemeService {
         recomputeEffectiveTheme();
     }
 
-    /** Auto, light or dark. Writable: this is what the Settings screen binds to in S01-T25. */
+    /** Auto, light or dark. Writable: the Settings screen binds here. */
     public ObjectProperty<Mode> modeProperty() {
         return mode;
     }

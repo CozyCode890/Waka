@@ -18,35 +18,35 @@ import javafx.scene.layout.VBox;
 import waka.app.Geometry;
 
 /**
- * S01-T15: one document tab. One tab is one dataset (D-012).
+ * One document tab, representing one dataset.
  *
- * <p>Three things DESIGN.md grades here, and all three are about telling the active tab from the
+ * <p>Three visual rules apply here, and all three are about telling the active tab from the
  * rest without having to read it:
  *
  * <ul>
- *   <li>G-005: a 2px accent bar on the tab's TOP edge and a {@code --card} fill while it is the
+ *   <li>A 2px accent bar on the tab's TOP edge and a {@code --card} fill while it is the
  *       active one. On top rather than beside, which is what tells a document tab apart from the
  *       rail's mode indicator at a glance.</li>
- *   <li>G-006: unsaved work shows as a dot, and that same dot BECOMES the close X when the
+ *   <li>Unsaved work shows as a dot, and that same dot BECOMES the close X when the
  *       pointer is over the tab. One mark in one place, rather than a dot that shuffles aside to
  *       make room for an X.</li>
- *   <li>§Geometry locks the tab at 35px, and §Type puts tab labels on body small, 13/400.</li>
+ *   <li>Tab height is 35px, and tab labels use body small, 13/400.</li>
  * </ul>
  *
  * <p>The title is a dataset's file name. That is data, not a user-interface string, so it does not
- * wait for the language pack D-024 holds until S01-T26 - a file called {@code iris.arff} is called
+ * wait for the language pack - a file called {@code iris.arff} is called
  * that in every language. Nothing else on this tab is text.
  *
- * <p>Not graded, and up for grading from the rendered picture: the 10px of padding either side,
+ * <p>Layout details: 10px of padding either side,
  * the 8px gap before the mark, and the 14px the dot and the X are drawn at.
  */
 public final class DocumentTab {
 
-    /** Not graded. Keeps the label off the tab's edges; 8 and 10 sit on §Geometry's 4px step. */
+    /** Keeps the label off the tab's edges; 8px gap sits on the 4px spacing step. */
     private static final Insets CONTENT_PADDING = new Insets(0, 10, 0, 10);
     private static final double LABEL_TO_MARK_GAP = 8;
 
-    /** Not graded. Small enough to sit inside a 35px tab without crowding the label. */
+    /** Small enough to sit inside a 35px tab without crowding the label. */
     private static final int MARK_SIZE = 14;
 
     private final VBox node = new VBox();
@@ -74,7 +74,7 @@ public final class DocumentTab {
         // do nothing. Same trap as the rail's 20px icon.
         closeIcon.getStyleClass().add("waka-document-tab-close");
 
-        // G-006: the dot and the X share ONE cell, so the label cannot shift when the pointer
+        // The dot and the X share ONE cell, so the label cannot shift when the pointer
         // arrives. Which of the two is drawn is decided in refreshMark().
         StackPane mark = new StackPane(unsavedDot, closeIcon);
         mark.getStyleClass().add("waka-document-tab-mark");
@@ -125,18 +125,18 @@ public final class DocumentTab {
         return unsaved;
     }
 
-    /** The 2px bar along the top edge. Drawn only while this tab is active (G-005). */
+    /** The 2px bar along the top edge. Drawn only while this tab is active. */
     public Region accentBar() {
         return accentBar;
     }
 
-    /** The dot that means unsaved work (G-006). */
+    /** The dot that means unsaved work. */
     public Region unsavedDot() {
         return unsavedDot;
     }
 
     /**
-     * The X that replaces the dot under the pointer (G-006).
+     * The X that replaces the dot under the pointer.
      *
      * <p>A {@link javafx.scene.Node} rather than a {@code Region}: Ikonli's {@code FontIcon} is a
      * {@code Text}, so it is drawn as a glyph and has no background of its own to fill.
@@ -154,7 +154,7 @@ public final class DocumentTab {
     }
 
     /**
-     * G-006 in one place: the pointer wins over the dot.
+     * The pointer wins over the dot.
      *
      * <p>The X appears whenever the pointer is on the tab, saved or not, because every tab can be
      * closed. The dot shows only when there is unsaved work AND the pointer is elsewhere, so a tab

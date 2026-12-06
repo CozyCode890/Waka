@@ -18,7 +18,7 @@ import javafx.stage.Stage;
  * proved that reading the handle out of {@code com.sun.glass.ui.Window} and finding it with
  * {@code FindWindowW} return the same value, so the {@code --add-exports} the glass route needs
  * bought nothing and would have had to be repeated in every Maven, IDE, jlink and jpackage
- * launch configuration for the life of the project. See D-034.
+ * launch configuration for the life of the project.
  *
  * <p>Two things about the call order are not preferences and will break the window if changed:
  *
@@ -45,7 +45,7 @@ public final class MicaWindow {
     /** DWMSBT_MAINWINDOW: the backdrop Microsoft calls Mica. */
     private static final int BACKDROP_MICA = 2;
 
-    /** DESIGN.md §Colour {@code --mica}: the opaque base the Mica tint sits on. */
+    /** {@code --mica}: the opaque base the Mica tint sits on. */
     private static final int CAPTION_DARK = 0x202020;
     private static final int CAPTION_LIGHT = 0xF3F3F3;
 
@@ -108,7 +108,7 @@ public final class MicaWindow {
      *                     desktop may be using the same title
      * @param dark         whether the dark theme is in effect, which decides the caption colour
      * @param micaEnabled  true for the Mica backdrop; false for an opaque window, which is the
-     *                     setting that has to look finished on its own (G-016)
+     *                     setting that has to look finished on its own
      */
     public static Report apply(Stage stage, String windowTitle, boolean dark, boolean micaEnabled) {
         if (!stage.isShowing()) {
@@ -184,7 +184,7 @@ public final class MicaWindow {
     }
 
     /**
-     * A COLORREF is 0x00BBGGRR, the reverse of the 0xRRGGBB written in DESIGN.md. Both captions
+     * A COLORREF is 0x00BBGGRR, the reverse of 0xRRGGBB. Both captions
      * happen to be grey, so a wrong byte order would not show; this swaps anyway, because the
      * next colour someone tries will not be grey.
      */

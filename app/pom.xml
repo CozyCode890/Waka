@@ -16,17 +16,16 @@
   <name>Waka application</name>
   <description>
     Every screen in Waka, and the only module that draws. One view class per region of the
-    shell, written in Java: this project ships no FXML, because D-027 needs the options editor
-    and the tree viewer reparented between three hosts at runtime, which FXML cannot express,
-    and because a renamed node should be a compile error rather than a stack trace at launch.
-    See D-031.
+    shell, written in Java: this project ships no FXML, because the options editor and the tree
+    viewer must reparent between three hosts at runtime, which FXML cannot express, and because a
+    renamed node should be a compile error rather than a stack trace at launch.
   </description>
 
   <properties>
     <!-- The default for every automated run: the test stage is parked off the visible desktop.
          Override with -Dwaka.visible=true, which is only ever passed after asking the person at
-         the keyboard, because they study on this machine while the app is being built. See
-         D-030, and S01-T12 for the test that fails the build if this is ever bypassed. -->
+         the keyboard, because they study on this machine while the app is being built;
+         HiddenWindowTest fails the build if this is ever bypassed. -->
     <waka.visible>false</waka.visible>
   </properties>
 
@@ -39,7 +38,7 @@
 
     <!-- javafx-controls pulls base and graphics with it; both are pinned in the root pom so the
          transitive versions cannot drift. Scope comes from the root as well: provided, because
-         the jlink image supplies these modules at runtime. See D-016. -->
+         the jlink image supplies these modules at runtime. -->
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-controls</artifactId>
@@ -47,7 +46,7 @@
     <dependency>
       <!-- Not used by any screen in S01. Declared now because the About player needs
            javafx.media in the runtime image, and a module that does not resolve today will not
-           resolve in S05 either. See D-026. -->
+           resolve in S05 either. -->
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-media</artifactId>
     </dependency>
@@ -57,11 +56,11 @@
       <artifactId>atlantafx-base</artifactId>
     </dependency>
 
-    <!-- Icons, from S01-T14 on. Two artifacts because Ikonli splits the machinery from the
+    <!-- Icons. Two artifacts because Ikonli splits the machinery from the
          glyphs: ikonli-javafx is the FontIcon node and its CSS handling, the feather pack is the
          font itself. Feather is MIT, so it raises no question against this GPLv3 distribution,
          and it is what AtlantaFX's own samples are drawn with, so the stroke weight already
-         matches at the 20px §Geometry asks for. See D-035. -->
+         matches at 20px. -->
     <dependency>
       <groupId>org.kordamp.ikonli</groupId>
       <artifactId>ikonli-javafx</artifactId>

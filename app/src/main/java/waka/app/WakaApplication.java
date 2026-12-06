@@ -23,36 +23,34 @@ import waka.app.shell.ShellFrame;
  * <p>UNIFIED rather than a custom-drawn header: {@code GlassScene.getClearColor()} returns an
  * opaque white for every stage style except TRANSPARENT and UNIFIED, and TRANSPARENT forces
  * JavaFX's slow uploading painter unconditionally. So translucency and a custom header are
- * mutually exclusive until JavaFX 28, and D-014 chose translucency. PLAN's NON-goals list the
- * custom title bar as out of scope until then.
+ * mutually exclusive until JavaFX 28, so translucency wins and the custom title bar waits until
+ * then.
  *
- * <p>The root is {@link ShellFrame} from S01-T13 onward: the five regions DESIGN.md §Geometry
- * locks, arranged, sized, and empty. S01-T14 to T20 fill them one at a time. What this class still
- * owns is the window itself - the stage style, the material, the theme, and where the window is
- * allowed to appear - and it owns the {@code waka-root} style class, because that is the contract
- * {@code waka.css} uses to decide whether the root paints the opaque base or lets the Mica
- * backdrop through.
+ * <p>The root is {@link ShellFrame}: the shell regions arranged, sized, and filled one at a time.
+ * What this class still owns is the window itself - the stage style, the material, the theme, and
+ * where the window is allowed to appear - and it owns the {@code waka-root} style class, because
+ * that is the contract {@code waka.css} uses to decide whether the root paints the opaque base or
+ * lets the Mica backdrop through.
  *
- * <p>The shell contains no text at all, which is deliberate: D-024 requires every visible string
- * to come from the language pack from the very first screen, and the language pack is S01-T26. The
- * first label this application draws and its resource bundle arrive together.
+ * <p>The shell contains no text at all, which is deliberate: every visible string must come from
+ * the language pack from the very first screen.
  */
 public final class WakaApplication extends Application {
 
     /**
      * The window title, and also how {@link MicaWindow} finds the native window handle, so
-     * nothing else on the desktop may be using it. D-025 fixes the display name as "Waka".
+     * nothing else on the desktop may be using it.
      */
     public static final String WINDOW_TITLE = "Waka";
 
     /**
      * Where the window goes when it must not be seen. The person at the keyboard studies on this
      * machine while this application is built, so every automated run parks the window off the
-     * desktop and bringing it onto the screen is asked for in that session, every time (D-030).
+     * desktop and bringing it onto the screen requires explicit user permission in that session.
      *
      * <p>Note what this costs, because it will be measured later: a JavaFX window parked here is
      * throttled by the window manager - S00 measured 16.35ms visible against 31.64ms hidden for
-     * identical work. Frame times taken from a hidden window are junk, so S01-T29 and every S03
+     * identical work. Frame times taken from a hidden window are junk, so any S03
      * measurement has to stop and ask for the screen instead of quietly measuring nothing.
      */
     static final double OFFSCREEN_X = -4000;
@@ -63,7 +61,7 @@ public final class WakaApplication extends Application {
 
     /**
      * Set by {@code -Dwaka.mica=false} to start with the opaque theme. A real setting with a
-     * stored value arrives in S01-T24; this exists so the half of exit test 2 that says the app
+     * stored value arrives later in S01; this exists so the requirement that the app
      * must look finished with Mica off can be looked at now.
      */
     static final String MICA_PROPERTY = "waka.mica";
@@ -109,7 +107,7 @@ public final class WakaApplication extends Application {
         Scene scene = new Scene(root, INITIAL_WIDTH, INITIAL_HEIGHT);
 
         // Transparent at the scene level in both materials. Whether the window ends up showing
-        // the Mica backdrop or an opaque fill is decided by waka.css, so that DESIGN.md's colour
+        // the Mica backdrop or an opaque fill is decided by waka.css, so that all colour
         // values live in exactly one file.
         scene.setFill(Color.TRANSPARENT);
         scene.getStylesheets().add(stylesheet());
@@ -137,7 +135,7 @@ public final class WakaApplication extends Application {
         theme.followWindowsWhileFocused(stage);
     }
 
-    /** Auto, light or dark, and whether Mica is on. The Settings screen in S01-T25 binds here. */
+    /** Auto, light or dark, and whether Mica is on. The Settings screen binds here. */
     public ThemeService themeService() {
         return theme;
     }
@@ -156,7 +154,7 @@ public final class WakaApplication extends Application {
         return root;
     }
 
-    /** The five shell regions. S01-T14 to T20 reach their own region through here. */
+    /** The shell regions. */
     public ShellFrame shell() {
         return shell;
     }

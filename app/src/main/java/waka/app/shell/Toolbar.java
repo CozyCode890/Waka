@@ -12,18 +12,17 @@ import javafx.scene.layout.Region;
 import waka.app.Geometry;
 
 /**
- * S01-T17: the per-task action row, 40px tall, holding 28px controls.
+ * The per-task action row, 40px tall, holding 28px controls.
  *
  * <p>Two things live here in S01, and both are drawn and inert - the stage's scope fence says so
  * in those words:
  *
  * <ul>
- *   <li><b>The Apply / Stop pair (G-013).</b> The user's own design, which replaced the proposal
- *       outright. They are a fixed pair that SWAPS STATE rather than appearing and disappearing:
- *       idle gives Apply the accent and leaves Stop grey, running does the reverse. Neither ever
- *       moves, which is the whole point of the verdict and is what
- *       {@code ToolbarTest} measures rather than merely reading the style classes back.</li>
- *   <li><b>The option string (G-008).</b> Always visible, in mono, and editable - never a
+ *   <li><b>The Apply / Stop pair.</b> A fixed pair that SWAPS STATE rather than appearing and
+ *       disappearing: idle gives Apply the accent and leaves Stop grey, running does the reverse.
+ *       Neither ever moves, which {@code ToolbarTest} measures rather than merely reading the style
+ *       classes back.</li>
+ *   <li><b>The option string.</b> Always visible, in mono, and editable - never a
  *       read-only echo of a form. S02 generates the real options editor beside it and this field
  *       stays exactly where it is.</li>
  * </ul>
@@ -33,23 +32,15 @@ import waka.app.Geometry;
  * reads as wired. {@link #runningProperty()} is the seam S03 drives when a scheme actually runs;
  * until then only a test flips it.
  *
- * <p>What this row does NOT hold, and deliberately: the W1 mockup also draws Open, Save as…, a
- * Filter caption, the scheme button and Undo in this strip. S01-T17's line names the Apply/Stop
- * pair and the option string and nothing else, and every one of those others is a surface that
- * loads a dataset or edits a scheme - which this stage's fence forbids. The scheme button in
- * particular is W2's to draw at S02 kickoff, even though §Components words G-008 as the option
- * string sitting "beside the scheme button".
+ * <p>In S01 this strip intentionally omits Open, Save as…, Filter, the scheme button, and Undo,
+ * which belong to dataset loading and scheme editing in S02 and S03.
  *
  * <p>Numbers:
  * <ul>
- *   <li>{@link Geometry#TOOLBAR_HEIGHT} (40px) and {@link Geometry#TOOLBAR_CONTROL_HEIGHT} (28px)
- *       are DESIGN.md §Geometry, LOCKED 2026-10-07.</li>
- *   <li>The 4px control radius is §Geometry {@code --r-ctl}, graded as G-017.</li>
- *   <li>The 16px side padding, the 8px gap between controls, 11px inside a button, 9px inside the
- *       field and the field's 300px ceiling are NOT graded. They are the W1 mockup's own values
- *       and every one is a multiple of the 4px {@code --sp} step or a half of it. Say so rather
- *       than defending them - they are up for grading from the picture, the same route the
- *       {@code rail} and {@code doctabs} §Ledger rows took.</li>
+ *   <li>{@link Geometry#TOOLBAR_HEIGHT} (40px), {@link Geometry#TOOLBAR_CONTROL_HEIGHT} (28px),
+ *       and the 4px control radius ({@code --r-ctl}) come from the shell geometry contract.</li>
+ *   <li>The 16px side padding, 8px control gap, 11px button padding, 9px field padding, and
+ *       300px field ceiling are multiples of the 4px {@code --sp} step (or half of it).</li>
  * </ul>
  */
 public final class Toolbar {
@@ -57,24 +48,22 @@ public final class Toolbar {
     /**
      * What the field holds in S01.
      *
-     * <p>Not a placeholder somebody invented: DESIGN.md §Components writes G-008 as
-     * "Option string ({@code -M 99.0}) is always visible", so this exact string is the graded
-     * example. S02 replaces it with the one the real options editor generates.
+     * <p>Matches the spec's example option string ({@code -M 99.0});
+     * S02 replaces it with the one the real options editor generates.
      */
     private static final String GRADED_OPTION_STRING = "-M 99.0";
 
     /**
      * The two words on the pair.
      *
-     * <p>D-024 sends every visible string through the language pack from the first screen, and the
-     * language pack is S01-T26. Until it exists these sit here as constants, the same holding
-     * pattern {@link ExplorerTask} uses for Explorer's six words - one place per region for T26 to
-     * come and collect.
+     * <p>Every visible string will move to the language pack when it arrives. Until then these sit
+     * here as constants, the same holding pattern {@link ExplorerTask} uses for Explorer's six
+     * words - one place per region to collect later.
      */
     private static final String APPLY_LABEL = "Apply";
     private static final String STOP_LABEL = "Stop";
 
-    /** Not graded. The W1 mockup caps the field at 300px so a wide window does not stretch it. */
+    /** Caps the field at 300px so a wide window does not stretch it. */
     private static final double OPTION_FIELD_MAX_WIDTH = 300;
 
     private final HBox row = new HBox();
@@ -112,12 +101,12 @@ public final class Toolbar {
         return row;
     }
 
-    /** The editable mono option string (G-008). */
+    /** The editable mono option string. */
     public TextField optionField() {
         return optionField;
     }
 
-    /** Half of G-013's pair. Accent while idle, grey while a scheme is running. */
+    /** Accent while idle, grey while a scheme is running. */
     public Button applyButton() {
         return applyButton;
     }
@@ -140,7 +129,7 @@ public final class Toolbar {
     }
 
     /**
-     * Give one control the 28px §Geometry locks for things inside a 40px toolbar.
+     * Give one control the 28px height for controls inside a 40px toolbar.
      *
      * <p>Pinned at all three of min, pref and max rather than only pref: a {@code Button} grows to
      * fit its own font and padding, so a pref alone is a suggestion the control is free to ignore,
@@ -155,9 +144,9 @@ public final class Toolbar {
     /**
      * Put the accent on whichever of the pair is the live one.
      *
-     * <p>Both buttons keep their place in the row in both states. G-013 is not "show Stop while
-     * running"; it is "the control never moves or appears", so this only ever exchanges style
-     * classes and never touches the children of {@link #row}.
+     * <p>Both buttons keep their place in the row in both states, rather than showing Stop only
+     * while running, so this only ever exchanges style classes and never touches the children of
+     * {@link #row}.
      */
     private void showRunState() {
         boolean isRunning = running.get();

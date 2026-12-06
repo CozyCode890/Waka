@@ -19,22 +19,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * S01-T13: the shell's shape, measured off the real scene graph.
+ * The shell's shape, measured off the real scene graph.
  *
  * <p>Every number asserted below is written as a literal rather than read from {@link Geometry},
  * on purpose. Comparing the rendered node against {@code Geometry.RAIL_WIDTH} would pass whatever
- * that constant said, so it would prove the wiring and not the number. The literals here are
- * DESIGN.md §Geometry, LOCKED 2026-10-07, and if one of them has to change, this file and
- * §Geometry disagree until the user grades a new value.
+ * that constant said, so it would prove the wiring and not the number. The literals here come
+ * from the shell geometry spec, and if one of them changes, this file and {@link Geometry} must
+ * agree.
  *
  * <p>The literals go through {@link #widthAsDrawn} and {@link #heightAsDrawn} rather than being
  * compared raw, because a graded number and the number a display can paint are not always the same
- * number - see those two methods. Nothing in §Geometry is re-graded by that; the graded value is
+ * number - see those two methods. The logical value is
  * what goes in, and what comes out is what this machine's pixel grid does with it.
  *
  * <p>What none of this can check is whether the result looks right. That is what the PNG written
- * by {@link #writesTheReviewPictures()} is for, and beyond it the screen, which needs permission
- * (D-030).
+ * by {@link #writesTheReviewPictures()} is for, and beyond it the screen, which needs permission.
  */
 class ShellFrameTest extends OffScreenApplicationTest {
 
@@ -48,9 +47,9 @@ class ShellFrameTest extends OffScreenApplicationTest {
         Bounds sidePanel = boundsOf(shell().sidePanel());
 
         assertEquals(widthAsDrawn(48), rail.getWidth(), FLOAT_NOISE,
-                "DESIGN §Geometry locks --w-rail at 48px, with a 20px icon centred in it");
+                "--w-rail is 48px, with a 20px icon centred in it");
         assertEquals(widthAsDrawn(260), sidePanel.getWidth(), FLOAT_NOISE,
-                "DESIGN §Geometry locks --w-side at 260px, graded as G-004");
+                "--w-side is 260px");
 
         // Everything the 22px status bar and its hairline leave behind.
         double contentHeight = onFxThread(() -> stage().getScene().getHeight())
@@ -67,10 +66,10 @@ class ShellFrameTest extends OffScreenApplicationTest {
         Bounds statusBar = boundsOf(shell().statusBar());
 
         assertEquals(heightAsDrawn(22), statusBar.getHeight(), FLOAT_NOISE,
-                "DESIGN §Geometry locks --h-statusbar at 22px");
+                "--h-statusbar is 22px");
         assertEquals(onFxThread(() -> stage().getScene().getWidth()), statusBar.getWidth(),
                 FLOAT_NOISE,
-                "the status bar spans the whole window: §Components puts what the app is doing on "
+                "the status bar spans the whole window: app status on "
                 + "the left and the dataset plus a heap meter on the right");
     }
 
@@ -92,12 +91,12 @@ class ShellFrameTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("D-013: the rail is on the RIGHT by default, and the swap moves it")
+    @DisplayName("the rail is on the RIGHT by default, and the swap moves it")
     void theRailStartsOnTheRightAndCanSwap() throws Exception {
         double sceneWidth = onFxThread(() -> stage().getScene().getWidth());
 
         assertEquals(RailSide.RIGHT, shell().railSide(),
-                "D-013 makes the right edge the default, because that is how the user already "
+                "the right edge is the default, because that is how the user already "
                 + "drives VS Code");
         assertEquals(sceneWidth, boundsOf(shell().rail().region()).getMaxX(), FLOAT_NOISE,
                 "on the right, the rail's outer edge is the window's right edge");
@@ -121,7 +120,7 @@ class ShellFrameTest extends OffScreenApplicationTest {
 
         assertEquals(0, boundsOf(shell().region()).getMinY(), FLOAT_NOISE,
                 "the shell starts at the top of the scene. A 32px region here would be a second "
-                + "title bar drawn under the real one - D-014 keeps the native caption, so "
+                + "title bar drawn under the real one - the native caption stays, so "
                 + "Geometry.CAPTION_HEIGHT is there to be subtracted, never to be set on a node.");
         assertTrue(stageHeight > sceneHeight,
                 "the native caption and border live outside the scene, so the stage must be "

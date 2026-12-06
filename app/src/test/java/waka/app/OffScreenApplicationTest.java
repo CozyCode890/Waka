@@ -24,7 +24,7 @@ import javafx.stage.Stage;
  * {@code org.testfx:openjfx-monocle}, whose newest release targets JDK 12 and cannot be trusted
  * on JavaFX 27 - and it could never test Mica or the native caption anyway, which are two of the
  * things this stage exists to check. So the window genuinely exists; it is simply nowhere anyone
- * can see it. See D-030.
+ * can see it.
  *
  * <p>Two consequences worth knowing before trusting a number out of a test that extends this:
  *
@@ -47,8 +47,8 @@ import javafx.stage.Stage;
  *       has been set visible" - so the test would be unable to test the only stage style Mica
  *       works on. {@code registerStage(Stage::new)} replaces the target with a fresh, unshown
  *       stage, which is what {@code start} is given.</li>
- *   <li>That stage of TestFX's own is a window on the screen, which is exactly what D-030
- *       forbids, and no amount of care about our own window would have caught it. It is parked
+ *   <li>That stage of TestFX's own is a window on the screen, which must never happen without
+ *       user permission, and no amount of care about our own window would have caught it. It is parked
  *       and hidden below, and {@link HiddenWindowTest} checks every window JavaFX has open
  *       rather than only ours.</li>
  * </ul>
@@ -116,14 +116,14 @@ abstract class OffScreenApplicationTest {
      *
      * <p>This is not slack for a wrong number. It is forty times smaller than the 0.4px this
      * display's pixel grid already moves things by, and four hundred times smaller than the 4px
-     * step DESIGN §Geometry is written in, so a status bar that came out 24px still fails. It is
+     * step the shell geometry uses, so a status bar that came out 24px still fails. It is
      * here because JavaFX snaps in float arithmetic: a height that is exactly 22.4 when worked out
      * by hand comes back from the scene graph as 22.4000244140625.
      */
     protected static final double FLOAT_NOISE = 0.01;
 
     /**
-     * A graded §Geometry width, as this display can actually paint it.
+     * A shell geometry width, as this display can actually paint it.
      *
      * <p>JavaFX rounds a region UP to a whole device pixel so its edges stay crisp. This machine
      * runs Windows at 120 DPI, which is 125%, so one device pixel is 0.8 logical px and only
@@ -133,8 +133,7 @@ abstract class OffScreenApplicationTest {
      *
      * <p>This does not re-grade anything. The graded number is what goes in, and the alternative -
      * turning snapping off to land on 22.0 exactly - puts the edge in the middle of a device
-     * pixel, where Windows blends it into two grey lines instead of drawing one. Graded by the
-     * user 2026-10-09.
+     * pixel, where Windows blends it into two grey lines instead of drawing one.
      */
     protected double widthAsDrawn(double graded) throws Exception {
         return snappedUp(graded, onFxThread(() -> stage().getOutputScaleX()));

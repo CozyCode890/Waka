@@ -36,7 +36,7 @@ public final class MicaWindow {
     /** DWMSBT_MAINWINDOW, the backdrop Microsoft calls Mica. */
     private static final int BACKDROP_MICA = 2;
 
-    /** DESIGN.md: the opaque base the Mica tint sits on, dark then light. */
+    /** The opaque base the Mica tint sits on, dark then light. */
     private static final int CAPTION_DARK = 0x202020;
     private static final int CAPTION_LIGHT = 0xF3F3F3;
 
@@ -192,7 +192,7 @@ public final class MicaWindow {
     }
 
     /**
-     * A COLORREF is 0x00BBGGRR, the reverse of the 0xRRGGBB written in DESIGN.md. Both captions
+     * A COLORREF is 0x00BBGGRR, the reverse of 0xRRGGBB. Both captions
      * happen to be grey, so a wrong byte order would not show; this swaps anyway, because the
      * next colour someone tries will not be grey.
      */

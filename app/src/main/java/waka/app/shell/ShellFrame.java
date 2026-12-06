@@ -13,9 +13,9 @@ import javafx.scene.layout.VBox;
 import waka.app.Geometry;
 
 /**
- * S01-T13: the shape of the window, and nothing else.
+ * The shape of the window, and nothing else.
  *
- * <p>Five regions, in the arrangement DESIGN.md §Geometry and §Components lock:
+ * <p>Five regions, in the arrangement specified in {@code memory/SPEC.md}:
  *
  * <pre>
  *   +--------------------------------------------------+  &lt;- native Win11 caption, 32px, NOT ours
@@ -28,30 +28,25 @@ import waka.app.Geometry;
  *   +--------------------------------------------------+
  * </pre>
  *
- * <p>The caption is drawn by Windows, not by this class. D-014 keeps the native title bar because
+ * <p>The caption is drawn by Windows, not by this class. The native title bar stays because
  * Mica and a custom-drawn header are mutually exclusive until JavaFX 28, so there is no 32px
  * region below for it: {@link Geometry#CAPTION_HEIGHT} exists to be subtracted when something has
  * to reason about the whole window, never to be set on a node here. A caption region in this class
  * would be a second title bar under the real one.
  *
  * <p>This class builds every region as an empty {@link Region} carrying its style class, and hands
- * them out through the accessors below. S01-T14 to T20 fill them in; the arrangement, the widths
- * and the heights are settled here once so that eight tasks do not each re-decide them. Nothing
+ * them out through the accessors below. The arrangement, the widths
+ * and the heights are settled here once so that each region does not re-decide them. Nothing
  * here paints a surface except the hairlines between regions, because every other fill belongs to
- * the region that owns it and arrives with that region's own task.
+ * the region that owns it.
  *
- * <p>No text, by design. D-024 requires every visible string to come from the language pack from
- * the first screen, and the language pack is S01-T26.
+ * <p>No text, by design: every visible string must come from the language pack.
  */
 public final class ShellFrame {
 
     /**
-     * The hairline between two regions.
-     *
-     * <p>NOT a DESIGN.md §Geometry number: §Geometry locks heights, widths and radii and says
-     * nothing about line thickness, so this carries no {@code G-NNN} verdict and is not binding.
-     * One pixel is simply the thinnest line that renders. The colour it is painted in,
-     * {@code --divider}, IS graded, and §Colour calls it "every structural line".
+     * The hairline between two regions: 1px is the thinnest line that renders, painted in
+     * {@code --divider}.
      */
     private static final double DIVIDER_THICKNESS = 1;
 
@@ -80,30 +75,25 @@ public final class ShellFrame {
     public ShellFrame() {
         documentArea.getStyleClass().add("waka-document-area");
         VBox.setVgrow(documentContent, Priority.ALWAYS);
-        // The hairline under the strip was graded in 2026-10-09 off the T15 picture: without it
-        // the tab row and the content below it run together, because an inactive tab paints
-        // nothing at all. See DESIGN §Ledger, row `doctabs`.
-        // The toolbar's own hairline is the W1 mockup's `border-bottom` on `.toolbar`, the same
-        // 1px --divider every other boundary uses. It separates the action row from the task body
-        // below it, which in S01 is still the placeholder.
+        // The hairline under the strip keeps the tab row and the content below it from running
+        // together, because an inactive tab paints nothing at all.
+        // The toolbar's own hairline uses the same 1px --divider to separate the action row from
+        // the task body below it.
         documentArea.getChildren().setAll(
                 documentTabs.region(), documentTabsDivider, segmentedBar.region(),
                 toolbar.region(), toolbarDivider, documentContent);
 
         // S01 only. The scope fence for this stage has the tabs opening and closing around a
         // placeholder, so there has to be something to open: two of Weka's own sample datasets by
-        // name, one of them with unsaved work so that G-006's dot can be seen at all. S03 deletes
+        // name, one of them with unsaved work so the unsaved dot can be seen at all. S03 deletes
         // this and opens a tab because a file was actually loaded.
         documentTabs.open("iris.arff");
         documentTabs.open("diabetes.arff").unsavedProperty().set(true);
         documentTabs.activeTabProperty().set(documentTabs.tabs().getFirst());
 
-        // Focus parks in the document area, NOT in the toolbar's option string. Graded as
-        // §Ledger `focus`, 2026-11-18, off the T17 pictures: the field is the scene's first
-        // focusable node, so without this it took focus at startup and selected its own text,
-        // which is what every T17 snapshot shows. Nobody opens this app meaning to edit an
-        // option string first. It is NOT a determinism fix - two consecutive renders produced
-        // byte-identical PNGs for all 20 files, so the caret was never making the suite flake.
+        // Focus parks in the document area, NOT in the toolbar's option string: the field is the
+        // scene's first focusable node, so without this it took focus at startup and selected its
+        // own text, and nobody opens this app meaning to edit an option string first.
         documentContent.setFocusTraversable(true);
         documentContent.sceneProperty().addListener((property, hadNoScene, scene) -> {
             if (scene != null) {
@@ -129,7 +119,7 @@ public final class ShellFrame {
 
     /**
      * Which edge the rail and the side panel are on. Bindable rather than a setter, because
-     * S01-T24's settings store and S01-T25's Settings screen both drive it and a listener here is
+     * the settings store and the Settings screen both drive it and a listener here is
      * what re-lays the row out.
      */
     public ObjectProperty<RailSide> railSideProperty() {
@@ -140,7 +130,7 @@ public final class ShellFrame {
         return railSide.get();
     }
 
-    /** The 48px strip of app modes (S01-T14). */
+    /** The 48px strip of app modes. */
     public Rail rail() {
         return rail;
     }
@@ -155,17 +145,17 @@ public final class ShellFrame {
         return documentArea;
     }
 
-    /** The open datasets (S01-T15). */
+    /** The open datasets. */
     public DocumentTabs documentTabs() {
         return documentTabs;
     }
 
-    /** The six Explorer tasks segmented bar (S01-T16). */
+    /** The six Explorer tasks segmented bar. */
     public SegmentedBar segmentedBar() {
         return segmentedBar;
     }
 
-    /** The 40px per-task action row: Apply/Stop and the option string (S01-T17). */
+    /** The 40px per-task action row: Apply/Stop and the option string. */
     public Toolbar toolbar() {
         return toolbar;
     }
@@ -175,7 +165,7 @@ public final class ShellFrame {
         return documentContent;
     }
 
-    /** The 22px strip along the bottom. S01-T19 fills it and tints it. */
+    /** The 22px strip along the bottom. */
     public Region statusBar() {
         return statusBar;
     }

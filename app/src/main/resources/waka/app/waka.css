@@ -3,36 +3,29 @@
  *
  * AtlantaFX arrives as the user-agent stylesheet, which JavaFX ranks below every scene
  * stylesheet, so everything here wins without needing to out-specify anything. AtlantaFX
- * declares its palette on `.root`; this file redeclares the thirteen tokens DESIGN.md §Colour
- * names, so every AtlantaFX control is drawn in Fluent colours without being restyled one by one.
+ * declares its palette on `.root`; this file redeclares the thirteen Fluent colour tokens so every
+ * AtlantaFX control is drawn in Fluent colours without being restyled one by one.
  *
- * Two things in DESIGN.md cannot live in this file, and neither is a shortcut:
+ * Two things cannot live in this file, and neither is a shortcut:
  *
- *   - §Geometry. JavaFX's looked-up values resolve COLOURS only; there is no numeric custom
- *     property, so `-waka-h-doctab: 35px` cannot be written. §Geometry is in `waka.app.Geometry`
- *     as Java constants, which is the form D-031's hand-built regions need anyway.
- *   - §Type's letter spacing. JavaFX CSS has no letter-spacing property and no text-transform.
- *     The `.06em` tracking on panel headers is therefore NOT applied, and the caps come from the
- *     language pack writing the string in capitals, not from this file. Recorded in
- *     DESIGN.md §Ledger rather than quietly dropped.
+ *   - Geometry. JavaFX's looked-up values resolve COLOURS only; there is no numeric custom
+ *     property, so `-waka-h-doctab: 35px` cannot be written. Geometry lives in `waka.app.Geometry`
+ *     as Java constants, which is the form hand-built Java regions need anyway.
+ *   - Panel-header letter spacing. JavaFX CSS has no letter-spacing property and no
+ *     text-transform. The `.06em` tracking on panel headers is therefore omitted, and the caps
+ *     come from the language pack writing the string in capitals, not from this file.
  *
- * Every colour below is DESIGN.md §Colour, LOCKED 2026-10-07. Percentages there are written as
- * `#FFF 5.12%`, which is `rgba(255, 255, 255, 0.0512)` here.
+ * Fluent 2 colour values. Percentages such as `#FFF 5.12%` are written as
+ * `rgba(255, 255, 255, 0.0512)` here.
  */
 
-/* ============================================================ §Type ======================= */
+/* ============================================================ Typography ================== */
 
 .root {
-    /* No webfont, ever: this application renders in the Windows system stack, and the mockups
-       were graded in it. Body is 14/400.
+    /* No webfont, ever: this application renders in the Windows system stack. Body is 14/400.
 
-       STATIC "Segoe UI", not §Type's LOCKED "Segoe UI Variable Text", and the stylesheet now
-       says what actually happens. JavaFX 27 does not load Segoe UI Variable - it is a variable
-       font and JavaFX's Windows loader skips the whole class of them, the same reason
-       `.waka-mono` had to take §Type's second choice. Naming the variable face here only
-       described an intention: the family was dropped with no warning and every string rendered
-       in JavaFX's "System" face anyway. Graded as §Ledger `font`, 2026-11-18, the same route
-       §Type's .06em tracking took - and like that one, §Type's own line is NOT rewritten. */
+       STATIC "Segoe UI", not "Segoe UI Variable Text": JavaFX 27 does not load variable fonts on
+       Windows, so naming the variable face caused a silent fallback to "System". */
     -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-size: 14px;
 }
@@ -53,9 +46,8 @@
 }
 
 .waka-subtitle {
-    /* §Type asks for Display rather than Text at this size, and that distinction is LOST:
-       Display exists only inside the variable family JavaFX cannot load, and static Segoe UI has
-       no Display cut. 20px and weight 600 still stand. Part of §Ledger `font`, 2026-11-18. */
+    /* Static Segoe UI has no Display cut (Display exists only in the variable family JavaFX 27
+       cannot load); 20px and weight 600 still stand. */
     -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-size: 20px;
     -fx-font-weight: 600;
@@ -65,20 +57,15 @@
     /* Weka's verbatim output and the option string. 12/1.55: JavaFX expresses leading as extra
        space between lines, so 1.55 x 12px = 18.6px total means 6.6px of added spacing.
 
-       CONSOLAS, not Cascadia Mono, and that is §Type being obeyed rather than overruled: §Type
-       writes the mono face as "Cascadia Mono -> Consolas" and JavaFX 27 cannot load the first.
-       Cascadia Mono is a variable font, and JavaFX's Windows font loader skips those - it lists
-       236 families on this machine and neither Cascadia Mono nor Segoe UI Variable is among them,
-       although Windows itself has both installed. There is no warning when it happens: the family
-       is dropped, the SIZE still applies, and the text renders in the platform default. Measured
-       and pinned by ToolbarTest. A font family list ("Cascadia Mono", "Consolas") does not rescue
-       it either - that was tried, and JavaFX took neither. */
+       CONSOLAS, not Cascadia Mono: Cascadia Mono is a variable font and JavaFX 27's Windows
+       loader skips it (falling back to "System" with no warning, even in a comma-separated family
+       list). Measured and pinned by ToolbarTest. */
     -fx-font-family: "Consolas";
     -fx-font-size: 12px;
     -fx-line-spacing: 6.6px;
 }
 
-/* ====================================================== §Colour, dark ===================== */
+/* ====================================================== Palette, dark ===================== */
 
 .theme-dark {
     -waka-mica: #202020;
@@ -91,7 +78,7 @@
     -waka-fg2: rgba(255, 255, 255, 0.786);
     -waka-fg3: rgba(255, 255, 255, 0.5442);
 
-    /* NOT in §Colour's LOCKED table - see the note above the light block. */
+    /* Additional tokens for disabled foreground and text on accent. */
     -waka-fg-dis: rgba(255, 255, 255, 0.3628);
     -waka-accent-fg: #000000;
 
@@ -107,19 +94,12 @@
     -waka-cls3: #5ad8a6;
 }
 
-/* ===================================================== §Colour, light ===================== */
+/* ===================================================== Palette, light ===================== */
 
 /*
- * Two tokens here and in the dark block are NOT rows in DESIGN.md §Colour, which locks thirteen
- * and stops: `-waka-fg-dis` and `-waka-accent-fg`. S01-T17 needs both - an accent-filled Apply
- * button has to put SOMETHING on top of the accent, and G-013's "grey" half of the pair has to be
- * dimmer than --fg3 or it does not read as the inactive one.
- *
- * The values are not invented here. They are `--fg-dis` and `--accent-fg` out of
- * `design/shell-w1.html`, the mockup the user graded on 2026-10-07, so they were on screen when
- * G-013 was answered even though §Colour's table never took a row for them. That still makes them
- * a proposal rather than a grade: like the rail's hover fill they carry no G-NNN, and they are up
- * for a §Ledger row off the T17 picture.
+ * `-waka-fg-dis` and `-waka-accent-fg` come from `design/shell-w1.html`: an accent-filled Apply
+ * button needs readable foreground text, and the inactive toolbar button needs a grey dimmer than
+ * --fg3.
  */
 
 .theme-light {
@@ -151,7 +131,7 @@
 /* ================================================ Mica off, both themes =================== */
 
 /*
- * G-016: turning Mica off does not merely drop the blur. The three layer fills that were tuned
+ * Turning Mica off does not merely drop the blur. The three layer fills that were tuned
  * to sit on top of a backdrop are replaced by solid ones, because an alpha of 5% over nothing is
  * invisible, and "the app looks finished with Mica off" is half of this stage's second exit test.
  */
@@ -171,8 +151,8 @@
 /* ================================================= AtlantaFX token map ==================== */
 
 /*
- * The thirteen names below were verified on 2026-10-08 against atlantafx-base-3.0.0.jar's own
- * primer-dark.css (S01-T09). Overriding them here is what makes an AtlantaFX Button come out in
+ * The thirteen names below were verified against atlantafx-base-3.0.0.jar's
+ * primer-dark.css. Overriding them here is what makes an AtlantaFX Button come out in
  * Fluent colours; the alternative is restyling every control, twice, by hand.
  */
 
@@ -196,8 +176,8 @@
     -color-warning-emphasis: -waka-warn;
     -color-danger-emphasis: -waka-bad;
 
-    /* DESIGN §Colour's --cls1..3. AtlantaFX has a chart ramp of eight; the first three carry the
-       graded values and the rest stay AtlantaFX's own, because nothing has graded them. */
+    /* Chart series colours (--cls1..3). AtlantaFX has a chart ramp of eight; the first three
+       carry our palette values and the rest stay AtlantaFX's own. */
     -color-chart-1: -waka-cls1;
     -color-chart-2: -waka-cls2;
     -color-chart-3: -waka-cls3;
@@ -221,9 +201,7 @@
 
 /* ========================================================= Radii ========================= */
 
-/* G-017: 4px on controls, 8px on cards, flyouts and the window. There is no third radius. Each
-   region adds its own as it is built in T13-T20; these are the AtlantaFX controls that exist
-   before any of our own do. */
+/* 4px on controls, 8px on cards, flyouts and the window; there is no third radius. */
 
 .button,
 .toggle-button,
@@ -238,13 +216,9 @@
 /* ======================================================= The shell ======================== */
 
 /*
- * S01-T13. The frame paints almost nothing on purpose: `waka.app.shell.ShellFrame` settles the
- * arrangement and the sizes, and each region's own fill arrives with that region's own task -
- * the rail in T14, the document tabs in T15, the status bar's --accent-sub tint in T19. A fill
- * written here before its task would be a colour nobody had a reason to choose yet.
- *
- * The widths and heights are NOT here. JavaFX looked-up values resolve colours only, so §Geometry
- * lives in `waka.app.Geometry` as Java constants - see the file header.
+ * The frame paints almost nothing: `waka.app.shell.ShellFrame` settles the arrangement and sizes,
+ * and each region owns its fill. Widths and heights live in `waka.app.Geometry` as Java constants
+ * (see the file header).
  */
 
 .waka-shell,
@@ -254,7 +228,7 @@
     -fx-background-color: transparent;
 }
 
-/* §Colour calls --divider "every structural line", and these are the structure. */
+/* Structural divider lines (--divider). */
 .waka-divider {
     -fx-background-color: -waka-divider;
 }
@@ -262,12 +236,8 @@
 /* ========================================================== The rail ====================== */
 
 /*
- * S01-T14. The rail itself paints nothing: over Mica it is the backdrop, with Mica off it is the
- * opaque base the root already paints, and a Fluent nav rail is transparent in both.
- *
- * §Colour gives --fg2 the role "secondary text, icons", so that is the resting icon colour and
- * --fg1 is the active one. The hover fill is --ctl, the token §Colour gives to "buttons, inputs,
- * segment bar"; no G-NNN verdict covers a rail hover, so that reading is a proposal, not a grade.
+ * The rail itself paints nothing (transparent over Mica or the opaque root base). Resting icons
+ * use --fg2, active/hover icons use --fg1, and hover fill uses --ctl.
  */
 
 .waka-rail {
@@ -275,7 +245,7 @@
 }
 
 /*
- * The 20px is DESIGN §Geometry's "rail, 20px icon centred", and it has to be here rather than in
+ * The 20px icon size has to be here rather than in
  * Rail.java: AtlantaFX sets `-fx-icon-size: 18` on Ikonli's own style class, and a stylesheet
  * beats FontIcon.setIconSize(). This file is a scene stylesheet, which outranks AtlantaFX's
  * user-agent one, so 20 wins here and nowhere else.
@@ -294,8 +264,8 @@
     -fx-icon-color: -waka-fg1;
 }
 
-/* G-003: 2px on the rail's INNER edge, facing the side panel. Rail.placeIndicators decides which
-   edge that is, because it changes with D-013's rail side. */
+/* 2px on the rail's INNER edge, facing the side panel; Rail.placeIndicators updates the edge
+   when railSide changes. */
 .waka-rail-indicator {
     -fx-background-color: -waka-accent;
 }
@@ -303,7 +273,7 @@
 /* ===================================================== Document tabs ====================== */
 
 /*
- * S01-T15. The order of the three blocks below is load-bearing: `.waka-document-tab:hover` and
+ * The order of the three blocks below is load-bearing: `.waka-document-tab:hover` and
  * `.waka-document-tab-active:hover` have the same specificity, so the later one wins, which is why
  * the active rules come last. Without that, pointing at the active tab would wash its --card fill
  * out to the hover fill and it would stop looking active while the pointer was on it.
@@ -318,7 +288,7 @@
     -fx-background-color: -waka-ctl;
 }
 
-/* G-005: --card fill and a 2px bar on the TOP edge, while this is the open dataset. */
+/* --card fill and a 2px bar on the TOP edge while this is the open dataset. */
 .waka-document-tab-active,
 .waka-document-tab-active:hover {
     -fx-background-color: -waka-card;
@@ -336,7 +306,7 @@
     -fx-text-fill: -waka-fg1;
 }
 
-/* G-006: the dot and the X share one cell and only one is ever drawn, so the label cannot move
+/* The dot and the X share one cell and only one is ever drawn, so the label cannot move
    when the pointer arrives. The 7px radius on a 7px box is what makes the dot round. */
 .waka-document-tab-dot {
     -fx-background-color: -waka-fg2;
@@ -361,7 +331,7 @@
  * It also carries --card and --accent for `ColourTokenTest`, which proves those two tokens reach a
  * real node rather than only being written here - the test that caught this stylesheet being
  * entirely inert the first time. The nodes that carry those tokens by right are the rail's
- * active-mode bar (T14) and the active document tab (T15); when they exist, the test retargets and
+ * active-mode bar and the active document tab; when they exist, the test retargets and
  * these two rules become decoration that S02 deletes.
  */
 
@@ -380,9 +350,8 @@
 /* =================================================== Segmented bar ======================== */
 
 /*
- * S01-T16. The six Explorer tasks in full (G-007).
- * Height is 32px (--h-segbar in Geometry.SEGMENTED_BAR_HEIGHT).
- * Fills come from §Colour: --ctl for resting, --stroke-ctl for border, --accent-sub for active.
+ * Segmented bar for the six Explorer tasks (32px height in Geometry.SEGMENTED_BAR_HEIGHT).
+ * Resting fill --ctl, border --stroke-ctl, active fill --accent-sub.
  */
 
 .waka-dochead {
@@ -434,14 +403,11 @@
 /* ======================================================== Toolbar ========================= */
 
 /*
- * S01-T17. The 40px per-task action row and its 28px controls (§Geometry --h-toolbar, LOCKED).
- * The heights are NOT here - they are Java, in waka.app.shell.Toolbar, for the reason in the file
- * header. What is here is fill, text and pad.
+ * 40px per-task action row and 28px controls (heights are in waka.app.shell.Toolbar).
  *
- * The order of the three button blocks is load-bearing in the same way the document tab blocks
- * are: `.waka-toolbar-button`, `-primary` and `-idle` are all single class selectors of equal
- * specificity, so the later one wins. Put `-primary` first and the accent fill would be washed
- * back out by the base rule and G-013's pair would never swap.
+ * The order of the three button blocks is load-bearing: `.waka-toolbar-button`, `-primary` and
+ * `-idle` have equal specificity, so the later rule wins and `-primary`/`-idle` must come after
+ * the base rule.
  */
 
 .waka-toolbar {
@@ -463,9 +429,8 @@
     -fx-text-fill: -waka-fg1;
 }
 
-/* G-013, the live half of the pair: accent fill, no border to fight it, 600 like every other
-   primary action. §Colour reserves the accent for ONE primary action per surface, and this row
-   has exactly one at a time - which is the whole shape of the verdict. */
+/* Live half of the Apply/Stop pair: accent fill (the one primary action on this row), no border,
+   weight 600. */
 .waka-toolbar-button-primary {
     -fx-background-color: -waka-accent;
     -fx-border-color: transparent;
@@ -474,7 +439,7 @@
     -fx-cursor: hand;
 }
 
-/* G-013, the grey half. It keeps its --ctl fill and its border and loses only its text, so the
+/* Grey half of the Apply/Stop pair: keeps its --ctl fill and border and dims only its text, so the
    pair stays one shape of one size and the eye has nothing to re-find when the state flips. */
 .waka-toolbar-button-idle {
     -fx-text-fill: -waka-fg-dis;
@@ -482,8 +447,8 @@
 }
 
 /*
- * G-008: always visible, mono, editable. The bottom border is --fg3 while the other three sides
- * are --stroke-ctl - that is Fluent's resting input underline, and it is what the W1 mockup drew.
+ * Always visible, mono, editable. The bottom border is --fg3 while the other three sides
+ * are --stroke-ctl (Fluent's resting input underline).
  * The mono family and 12px come from `.waka-mono`, which the field also carries.
  */
 .waka-option-string {

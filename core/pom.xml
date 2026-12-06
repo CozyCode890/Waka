@@ -26,11 +26,10 @@
 
   <dependencies>
     <dependency>
-      <!-- Declared from S01 even though S01 makes no Weka call at all. D-016 predicts that
-           weka's 17 illegal automatic module names cannot bite jpackage, because the jlink image
-           holds only the JDK plus javafx.* and weka rides the classpath. That prediction costs
-           one dependency line to turn into evidence in S01-T28, against rediscovering it in S03
-           on top of an engine, a run model and a run history. See D-033. -->
+      <!-- Declared from S01 even though S01 makes no Weka call at all, to prove early that
+           weka's 17 illegal automatic module names cannot bite jpackage (the jlink image holds
+           only the JDK plus javafx.* and weka rides the classpath) rather than rediscovering it in
+           S03 on top of an engine, a run model and a run history. -->
       <groupId>nz.ac.waikato.cms.weka</groupId>
       <artifactId>weka-stable</artifactId>
     </dependency>
