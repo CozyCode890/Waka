@@ -955,3 +955,194 @@
     -fx-text-fill: -waka-fg2;
 }
 
+/* =================================================== Scheme picker & options =============== */
+
+.waka-scheme-button {
+    -fx-cursor: hand;
+}
+
+.waka-scheme-button:hover {
+    -fx-background-color: -waka-card;
+}
+
+.waka-scheme-chevron {
+    -fx-icon-size: 13;
+    -fx-icon-color: -waka-fg2;
+}
+
+.waka-toolbar-error-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 2px 16px 6px 16px;
+    -fx-spacing: 6px;
+}
+
+.waka-toolbar-error-icon {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-bad;
+}
+
+.waka-toolbar-error-text,
+.waka-option-error {
+    -fx-text-fill: -waka-bad;
+}
+
+.waka-input-error,
+.waka-option-string.waka-input-error,
+.waka-option-input.waka-input-error {
+    -fx-border-color: -waka-bad;
+}
+
+.waka-options-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-options-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-options-page {
+    -fx-background-color: transparent;
+    -fx-padding: 20px 24px;
+    -fx-spacing: 12px;
+}
+
+.waka-options-header {
+    -fx-padding: 0 0 4px 0;
+}
+
+.waka-options-heading {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-options-fqcn {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-options-summary {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-options-section-label {
+    -fx-text-fill: -waka-fg2;
+    -fx-font-weight: 600;
+    -fx-padding: 4px 0 0 0;
+}
+
+.waka-options-empty {
+    -fx-text-fill: -waka-fg3;
+    -fx-padding: 8px 0;
+}
+
+.waka-options-cli-error {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-bad;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 8px;
+}
+
+.waka-option-row {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 10px 14px;
+}
+
+.waka-option-row-modified {
+    -fx-border-color: -waka-stroke-ctl -waka-stroke-ctl -waka-stroke-ctl -waka-accent;
+    -fx-border-width: 1px 1px 1px 2px;
+}
+
+.waka-option-title {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-option-flag {
+    -fx-background-color: -waka-ctl;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-padding: 1px 6px;
+    -fx-text-fill: -waka-fg3;
+    -fx-font-family: "Consolas";
+    -fx-font-size: 11px;
+}
+
+.waka-option-modified-badge {
+    -fx-background-color: -waka-accent-sub;
+    -fx-background-radius: 4px;
+    -fx-padding: 1px 6px;
+    -fx-text-fill: -waka-accent;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+}
+
+.waka-option-desc {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-option-input {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl -waka-stroke-ctl -waka-fg3 -waka-stroke-ctl;
+    -fx-border-insets: 0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 5px 9px;
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-option-combo {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+}
+
+.waka-options-advanced {
+    -fx-background-color: transparent;
+    -fx-padding: 4px 0 0 0;
+    -fx-spacing: 8px;
+}
+
+.waka-options-advanced-head {
+    -fx-background-color: -waka-ctl;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-padding: 7px 12px;
+    -fx-spacing: 8px;
+    -fx-cursor: hand;
+}
+
+.waka-options-advanced-head:hover {
+    -fx-background-color: -waka-card;
+}
+
+.waka-options-advanced-chevron {
+    -fx-icon-size: 14;
+    -fx-icon-color: -waka-fg2;
+}
+
+.waka-options-advanced-title {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-options-advanced-body {
+    -fx-background-color: transparent;
+    -fx-spacing: 8px;
+}
+
+

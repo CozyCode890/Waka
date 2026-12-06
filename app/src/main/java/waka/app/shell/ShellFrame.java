@@ -13,6 +13,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import waka.app.Geometry;
+import waka.app.options.OptionsEditor;
 import waka.core.i18n.Strings;
 
 /**
@@ -77,6 +78,7 @@ public final class ShellFrame {
     private final StackPane hostedTabSlot = createHostedTabSlot();
     private final HostedPanelHost hostedPanels =
             new HostedPanelHost(documentTabs, this::refreshDocumentContent);
+    private final OptionsEditor optionsEditor = new OptionsEditor(toolbar.scheme());
     private final StackPane documentContent =
             createDocumentContent(placeholderCard, hostedTabSlot, hostedPanels.dockedRegion());
     private final BottomPanel bottomPanel = new BottomPanel();
@@ -87,6 +89,7 @@ public final class ShellFrame {
     private final StackPane overlayRoot = new StackPane();
 
     private HostedPanel settingsPanel;
+    private boolean syncingOptions;
 
     public ShellFrame() {
         documentArea.getStyleClass().add("waka-document-area");
@@ -98,7 +101,7 @@ public final class ShellFrame {
         // the task body below it.
         documentArea.getChildren().setAll(
                 documentTabs.region(), documentTabsDivider, segmentedBar.region(),
-                toolbar.region(), toolbarDivider, documentContent,
+                toolbar.region(), toolbar.errorRegion(), toolbarDivider, documentContent,
                 bottomPanelDivider, bottomPanel.region());
 
         // S01 only. The scope fence for this stage has the tabs opening and closing around a
@@ -177,6 +180,7 @@ public final class ShellFrame {
                 () -> documentTabs.restore(closed)));
         updateStatusBarDataset(documentTabs.activeTab());
         refreshDocumentContent();
+        wireOptionsEditorSync();
     }
 
     /** The node to hand to a {@code Scene}. */
@@ -257,6 +261,19 @@ public final class ShellFrame {
         return hostedPanels;
     }
 
+    /** Non-modal scheme options editor synchronized with {@link #toolbar()}. */
+    public OptionsEditor optionsEditor() {
+        return optionsEditor;
+    }
+
+    /** Opens the {@link OptionsEditor} in the docked workspace host. */
+    public void openOptionsEditor() {
+        HostedPanel panel = optionsEditor.hostedPanel();
+        if (hostedPanels.modeOf(panel) != HostedPanelHost.Mode.DOCKED) {
+            hostedPanels.openDocked(panel);
+        }
+    }
+
     /** Registers the Settings hosted panel opened from the rail button and {@code app.settings}. */
     public void registerSettingsPanel(HostedPanel panel) {
         this.settingsPanel = panel;
@@ -306,6 +323,62 @@ public final class ShellFrame {
             contentRow.getChildren().setAll(
                     documentArea, sidePanelDivider, sidePanel.region(), railDivider, rail.region());
         }
+    }
+
+    private void wireOptionsEditorSync() {
+        toolbar.schemePicker().setOnSchemeSelected(chosen -> {
+            toolbar.schemeProperty().set(chosen);
+            openOptionsEditor();
+        });
+
+        toolbar.schemeProperty().addListener((obs, oldScheme, newScheme) -> {
+            if (newScheme != null) {
+                optionsEditor.setScheme(newScheme);
+            }
+        });
+
+        optionsEditor.optionStringProperty().addListener((obs, oldCli, newCli) -> {
+            if (syncingOptions) {
+                return;
+            }
+            syncingOptions = true;
+            try {
+                String next = newCli == null ? "" : newCli;
+                if (!next.equals(toolbar.optionField().getText())) {
+                    toolbar.optionField().setText(next);
+                }
+            } finally {
+                syncingOptions = false;
+            }
+        });
+
+        optionsEditor.cliErrorProperty().addListener((obs, oldErr, newErr) ->
+                toolbar.setCliError(newErr));
+
+        Runnable commitOptionField = () -> {
+            if (syncingOptions) {
+                return;
+            }
+            syncingOptions = true;
+            try {
+                optionsEditor.applyOptionString(toolbar.optionField().getText());
+                if (optionsEditor.cliErrorProperty().get().isEmpty()) {
+                    String canonical = optionsEditor.optionStringProperty().get();
+                    if (!canonical.equals(toolbar.optionField().getText())) {
+                        toolbar.optionField().setText(canonical);
+                    }
+                }
+            } finally {
+                syncingOptions = false;
+            }
+        };
+
+        toolbar.optionField().setOnAction(event -> commitOptionField.run());
+        toolbar.optionField().focusedProperty().addListener((obs, wasFocused, isFocused) -> {
+            if (!isFocused) {
+                commitOptionField.run();
+            }
+        });
     }
 
     private void updateSidePanelDivider(boolean isOpen) {

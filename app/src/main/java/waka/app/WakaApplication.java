@@ -20,6 +20,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import waka.app.options.OptionsEditor;
 import waka.app.settings.SettingsView;
 import waka.app.shell.RailMode;
 import waka.app.shell.RailSide;
@@ -181,6 +182,7 @@ public final class WakaApplication extends Application {
 
     @Override
     public void stop() {
+        shell.toolbar().schemePicker().hide();
         shell.hostedPanels().closeAllPopouts();
         shell.statusBar().stopHeapPolling();
         shell.undoToast().dismiss();
@@ -235,6 +237,11 @@ public final class WakaApplication extends Application {
     /** The Settings view hosted inside {@link ShellFrame#hostedPanels()}. */
     public SettingsView settingsView() {
         return settingsView;
+    }
+
+    /** The non-modal scheme options editor hosted inside {@link ShellFrame#hostedPanels()}. */
+    public OptionsEditor optionsEditor() {
+        return shell.optionsEditor();
     }
 
     /**

@@ -1,55 +1,52 @@
 package waka.app.shell;
 
+import org.kordamp.ikonli.feather.Feather;
+import org.kordamp.ikonli.javafx.FontIcon;
+
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
 import waka.app.Geometry;
+import waka.app.options.SchemePicker;
 import waka.core.i18n.Strings;
+import waka.core.options.OptionCatalog;
+import waka.core.options.SchemeDescriptor;
 
 /**
  * The per-task action row, 40px tall, holding 28px controls.
  *
- * <p>Two things live here in S01, and both are drawn and inert - the stage's scope fence says so
- * in those words:
- *
- * <ul>
- *   <li><b>The Apply / Stop pair.</b> A fixed pair that SWAPS STATE rather than appearing and
- *       disappearing: idle gives Apply the accent and leaves Stop grey, running does the reverse.
- *       Neither ever moves, which {@code ToolbarTest} measures rather than merely reading the style
- *       classes back.</li>
- *   <li><b>The option string.</b> Always visible, in mono, and editable - never a
- *       read-only echo of a form. S02 generates the real options editor beside it and this field
- *       stays exactly where it is.</li>
- * </ul>
- *
- * <p>Inert means inert: neither button is given an {@code onAction}, because there is nothing in
- * S01 for either of them to do and a handler that silently does nothing is worse than none - it
- * reads as wired. {@link #runningProperty()} is the seam S03 drives when a scheme actually runs;
- * until then only a test flips it.
- *
- * <p>In S01 this strip intentionally omits Open, Save as…, Filter, the scheme button, and Undo,
- * which belong to dataset loading and scheme editing in S02 and S03.
- *
- * <p>Numbers:
- * <ul>
- *   <li>{@link Geometry#TOOLBAR_HEIGHT} (40px), {@link Geometry#TOOLBAR_CONTROL_HEIGHT} (28px),
- *       and the 4px control radius ({@code --r-ctl}) come from the shell geometry contract.</li>
- *   <li>The 16px side padding, 8px control gap, 11px button padding, 9px field padding, and
- *       300px field ceiling are multiples of the 4px {@code --sp} step (or half of it).</li>
- * </ul>
+ * <p>Holds the scheme selector button, the always-visible editable mono option string, and the
+ * fixed Apply / Stop button pair. Apply and Stop stay inert (no {@code onAction}) until S03
+ * wires task execution.
  */
 public final class Toolbar {
+
+    private static final String DEFAULT_SCHEME_CLASS =
+            "weka.filters.unsupervised.attribute.RemoveUseless";
 
     /** Caps the field at 300px so a wide window does not stretch it. */
     private static final double OPTION_FIELD_MAX_WIDTH = 300;
 
     private final HBox row = new HBox();
+    private final HBox errorBar = new HBox();
+    private final Label errorLabel = new Label();
+
+    private final ObjectProperty<SchemeDescriptor> scheme = new SimpleObjectProperty<>(
+            this, "scheme", OptionCatalog.describe(DEFAULT_SCHEME_CLASS));
+    private final Button schemeButton = new Button();
+    private final SchemePicker schemePicker = new SchemePicker();
+
     private final TextField optionField = new TextField(Strings.get("toolbar.defaultOptions"));
     private final Button applyButton = new Button(Strings.get("toolbar.apply"));
     private final Button stopButton = new Button(Strings.get("toolbar.stop"));
@@ -64,7 +61,22 @@ public final class Toolbar {
         row.setMaxHeight(Geometry.TOOLBAR_HEIGHT);
         row.setAlignment(Pos.CENTER_LEFT);
 
+        FontIcon chevron = new FontIcon(Feather.CHEVRON_DOWN);
+        chevron.getStyleClass().add("waka-scheme-chevron");
+        schemeButton.setGraphic(chevron);
+        schemeButton.setContentDisplay(ContentDisplay.RIGHT);
+        schemeButton.setGraphicTextGap(6);
+        schemeButton.getStyleClass().addAll("waka-toolbar-button", "waka-scheme-button");
+        schemeButton.setAccessibleText(Strings.get("toolbar.chooseScheme"));
+        schemeButton.setTooltip(new Tooltip(Strings.get("toolbar.chooseScheme")));
+        fixToControlHeight(schemeButton);
+        updateSchemeButtonText(scheme.get());
+        schemeButton.setOnAction(event -> schemePicker.showBelow(schemeButton, scheme.get()));
+        scheme.addListener((obs, oldScheme, newScheme) -> updateSchemeButtonText(newScheme));
+
         optionField.getStyleClass().addAll("waka-mono", "waka-option-string");
+        optionField.setAccessibleText(Strings.get("toolbar.optionField.accessible"));
+        optionField.setPromptText(Strings.get("toolbar.optionField.prompt"));
         fixToControlHeight(optionField);
         optionField.setMaxWidth(OPTION_FIELD_MAX_WIDTH);
         HBox.setHgrow(optionField, Priority.ALWAYS);
@@ -74,7 +86,18 @@ public final class Toolbar {
         fixToControlHeight(applyButton);
         fixToControlHeight(stopButton);
 
-        row.getChildren().setAll(optionField, applyButton, stopButton);
+        row.getChildren().setAll(schemeButton, optionField, applyButton, stopButton);
+
+        FontIcon errorIcon = new FontIcon(Feather.ALERT_CIRCLE);
+        errorIcon.getStyleClass().add("waka-toolbar-error-icon");
+        errorLabel.getStyleClass().addAll("waka-caption", "waka-toolbar-error-text");
+        errorLabel.setWrapText(true);
+        HBox.setHgrow(errorLabel, Priority.ALWAYS);
+
+        errorBar.getStyleClass().add("waka-toolbar-error-bar");
+        errorBar.setAlignment(Pos.CENTER_LEFT);
+        errorBar.getChildren().setAll(errorIcon, errorLabel);
+        setCliError("");
 
         running.addListener((property, wasRunning, isRunning) -> showRunState());
         showRunState();
@@ -83,6 +106,35 @@ public final class Toolbar {
     /** The row to place into the document area, under the segmented bar. */
     public Region region() {
         return row;
+    }
+
+    /** Non-modal inline error strip placed immediately below {@link #region()} when CLI parsing fails. */
+    public Region errorRegion() {
+        return errorBar;
+    }
+
+    /** Inline label showing the current CLI option parsing error, if any. */
+    public Label errorLabel() {
+        return errorLabel;
+    }
+
+    /** The 28px button to the left of {@link #optionField()} that opens the scheme picker. */
+    public Button schemeButton() {
+        return schemeButton;
+    }
+
+    /** The built-in scheme menu opened by {@link #schemeButton()}. */
+    public SchemePicker schemePicker() {
+        return schemePicker;
+    }
+
+    /** Active scheme descriptor bound to the options editor. */
+    public ObjectProperty<SchemeDescriptor> schemeProperty() {
+        return scheme;
+    }
+
+    public SchemeDescriptor scheme() {
+        return scheme.get();
     }
 
     /** The editable mono option string. */
@@ -102,7 +154,7 @@ public final class Toolbar {
 
     /**
      * Whether a scheme is running, which is the only thing that moves the pair between its two
-     * states. Nothing in S01 sets it; S03 does, when there is a run to report.
+     * states. Nothing in S01/S02 sets it; S03 does, when there is a run to report.
      */
     public BooleanProperty runningProperty() {
         return running;
@@ -110,6 +162,24 @@ public final class Toolbar {
 
     public boolean isRunning() {
         return running.get();
+    }
+
+    /** Shows or clears the inline CLI error below the toolbar option field. */
+    public void setCliError(String error) {
+        boolean hasError = error != null && !error.isBlank();
+        errorLabel.setText(hasError ? error : "");
+        errorBar.setVisible(hasError);
+        errorBar.setManaged(hasError);
+        optionField.getStyleClass().remove("waka-input-error");
+        if (hasError) {
+            optionField.getStyleClass().add("waka-input-error");
+        }
+    }
+
+    private void updateSchemeButtonText(SchemeDescriptor descriptor) {
+        if (descriptor != null) {
+            schemeButton.setText(descriptor.displayName());
+        }
     }
 
     /**
