@@ -1,0 +1,18 @@
+[
+  {
+    "key": "ctrl+b",
+    "command": "view.toggleSidePanel"
+  },
+  {
+    "key": "ctrl+j",
+    "command": "view.toggleBottomPanel"
+  },
+  {
+    "key": "ctrl+shift+p",
+    "command": "view.commandPalette"
+  },
+  {
+    "key": "ctrl+,",
+    "command": "app.settings"
+  }
+]
