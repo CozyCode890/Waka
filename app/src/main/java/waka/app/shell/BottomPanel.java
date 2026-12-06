@@ -116,13 +116,6 @@ public final class BottomPanel {
 
         node.getChildren().setAll(tabStrip, tabStripDivider, bodyContainer);
 
-        addRunBlock(new RunBlockView(
-                Strings.get("bottomPanel.sampleRun.dataset"),
-                Strings.get("bottomPanel.sampleRun.scheme"),
-                Strings.get("bottomPanel.sampleRun.options"),
-                Strings.get("bottomPanel.sampleRun.startTime"),
-                Strings.get("bottomPanel.sampleRun.body")));
-
         open.addListener((property, wasOpen, isNowOpen) -> refreshDimensionsAndVisibility());
         panelHeight.addListener((property, oldHeight, newHeight) -> refreshDimensionsAndVisibility());
         activeProvider.addListener((property, oldProvider, newProvider) -> refreshActiveProvider());
@@ -174,6 +167,13 @@ public final class BottomPanel {
         Objects.requireNonNull(block, "block");
         runBlocks.add(block);
         runBlocksBox.getChildren().add(block.region());
+        refreshOutputEmptyState();
+    }
+
+    /** Removes all run-output blocks from the {@code Weka Output} pane. */
+    public void clearRunBlocks() {
+        runBlocks.clear();
+        runBlocksBox.getChildren().clear();
         refreshOutputEmptyState();
     }
 

@@ -88,10 +88,20 @@ class BottomPanelTest extends OffScreenApplicationTest {
     }
 
     @Test
-    @DisplayName("Weka Output holds a sample run-block whose mono body expands and collapses")
+    @DisplayName("Weka Output holds a run-block whose mono body expands and collapses")
     void sampleRunBlockExpandsAndCollapsesMonoBody() throws Exception {
+        assertTrue(onFxThread(() -> bottomPanel().runBlocks().isEmpty()),
+                "Weka Output starts empty with no sample placeholder block");
+
+        onFxThread(() -> bottomPanel().addRunBlock(new RunBlockView(
+                "iris.arff",
+                "J48",
+                "-C 0.25 -M 2",
+                "09:42:10",
+                "=== Run information ===\n\nJ48 pruned tree\n")));
+
         List<RunBlockView> blocks = onFxThread(() -> bottomPanel().runBlocks());
-        assertEquals(1, blocks.size(), "Weka Output starts with one sample run block");
+        assertEquals(1, blocks.size(), "Weka Output holds the added run block");
 
         RunBlockView sample = blocks.getFirst();
         String expectedHeader = Strings.format(

@@ -1451,3 +1451,49 @@
     -fx-background-color: -waka-cls3;
 }
 
+/* =================================================== Classify & Run Output ================ */
+
+.waka-classify {
+    -fx-background-color: transparent;
+    -fx-padding: 12px 16px 16px 16px;
+}
+
+.waka-classify-split,
+.waka-classify-params-grid {
+    -fx-background-color: transparent;
+}
+
+.waka-classify-test-path {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-run-output-head,
+.waka-run-output-body,
+.waka-run-output-hosted {
+    -fx-background-color: transparent;
+}
+
+.waka-run-output-status {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-run-output-status-error {
+    -fx-text-fill: -waka-bad;
+}
+
+.waka-run-output-area {
+    -fx-background-color: -waka-ctl;
+    -fx-background-insets: 0;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-run-output-area > .scroll-pane,
+.waka-run-output-area > .scroll-pane > .viewport,
+.waka-run-output-area .content {
+    -fx-background-color: transparent;
+}
+
