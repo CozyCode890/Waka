@@ -9,7 +9,8 @@ Machine default `JAVA_HOME` is JDK 21; set JDK 25 per process before running Mav
 GUI tests run off-screen (`-4000,-4000`). Never pass `-Dwaka.visible=true` without asking the user first.
 
 ## Where We Are
-- Stage: **S01 — The shell** (T01–T17 done, 40 tests; next: **S01-T15b** tab close X, then **S01-T18** `BottomPanel`).
+- Stage: **S01 + S02 done** (123 tests). Next: **S03** Preprocess & Classify.
+- Package: `.\mvnw.cmd -Ppackage clean package` -> `dist/target/app-image/Waka/Waka.exe` (launcher spawns a child process; the JVM lives there).
 - Roadmap & tasks: [memory/ROADMAP.md](memory/ROADMAP.md)
 - Architecture, UX specs & gotchas: [memory/SPEC.md](memory/SPEC.md)
 

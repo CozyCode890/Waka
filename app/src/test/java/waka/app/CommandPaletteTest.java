@@ -105,7 +105,9 @@ class CommandPaletteTest extends OffScreenApplicationTest {
 
         assertTrue(onFxThread(() -> palette().isOpen()),
                 "Ctrl+Shift+P must open the command palette");
-        assertTrue(onFxThread(() -> palette().searchField().isFocused()),
+        // Scene focus owner, not isFocused(): isFocused() also needs Windows to give the
+        // off-screen test window OS focus, which another app on the desktop can take away.
+        assertTrue(onFxThread(() -> stage().getScene().getFocusOwner() == palette().searchField()),
                 "opening the palette must focus the search field");
 
         assertEquals(RailSide.RIGHT, onFxThread(() -> shell().railSide()));

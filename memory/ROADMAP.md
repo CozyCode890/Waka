@@ -10,32 +10,32 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
 
 - **S00 — Prove the stack** *(DONE 2026-10-08)*: Confirmed Mica on `StageStyle.UNIFIED` + D3D9Ex, 100k-row scroll at ~60fps (avg 17.07ms), 2,000-attribute row view (avg 6.38ms), TableView 500-col scroll / 200-col drag ceilings, and `weka-stable` 3.8.7 + `commons-compress`.
 
-- **S01 — The shell** *(CURRENT)*
+- **S01 — The shell** *(DONE 2026-12-06 — Mica-off look of the packaged exe outside the IDE still to be eyeballed)*
   - **Exit test**: All shell regions work (rail, side panel, document tabs with X close, bottom panel 4 providers, status bar with real heap, undo toast, command palette, Settings hosted panel), user keymap removes default bindings, all UI strings use `ResourceBundle`, zero `weka.*` in `app`, and `jpackage app-image` launches outside IDE looking finished with Mica off.
   - [x] `S01-T01..T04` Maven reactor (`core`, `app`, `dist`), `only-script` wrapper, `core` UI-free with `weka-stable` + `commons-compress`.
   - [x] `S01-T05..T12` `StageStyle.UNIFIED` + Mica (`FindWindowW`), `ThemeService` (`AUTO`/`LIGHT`/`DARK`), `waka.css` (4 combos), off-screen TestFX harness (`HiddenWindowTest`).
   - [x] `S01-T13..T17` `ShellFrame` (right rail), `Rail` (4 modes + Settings), `DocumentTabs` (tabs + dot/X), `SegmentedBar` (6 Explorer labels), `Toolbar` (Apply/Stop + mono option string); 40 tests green.
-  - [ ] `S01-T15b` Wire `closeIcon` click in `DocumentTab` to `DocumentTabs.close(tab)` and add close/hover tests.
-  - [ ] `S01-T18` `BottomPanel` (224px / 34px tab strip, collapsible) with 4 providers (`Weka Output` with 1 sample collapsible run-block, `Terminal` UI-only until S03, `Package Log`, `Problems`) in `ShellFrame`.
-  - [ ] `S01-T19` `StatusBar` (22px, `--accent-sub`): left app status, right dataset + live JVM heap meter.
-  - [ ] `S01-T20` `UndoToast` (bottom-right above status bar, auto-dismiss, no confirmation dialogs).
-  - [ ] `S01-T20b` `SidePanel` (260px, header per `RailMode` + empty state, toggleable) replacing placeholder `Region`.
-  - [ ] `S01-T21` `CommandRegistry` in `waka.core.commands` (id + `ResourceBundle` label) shared by palette and keymap.
-  - [ ] `S01-T22` `CommandPalette` (600px wide, 76px from top) with fuzzy filter and current keybinding display.
-  - [ ] `S01-T23` `Keymap` in `waka.core.keymap`: load defaults from resource, overlay `%APPDATA%\Waka\keymap.json` supporting VS Code unbind `{"key":"ctrl+b","command":"-view.toggleSidePanel"}`.
-  - [ ] `S01-T24` `SettingsStore` in `waka.core.settings` saving `%APPDATA%\Waka\settings.json` (theme, accent, rail side, Mica, panel heights).
-  - [ ] `S01-T25` Reparentable hosted panel container (close / pop-out / open-as-tab) and `Settings` view wired to rail bottom pin.
-  - [ ] `S01-T26` English `ResourceBundle` (`strings.properties`), migrate all hard-coded UI strings, and test for missing/duplicate keys.
-  - [ ] `S01-T27` Configure `dist/` (`jlink` JDK + `javafx.*` incl. `javafx.media`, app + Weka on classpath) and `jpackage --type app-image`; verify no `weka.*` in `app`, test Weka jars, and visually check Mica-off build outside IDE (ask before showing window).
+  - [x] `S01-T15b` Wire `closeIcon` click in `DocumentTab` to `DocumentTabs.close(tab)` and add close/hover tests.
+  - [x] `S01-T18` `BottomPanel` (224px / 34px tab strip, collapsible) with 4 providers (`Weka Output` with 1 sample collapsible run-block, `Terminal` UI-only until S03, `Package Log`, `Problems`) in `ShellFrame`.
+  - [x] `S01-T19` `StatusBar` (22px, `--accent-sub`): left app status, right dataset + live JVM heap meter.
+  - [x] `S01-T20` `UndoToast` (bottom-right above status bar, auto-dismiss, no confirmation dialogs).
+  - [x] `S01-T20b` `SidePanel` (260px, header per `RailMode` + empty state, toggleable) replacing placeholder `Region`.
+  - [x] `S01-T21` `CommandRegistry` in `waka.core.commands` (id + `ResourceBundle` label) shared by palette and keymap.
+  - [x] `S01-T22` `CommandPalette` (600px wide, 76px from top) with fuzzy filter and current keybinding display.
+  - [x] `S01-T23` `Keymap` in `waka.core.keymap`: load defaults from resource, overlay `%APPDATA%\Waka\keymap.json` supporting VS Code unbind `{"key":"ctrl+b","command":"-view.toggleSidePanel"}`.
+  - [x] `S01-T24` `SettingsStore` in `waka.core.settings` saving `%APPDATA%\Waka\settings.json` (theme, accent, rail side, Mica, panel heights).
+  - [x] `S01-T25` Reparentable hosted panel container (close / pop-out / open-as-tab) and `Settings` view wired to rail bottom pin.
+  - [x] `S01-T26` English `ResourceBundle` (`strings.properties`), migrate all hard-coded UI strings, and test for missing/duplicate keys.
+  - [x] `S01-T27` Configure `dist/` (`jlink` JDK + `javafx.*` incl. `javafx.media`, app + Weka on classpath) and `jpackage --type app-image`; verify no `weka.*` in `app`, test Weka jars, and visually check Mica-off build outside IDE (ask before showing window).
 
-- **S02 — The options editor**
+- **S02 — The options editor** *(DONE 2026-12-06)*
   - **Exit test**: `J48`, `RandomForest`, `SMO`, and 1 filter render editable forms (including flag+synopsis-only schemes), and output option strings match Weka Explorer.
-  - [ ] `S02-T01` Parser for `OptionHandler.listOptions()` + `@OptionMetadata` + flag/synopsis heuristics in `waka.core` with hand-written overrides.
-  - [ ] `S02-T02` Two-way sync between form model and CLI option string matching `Utils.joinOptions`/`splitOptions`.
-  - [ ] `S02-T03` Non-modal `OptionsEditor` in hosted panel + scheme picker button in `Toolbar`.
-  - [ ] `S02-T04` Tests comparing generated option strings against Weka Explorer for `J48`, `RandomForest`, `SMO`, and 1 filter.
+  - [x] `S02-T01` Parser for `OptionHandler.listOptions()` + `@OptionMetadata` + flag/synopsis heuristics in `waka.core` with hand-written overrides.
+  - [x] `S02-T02` Two-way sync between form model and CLI option string matching `Utils.joinOptions`/`splitOptions`.
+  - [x] `S02-T03` Non-modal `OptionsEditor` in hosted panel + scheme picker button in `Toolbar`.
+  - [x] `S02-T04` Tests comparing generated option strings against Weka Explorer for `J48`, `RandomForest`, `SMO`, and 1 filter.
 
-- **S03 — Preprocess & Classify (vertical slice)**
+- **S03 — Preprocess & Classify (vertical slice)** *(NEXT)*
   - **Exit test**: `iris.arff` to J48 tree in <5 clicks; 100k-row ARFF loads async & scrolls 60fps; 2,000-attribute ARFF opens smoothly as rows; Cancel stops CV in ~1s; metrics match Explorer; run history survives restart with side-by-side comparison.
   - [ ] `S03-T01` `WekaEngine` abstraction with in-process (load/filter/preview/short fits) and subprocess (long runs, real process-kill Cancel) + real `Terminal` command execution.
   - [ ] `S03-T02` Async ARFF/CSV/`.arff.gz`/`.arff.bz2` loader (`commons-compress`, dataset fingerprint) wired to `DocumentTabs`.
@@ -63,4 +63,9 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [ ] `S06-T02` Audit for zero confirmation dialogs (undo everywhere), test on clean Windows 10 non-admin, and update `README.md` for v1 release.
 
 ## Open choices
-*(None)*
+- Weka 3.8.7 silently drops conflicting options (J48 `-C` under `-U`/`-R`) and truncates some numbers (RemoveUseless `-M 50.5` -> `50.0`). Waka shows the string Weka will run; should it also warn the user when something they typed was dropped?
+
+## Known nits (fix in passing)
+- Settings: accent swatch label shows the dark-theme hex (`#4CC2FF`) in the light theme.
+- OptionsEditor: the CHOICE combo text renders larger than the other fields.
+- Test JVM accumulates ~40 showing (off-screen) windows across suites; harmless today, worth a cleanup in `OffScreenApplicationTest`.

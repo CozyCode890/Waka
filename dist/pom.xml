@@ -15,14 +15,18 @@
 
   <name>Waka distribution</name>
   <description>
-    Packaging only. This module has no src directory and never will: it holds the jlink and
-    jpackage steps (S01-T27 and T28) and later the Inno Setup script (S06), and its packaging is
-    pom so that no jar is produced for it.
+    Packaging only: no source, no jar. The dependency on waka-app fixes the reactor order
+    (core, app, dist) and is how the packaging step finds the application jars.
 
-    The dependency on waka-app below is not there to be compiled against - nothing here compiles.
-    It is what tells Maven the reactor order is core, then app, then dist, and it is how the
-    packaging steps find the application jar to put in the image.
+    Build the double-clickable app image with:
+      .\mvnw.cmd -Ppackage clean package
+    Output: dist/target/app-image/Waka/Waka.exe
   </description>
+
+  <properties>
+    <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+    <exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
+  </properties>
 
   <dependencies>
     <dependency>
@@ -30,5 +34,91 @@
       <artifactId>waka-app</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- Not used by app code yet; the runtime image carries it now so S05's About audio
+         player needs no packaging change. -->
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-media</artifactId>
+    </dependency>
   </dependencies>
+
+  <profiles>
+    <!-- Off by default so a normal `verify` stays fast; packaging takes about a minute. -->
+    <profile>
+      <id>package</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-dependency-plugin</artifactId>
+            <version>${maven-dependency-plugin.version}</version>
+            <executions>
+              <!-- Everything except JavaFX rides the classpath, Weka's 17 jars included: their
+                   automatic module names are illegal, so they can never be modules. -->
+              <execution>
+                <id>classpath-jars</id>
+                <phase>package</phase>
+                <goals><goal>copy-dependencies</goal></goals>
+                <configuration>
+                  <outputDirectory>${project.build.directory}/input</outputDirectory>
+                  <includeScope>runtime</includeScope>
+                  <excludeGroupIds>org.openjfx</excludeGroupIds>
+                </configuration>
+              </execution>
+              <!-- JavaFX goes into the runtime image as real modules. Only the "-win" jars hold
+                   classes; the plain ones are empty placeholders jlink would reject. -->
+              <execution>
+                <id>javafx-modules</id>
+                <phase>package</phase>
+                <goals><goal>copy-dependencies</goal></goals>
+                <configuration>
+                  <outputDirectory>${project.build.directory}/javafx</outputDirectory>
+                  <includeGroupIds>org.openjfx</includeGroupIds>
+                  <includeClassifiers>win</includeClassifiers>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>${exec-maven-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>jpackage-app-image</id>
+                <phase>package</phase>
+                <goals><goal>exec</goal></goals>
+                <configuration>
+                  <!-- The JDK running Maven (JDK 25) packages its own runtime via jlink. -->
+                  <executable>${java.home}/bin/jpackage.exe</executable>
+                  <arguments>
+                    <argument>--type</argument><argument>app-image</argument>
+                    <argument>--name</argument><argument>Waka</argument>
+                    <argument>--app-version</argument><argument>0.1.0</argument>
+                    <argument>--dest</argument><argument>${project.build.directory}/app-image</argument>
+                    <argument>--input</argument><argument>${project.build.directory}/input</argument>
+                    <argument>--main-jar</argument><argument>waka-app-${project.version}.jar</argument>
+                    <argument>--main-class</argument><argument>waka.app.WakaApplication</argument>
+                    <argument>--module-path</argument><argument>${project.build.directory}/javafx</argument>
+                    <!-- JDK modules Weka and the app use, plus the four JavaFX modules. -->
+                    <argument>--add-modules</argument>
+                    <argument>java.base,java.desktop,java.sql,java.xml,java.logging,java.management,java.naming,java.prefs,java.scripting,java.net.http,jdk.unsupported,javafx.base,javafx.graphics,javafx.controls,javafx.media</argument>
+                    <!-- MicaWindow calls dwmapi.dll through java.lang.foreign, and JavaFX is a named
+                         module here, so both must be granted native access. -->
+                    <argument>--java-options</argument>
+                    <argument>--enable-native-access=ALL-UNNAMED,javafx.graphics</argument>
+                    <!-- A real launch by the user: show the window. Tests and IDE runs keep the
+                         off-screen default because they never pass this. -->
+                    <argument>--java-options</argument>
+                    <argument>-Dwaka.visible=true</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
