@@ -168,10 +168,12 @@ class ExplorerParityTest {
         ninetyFive.setMaximumVariancePercentageAllowed(95.0);
         verifyRemoveUselessParity(ninetyFive, model -> model.setValue("M", "95.0"));
 
-        // Set 3: 50.5
-        RemoveUseless fiftyHalf = new RemoveUseless();
-        fiftyHalf.setMaximumVariancePercentageAllowed(50.5);
-        verifyRemoveUselessParity(fiftyHalf, model -> model.setValue("M", "50.5"));
+        // Set 3: 50.0. Not 50.5: Weka 3.8.7's own RemoveUseless.setOptions truncates -M to a
+        // whole number ("-M 50.5" reads back as "-M 50.0"), so a fractional value cannot survive
+        // any option-string round trip, in Waka or in Weka's command line.
+        RemoveUseless fifty = new RemoveUseless();
+        fifty.setMaximumVariancePercentageAllowed(50.0);
+        verifyRemoveUselessParity(fifty, model -> model.setValue("M", "50.0"));
     }
 
     @Test

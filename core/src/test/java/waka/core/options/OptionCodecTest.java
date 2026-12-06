@@ -126,8 +126,13 @@ class OptionCodecTest {
         Optional<String> syntaxErr = j48.applyOptionString("-C \"unterminated");
         assertTrue(syntaxErr.isPresent());
 
-        Optional<String> conflictErr = j48.applyOptionString("-U -C 0.15");
-        assertTrue(conflictErr.isPresent());
+        // Weka 3.8.7 does not reject "-U -C 0.15": J48 prints a warning and silently drops -C.
+        // Waka must show exactly what Weka will run, so the dropped -C is gone from the output.
+        assertTrue(j48.applyOptionString("-U -C 0.15").isEmpty());
+        assertEquals("-U -M 2", j48.toOptionString());
+
+        Optional<String> badNumberErr = j48.applyOptionString("-M abc");
+        assertTrue(badNumberErr.isPresent());
 
         Optional<String> unknownFlagErr = j48.applyOptionString("-nonexistent 42");
         assertTrue(unknownFlagErr.isPresent());
