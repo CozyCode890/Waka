@@ -4,7 +4,7 @@ Một vỏ desktop hình dáng VS Code đặt lên chính các thuật toán c�
 
 > **Trạng thái: bản v1 — hoàn tất các stage S01–S06.** Đã có đủ vỏ ứng dụng (`core/`, `app/`, `dist/`),
 > bộ sửa tham số, 6 tab tác vụ Explorer, subprocess Cancel, lịch sử chạy bền vững, trình quản lý gói
-> Weka, màn hình About, kiểm tra cập nhật GitHub Releases và installer Inno Setup 7 với **195 test**
+> Weka, màn hình About, kiểm tra cập nhật GitHub Releases và installer Inno Setup 7 với **197 test**
 > tự động (cộng 3 benchmark chỉ chạy khi hiện cửa sổ). Xem [Lộ trình](#lộ-trình) (ghi chú: **chưa kiểm thử thực địa trên VM Windows 10 sạch**).
 
 ## Weka là gì, Waka là gì
