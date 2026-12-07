@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
@@ -148,14 +149,12 @@ public final class PackagesSideView {
         return packageService.installFromArchive(zipFile).whenComplete((installed, error) ->
                 Platform.runLater(() -> {
                     setBusy(false);
-                    if (error != null) {
-                        setInlineError(cleanMessage(unwrap(error)));
-                        publishStatus(Strings.get("statusBar.failed"));
+                    if (handleAsyncError(error)) {
                         return;
                     }
                     publishStatus(Strings.get("statusBar.ready"));
                     selectedPackageName = installed.name();
-                    refreshPackages();
+                    refreshPackagesSafely();
                     if (onArchiveInstalled != null) {
                         onArchiveInstalled.accept(installed);
                     }
@@ -173,13 +172,11 @@ public final class PackagesSideView {
         return packageService.refreshRepositoryCache().whenComplete((ignored, error) ->
                 Platform.runLater(() -> {
                     setBusy(false);
-                    if (error != null) {
-                        setInlineError(cleanMessage(unwrap(error)));
-                        publishStatus(Strings.get("statusBar.failed"));
+                    if (handleAsyncError(error)) {
                         return;
                     }
                     publishStatus(Strings.get("statusBar.ready"));
-                    refreshPackages();
+                    refreshPackagesSafely();
                 }));
     }
 
@@ -449,6 +446,27 @@ public final class PackagesSideView {
             return;
         }
         archiveChooser.get().ifPresent(this::installArchive);
+    }
+
+    private boolean handleAsyncError(Throwable error) {
+        if (error == null) {
+            return false;
+        }
+        Throwable unwrapped = unwrap(error);
+        if (unwrapped instanceof CancellationException) {
+            return true;
+        }
+        setInlineError(cleanMessage(unwrapped));
+        publishStatus(Strings.get("statusBar.failed"));
+        return true;
+    }
+
+    private void refreshPackagesSafely() {
+        try {
+            refreshPackages();
+        } catch (IllegalStateException ignored) {
+            // PackageService may have closed before this queued FX callback executed.
+        }
     }
 
     private void setBusy(boolean busy) {

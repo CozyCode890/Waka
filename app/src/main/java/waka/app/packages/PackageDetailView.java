@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
@@ -73,6 +74,7 @@ public final class PackageDetailView {
     private DependencyPreview currentPreview;
     private boolean syncingControls;
     private boolean busy;
+    private volatile boolean disposed;
 
     public PackageDetailView(
             PackageService packageService,
@@ -148,7 +150,7 @@ public final class PackageDetailView {
 
     /** Refreshes the currently displayed package from {@link PackageService}, if one is shown. */
     public void refreshIfShowing() {
-        if (currentPackage == null) {
+        if (disposed || currentPackage == null) {
             return;
         }
         Optional<PackageInfo> updated = packageService.findPackage(currentPackage.name());
@@ -164,6 +166,7 @@ public final class PackageDetailView {
 
     /** Deletes any temporary backup archives created for uninstall undo operations. */
     public void dispose() {
+        disposed = true;
         for (Path backup : tempBackupArchives) {
             try {
                 Files.deleteIfExists(backup);
@@ -494,9 +497,7 @@ public final class PackageDetailView {
         packageService.installFromRepository(pkg.name(), versionArg).whenComplete((installed, error) ->
                 Platform.runLater(() -> {
                     setBusy(false);
-                    if (error != null) {
-                        setErrorText(cleanMessage(unwrap(error)));
-                        publishStatus(Strings.get("statusBar.failed"));
+                    if (disposed || handleAsyncError(error)) {
                         return;
                     }
                     localArchivePackages.remove(installed.name());
@@ -522,9 +523,7 @@ public final class PackageDetailView {
         packageService.setPackageLoaded(pkg.name(), targetLoad).whenComplete((updated, error) ->
                 Platform.runLater(() -> {
                     setBusy(false);
-                    if (error != null) {
-                        setErrorText(cleanMessage(unwrap(error)));
-                        publishStatus(Strings.get("statusBar.failed"));
+                    if (disposed || handleAsyncError(error)) {
                         return;
                     }
                     publishStatus(Strings.get("statusBar.ready"));
@@ -559,9 +558,7 @@ public final class PackageDetailView {
         packageService.uninstallPackage(pkgName).whenComplete((ignored, error) ->
                 Platform.runLater(() -> {
                     setBusy(false);
-                    if (error != null) {
-                        setErrorText(cleanMessage(unwrap(error)));
-                        publishStatus(Strings.get("statusBar.failed"));
+                    if (disposed || handleAsyncError(error)) {
                         return;
                     }
                     publishStatus(Strings.get("statusBar.ready"));
@@ -586,9 +583,7 @@ public final class PackageDetailView {
         packageService.setPackageLoaded(pkgName, true).whenComplete((reloaded, error) ->
                 Platform.runLater(() -> {
                     setBusy(false);
-                    if (error != null) {
-                        setErrorText(cleanMessage(unwrap(error)));
-                        publishStatus(Strings.get("statusBar.failed"));
+                    if (disposed || handleAsyncError(error)) {
                         return;
                     }
                     publishStatus(Strings.get("statusBar.ready"));
@@ -630,9 +625,7 @@ public final class PackageDetailView {
         finalFuture.whenComplete((restored, error) ->
                 Platform.runLater(() -> {
                     setBusy(false);
-                    if (error != null) {
-                        setErrorText(cleanMessage(unwrap(error)));
-                        publishStatus(Strings.get("statusBar.failed"));
+                    if (disposed || handleAsyncError(error)) {
                         return;
                     }
                     if (wasLocalArchive) {
@@ -682,6 +675,19 @@ public final class PackageDetailView {
     private void setBusy(boolean busy) {
         this.busy = busy;
         updateActionButtonsState();
+    }
+
+    private boolean handleAsyncError(Throwable error) {
+        if (error == null) {
+            return false;
+        }
+        Throwable unwrapped = unwrap(error);
+        if (unwrapped instanceof CancellationException) {
+            return true;
+        }
+        setErrorText(cleanMessage(unwrapped));
+        publishStatus(Strings.get("statusBar.failed"));
+        return true;
     }
 
     private void setErrorText(String message) {

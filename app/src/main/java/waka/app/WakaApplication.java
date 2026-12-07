@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -147,6 +148,7 @@ public final class WakaApplication extends Application {
     private WorkspaceController workspace;
     private String configuredAccent = AppSettings.DEFAULT_ACCENT;
     private boolean loadingSettings;
+    private volatile boolean stopped;
     private Consumer<String> externalUrlOpener = url -> getHostServices().showDocument(url);
     private UpdateChecker updateChecker;
 
@@ -165,6 +167,7 @@ public final class WakaApplication extends Application {
 
     @Override
     public void start(Stage stage) {
+        this.stopped = false;
         this.stage = stage;
         Path configDir = WakaPaths.configDir();
         loadAndApplySettings(configDir);
@@ -224,11 +227,17 @@ public final class WakaApplication extends Application {
         shell.sidePanel().setModeContent(RailMode.PACKAGES, packagesSideView.region());
         packageEventHandle = packageService.addEventListener(this::handlePackageEvent);
         packageService.loadInstalledPackages().whenComplete((ignored, error) -> {
+            if (stopped) {
+                return;
+            }
             attachPackageLogSink();
-            if (error != null) {
+            if (error != null && !(unwrap(error) instanceof CancellationException)) {
                 shell.bottomPanel().packageLogView().appendLine(cleanMessage(unwrap(error)));
             }
             Platform.runLater(() -> {
+                if (stopped) {
+                    return;
+                }
                 packagesSideView.refreshPackages();
                 packageDetailView.refreshIfShowing();
                 syncWorkspaceAfterPackageMutation();
@@ -288,6 +297,7 @@ public final class WakaApplication extends Application {
 
     @Override
     public void stop() {
+        stopped = true;
         shell.toolbar().schemePicker().hide();
         shell.hostedPanels().closeAllPopouts();
         shell.statusBar().stopHeapPolling();
@@ -692,14 +702,20 @@ public final class WakaApplication extends Application {
     }
 
     private synchronized void attachPackageLogSink() {
-        if (packageLogSinkHandle == null && packageService != null) {
+        if (!stopped && packageLogSinkHandle == null && packageService != null) {
             packageLogSinkHandle = packageService.addLogSink(
                     shell.bottomPanel().packageLogView()::appendLine);
         }
     }
 
     private void handlePackageEvent(PackageEvent event) {
+        if (stopped) {
+            return;
+        }
         Platform.runLater(() -> {
+            if (stopped) {
+                return;
+            }
             if (packagesSideView != null) {
                 packagesSideView.refreshPackages();
             }

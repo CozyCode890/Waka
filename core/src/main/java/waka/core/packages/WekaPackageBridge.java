@@ -2,6 +2,7 @@ package waka.core.packages;
 
 import java.beans.Introspector;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -92,12 +93,26 @@ final class WekaPackageBridge extends WekaPackageManager {
             // Unload any classloaders belonging to a prior WEKA_HOME before switching.
             unloadAllClassLoaders(logSink);
             OptionCatalog.clearPackageSchemes();
+            // DefaultPackageManager keeps the installed-package list of the previous WEKA_HOME in
+            // a static field; without this, a fresh home reports the old home's packages.
+            clearInstalledPackageListCache();
 
             // Touch WekaPackageManager after WEKA_HOME property is set so first-time static init
-            // targets the requested directory.
-            WekaPackageManager.getUnderlyingPackageManager();
+            // targets the requested directory. Avoid re-running establishWekaHome() on later
+            // home switches because Weka's Environment singleton caches the initial WEKA_HOME.
+            PackageManager currentPm = WekaPackageManager.getUnderlyingPackageManager();
+            if (WEKA_HOME == null) {
+                establishWekaHome();
+                currentPm = WekaPackageManager.getUnderlyingPackageManager();
+            }
 
-            m_wekaHomeEstablished = false;
+            WEKA_HOME = normalizedHome.toFile();
+            PACKAGES_DIR = normalizedPackages.toFile();
+            PROPERTIES_DIR = normalizedProps.toFile();
+            NATIVE_LIBS_DIR = normalizedNative.toFile();
+            resetUnderlyingPackageManager(currentPm, PACKAGES_DIR, null);
+
+            m_wekaHomeEstablished = true;
             m_packagesLoaded = false;
             m_initialPackageLoadingInProcess = false;
             m_noPackageMetaDataAvailable = false;
@@ -105,21 +120,6 @@ final class WekaPackageBridge extends WekaPackageManager {
             m_doNotLoadList = null;
             setPrivateBoolean("m_loadPackages", true);
 
-            establishWekaHome();
-
-            Path established = WEKA_HOME != null ? WEKA_HOME.toPath().toAbsolutePath().normalize() : null;
-            if (!normalizedHome.equals(established)) {
-                WEKA_HOME = normalizedHome.toFile();
-                PACKAGES_DIR = normalizedPackages.toFile();
-                PROPERTIES_DIR = normalizedProps.toFile();
-                NATIVE_LIBS_DIR = normalizedNative.toFile();
-                PackageManager pm = getUnderlyingPackageManager();
-                if (pm != null) {
-                    pm.setPackageHome(PACKAGES_DIR);
-                }
-                m_wekaHomeEstablished = true;
-                m_doNotLoadList = null;
-            }
             m_doNotLoadList = loadDoNotLoadListSafely();
             activeWekaHome = normalizedHome;
         }
@@ -129,16 +129,25 @@ final class WekaPackageBridge extends WekaPackageManager {
         URL cacheUrl = normalizedCache.toUri().toURL();
         setPrivateField("CACHE_URL", cacheUrl);
 
+        PackageManager pm = getUnderlyingPackageManager();
         if (hasCache) {
             setPrivateBoolean("INITIAL_CACHE_BUILD_NEEDED", false);
             m_noPackageMetaDataAvailable = false;
-            PackageManager pm = getUnderlyingPackageManager();
             if (pm != null) {
                 pm.setPackageRepositoryURL(cacheUrl);
             }
         } else if (offlineMode) {
             setPrivateBoolean("INITIAL_CACHE_BUILD_NEEDED", true);
             m_noPackageMetaDataAvailable = true;
+            if (pm != null) {
+                pm.setPackageRepositoryURL(cacheUrl);
+            }
+        } else {
+            setPrivateBoolean("INITIAL_CACHE_BUILD_NEEDED", true);
+            m_noPackageMetaDataAvailable = false;
+            if (pm != null && getPrivateField("REP_URL") instanceof URL repUrl) {
+                pm.setPackageRepositoryURL(repUrl);
+            }
         }
     }
 
@@ -343,10 +352,52 @@ final class WekaPackageBridge extends WekaPackageManager {
         if (activeWekaHome != null && activeWekaHome.equals(normalized)) {
             unloadAllClassLoaders(logSink);
             OptionCatalog.clearPackageSchemes();
+            Introspector.flushCaches();
+            resetUnderlyingPackageManager(getUnderlyingPackageManager(), null, null);
+            m_wekaHomeEstablished = false;
             m_packagesLoaded = false;
             m_initialPackageLoadingInProcess = false;
+            m_noPackageMetaDataAvailable = false;
+            m_doNotLoadList = null;
+            setPrivateField("CACHE_URL", null);
             activeWekaHome = null;
         }
+    }
+
+    /**
+     * Replaces {@link WekaPackageManager}'s underlying {@link PackageManager} with a fresh
+     * instance so any internal package or repository caches cannot leak across {@code WEKA_HOME}
+     * directories within the same JVM.
+     */
+    private static void resetUnderlyingPackageManager(
+            PackageManager previous, File packagesDir, URL repoUrl) {
+        PackageManager fresh = PackageManager.create();
+        if (fresh == null) {
+            if (previous != null && packagesDir != null) {
+                previous.setPackageHome(packagesDir);
+                if (repoUrl != null) {
+                    previous.setPackageRepositoryURL(repoUrl);
+                }
+            }
+            return;
+        }
+        String baseName = previous != null ? previous.getBaseSystemName() : null;
+        fresh.setBaseSystemName(baseName != null && !baseName.isBlank() ? baseName : "weka");
+        Object baseVersion = previous != null ? previous.getBaseSystemVersion() : null;
+        if (baseVersion != null) {
+            fresh.setBaseSystemVersion(baseVersion);
+        }
+        fresh.establishProxy();
+        if (previous != null && previous.getProxy() != null) {
+            fresh.setProxy(previous.getProxy());
+        }
+        if (packagesDir != null) {
+            fresh.setPackageHome(packagesDir);
+        }
+        if (repoUrl != null) {
+            fresh.setPackageRepositoryURL(repoUrl);
+        }
+        setPrivateField("PACKAGE_MANAGER", fresh);
     }
 
     static void finalizeLeakedWekaHandlesForTestCleanup() {
@@ -613,6 +664,17 @@ final class WekaPackageBridge extends WekaPackageManager {
         return m_doNotLoadList;
     }
 
+    private static void clearInstalledPackageListCache() {
+        try {
+            Field field = weka.core.packageManagement.DefaultPackageManager.class
+                    .getDeclaredField("s_installedPackageList");
+            field.setAccessible(true);
+            field.set(null, null);
+        } catch (ReflectiveOperationException ignored) {
+            // Best-effort: getInstalledPackages() rebuilds the list from disk when it is null.
+        }
+    }
+
     private static void setPrivateBoolean(String fieldName, boolean value) {
         setPrivateField(fieldName, Boolean.valueOf(value));
     }
@@ -624,6 +686,16 @@ final class WekaPackageBridge extends WekaPackageManager {
             field.set(null, value);
         } catch (ReflectiveOperationException ignored) {
             // Best-effort bridge update.
+        }
+    }
+
+    private static Object getPrivateField(String fieldName) {
+        try {
+            Field field = WekaPackageManager.class.getDeclaredField(fieldName);
+            field.setAccessible(true);
+            return field.get(null);
+        } catch (ReflectiveOperationException ignored) {
+            return null;
         }
     }
 

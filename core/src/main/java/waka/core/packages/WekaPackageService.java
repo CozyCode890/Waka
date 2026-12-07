@@ -18,12 +18,14 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -69,6 +71,7 @@ public final class WekaPackageService implements PackageService {
     private final CopyOnWriteArrayList<PackageLogSink> logSinks = new CopyOnWriteArrayList<>();
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
+    private volatile Thread executorThread;
     private volatile Map<String, List<String>> providedClassesByPackage = Map.of();
 
     /** Creates a service targeting the effective {@link WakaPaths#wekaHome()} environment. */
@@ -106,6 +109,7 @@ public final class WekaPackageService implements PackageService {
         this.executor = Executors.newSingleThreadExecutor(runnable -> {
             Thread t = new Thread(runnable, "waka-packages");
             t.setDaemon(true);
+            this.executorThread = t;
             return t;
         });
     }
@@ -114,17 +118,23 @@ public final class WekaPackageService implements PackageService {
     public CompletableFuture<Void> loadInstalledPackages() {
         ensureOpen();
         return CompletableFuture.runAsync(() -> {
+            ensureTaskActive();
             synchronized (WEKA_PKG_LOCK) {
+                ensureTaskActive();
                 ensureEnvironmentLocked();
                 dispatchLog("[Waka] Loading installed Weka packages from " + wekaHome);
                 try {
                     WekaPackageBridge.prepareForLoadPackages();
                     WekaPackageBridge.runWithCapturedLogs(this::dispatchLog, logStream -> {
                         WekaPackageManager.loadPackages(false, false, false);
+                        ensureTaskActive();
                         ensureStartupPackagesLoadedLocked(logStream);
                         return null;
                     });
+                    ensureTaskActive();
                     refreshSchemesLocked();
+                } catch (CancellationException ex) {
+                    throw ex;
                 } catch (Exception ex) {
                     throw wrapFailure("Failed to load installed Weka packages", ex);
                 }
@@ -220,8 +230,10 @@ public final class WekaPackageService implements PackageService {
         ensureOpen();
 
         return CompletableFuture.supplyAsync(() -> {
+            ensureTaskActive();
             PackageInfo result;
             synchronized (WEKA_PKG_LOCK) {
+                ensureTaskActive();
                 ensureEnvironmentLocked();
                 if (offlineMode && !WekaPackageBridge.hasLocalRepCache(repCacheDir)) {
                     throw new IllegalStateException(
@@ -325,8 +337,10 @@ public final class WekaPackageService implements PackageService {
         ensureOpen();
 
         return CompletableFuture.supplyAsync(() -> {
+            ensureTaskActive();
             PackageInfo result;
             synchronized (WEKA_PKG_LOCK) {
+                ensureTaskActive();
                 ensureEnvironmentLocked();
                 if (!Files.isRegularFile(normalizedZip)) {
                     throw new IllegalArgumentException("Package archive does not exist: " + normalizedZip);
@@ -391,8 +405,10 @@ public final class WekaPackageService implements PackageService {
         ensureOpen();
 
         return CompletableFuture.runAsync(() -> {
+            ensureTaskActive();
             String previousVersion;
             synchronized (WEKA_PKG_LOCK) {
+                ensureTaskActive();
                 ensureEnvironmentLocked();
                 try {
                     Package installed = WekaPackageManager.getInstalledPackageInfo(trimmedName);
@@ -444,8 +460,10 @@ public final class WekaPackageService implements PackageService {
         ensureOpen();
 
         return CompletableFuture.supplyAsync(() -> {
+            ensureTaskActive();
             PackageInfo result;
             synchronized (WEKA_PKG_LOCK) {
+                ensureTaskActive();
                 ensureEnvironmentLocked();
                 try {
                     Package installed = WekaPackageManager.getInstalledPackageInfo(trimmedName);
@@ -499,7 +517,9 @@ public final class WekaPackageService implements PackageService {
     public CompletableFuture<Void> refreshRepositoryCache() {
         ensureOpen();
         return CompletableFuture.runAsync(() -> {
+            ensureTaskActive();
             synchronized (WEKA_PKG_LOCK) {
+                ensureTaskActive();
                 ensureEnvironmentLocked();
                 if (offlineMode) {
                     dispatchLog("[Waka] Offline mode enabled; skipping remote repository cache refresh");
@@ -552,6 +572,18 @@ public final class WekaPackageService implements PackageService {
         eventListeners.clear();
         logSinks.clear();
 
+        if (Thread.currentThread() != executorThread) {
+            boolean interrupted = false;
+            try {
+                executor.awaitTermination(5L, TimeUnit.SECONDS);
+            } catch (InterruptedException ex) {
+                interrupted = true;
+            }
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
         AtomicInteger count = OPEN_SERVICES_BY_HOME.get(wekaHome);
         boolean lastForHome = count != null && count.decrementAndGet() <= 0;
         if (lastForHome) {
@@ -573,7 +605,14 @@ public final class WekaPackageService implements PackageService {
         }
     }
 
+    private void ensureTaskActive() {
+        if (closed.get() || Thread.currentThread().isInterrupted()) {
+            throw new CancellationException("WekaPackageService has been closed");
+        }
+    }
+
     private void ensureEnvironmentLocked() {
+        ensureOpen();
         try {
             WekaPackageBridge.ensureEnvironment(
                     wekaHome, packagesDir, repCacheDir, propertiesDir, offlineMode, this::dispatchLog);
@@ -587,6 +626,7 @@ public final class WekaPackageService implements PackageService {
         WekaPackageClassLoaderManager clManager =
                 WekaPackageClassLoaderManager.getWekaPackageClassLoaderManager();
         for (Package pkg : WekaPackageManager.getInstalledPackages()) {
+            ensureTaskActive();
             if (pkg == null || pkg.getName() == null) {
                 continue;
             }
@@ -1061,7 +1101,7 @@ public final class WekaPackageService implements PackageService {
     }
 
     private void dispatchLog(String line) {
-        if (line == null || line.isBlank()) {
+        if (closed.get() || line == null || line.isBlank()) {
             return;
         }
         for (PackageLogSink sink : logSinks) {
@@ -1074,6 +1114,9 @@ public final class WekaPackageService implements PackageService {
     }
 
     private void emitEvent(PackageEvent event) {
+        if (closed.get()) {
+            return;
+        }
         for (Consumer<PackageEvent> listener : eventListeners) {
             try {
                 listener.accept(event);

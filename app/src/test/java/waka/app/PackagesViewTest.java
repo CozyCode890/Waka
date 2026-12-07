@@ -108,12 +108,15 @@ class PackagesViewTest extends OffScreenApplicationTest {
         waitUntil(() -> onFxThread(() ->
                 !sideView.isBusy() && sideView.packages().size() == 3), 15_000);
 
+        String diagnostics = "wekaHome=" + wekaHome() + " onDisk=" + java.util.Arrays.toString(wekaHome().resolve("packages").toFile().list()) + " sysWekaHome=" + System.getProperty("WEKA_HOME") + " packages=" + onFxThread(() -> sideView.packages())
+                + " log=" + onFxThread(() -> logView.outputArea().getText());
         for (String pkgName : List.of(
                 TestPackageZipBuilder.ECHO_PKG,
                 TestPackageZipBuilder.DEP_PKG,
                 TestPackageZipBuilder.THIRD_PKG)) {
             assertEquals(Strings.get("packages.state.available"),
-                    onFxThread(() -> sideView.stateBadgeFor(pkgName).getText()));
+                    onFxThread(() -> sideView.stateBadgeFor(pkgName).getText()),
+                    diagnostics);
         }
 
         // 3. Open PackageDetailView non-modally for offlineDepPkg, test version pinning + preview
