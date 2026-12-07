@@ -96,6 +96,13 @@
             <!-- Read by the test harness, not by the application. false parks the stage at
                  -4000,-4000; true puts it on the visible screen. -->
             <waka.visible>${waka.visible}</waka.visible>
+            <!-- Tests never touch the real %USERPROFILE%\wekafiles or the network: Weka's package
+                 manager runs offline against a throwaway WEKA_HOME under target/. Child JVMs
+                 inherit these through the engine's @argfile. -->
+            <WEKA_HOME>${project.build.directory}/test-wekafiles</WEKA_HOME>
+            <waka.wekaHome>${project.build.directory}/test-wekafiles</waka.wekaHome>
+            <waka.offline>true</waka.offline>
+            <weka.packageManager.offline>true</weka.packageManager.offline>
           </systemPropertyVariables>
           <!-- MicaWindow calls into dwmapi.dll and user32.dll through java.lang.foreign. Without
                this flag JDK 25 still runs and prints a restricted-method warning per call site.

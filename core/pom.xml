@@ -47,4 +47,24 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <!-- Tests never touch the real %USERPROFILE%\wekafiles or the network: Weka's package
+                 manager runs offline against a throwaway WEKA_HOME under target/. Child JVMs
+                 inherit these through the engine's @argfile. -->
+            <WEKA_HOME>${project.build.directory}/test-wekafiles</WEKA_HOME>
+            <waka.wekaHome>${project.build.directory}/test-wekafiles</waka.wekaHome>
+            <waka.offline>true</waka.offline>
+            <weka.packageManager.offline>true</weka.packageManager.offline>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>
