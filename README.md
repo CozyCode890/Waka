@@ -2,9 +2,10 @@
 
 Một vỏ desktop hình dáng VS Code đặt lên chính các thuật toán của Weka.
 
-> **Trạng thái: đang dựng vỏ ứng dụng (giữa S01).** Đã có Maven reactor (`core/`, `app/`, `dist/`),
-> cửa sổ Mica/theme, icon rail, document tabs, segmented bar và toolbar với **40 test** tự động
-> (chưa có logic Weka). Xem [Lộ trình](#lộ-trình).
+> **Trạng thái: bản v1 — hoàn tất các stage S01–S06.** Đã có đủ vỏ ứng dụng (`core/`, `app/`, `dist/`),
+> bộ sửa tham số, 6 tab tác vụ Explorer, subprocess Cancel, lịch sử chạy bền vững, trình quản lý gói
+> Weka, màn hình About, kiểm tra cập nhật GitHub Releases và installer Inno Setup 7 với **TEST_COUNT test**
+> tự động. Xem [Lộ trình](#lộ-trình) (ghi chú: **chưa kiểm thử thực địa trên VM Windows 10 sạch**).
 
 ## Weka là gì, Waka là gì
 
@@ -39,6 +40,46 @@ không bao giờ được trở thành lý do. Bốn việc Explorer làm tệ m
 | Build | **Maven**, 3 module `core` → `app` → `dist` | `core` không có UI và là chỗ duy nhất `import weka.*` |
 | Đóng gói | **jpackage app-image → Inno Setup 7** | Cài theo user, không cần quyền admin |
 | Nền tảng đích | **Windows x64** | Mica qua `StageStyle.UNIFIED`; macOS/Linux là NON-goal |
+
+## Cài đặt (Windows x64, không cần quyền admin)
+
+Chạy `Waka-Setup-0.1.0.exe` (hoặc `Waka-Setup-<version>.exe`). Installer chạy theo từng user
+(`PrivilegesRequired=lowest`), không bật UAC hỏi quyền admin và cài đặt vào:
+
+```text
+%LOCALAPPDATA%\Programs\Waka
+```
+
+Gói cài đặt đã bundle sẵn **JRE 25** và **JavaFX 27** (gồm `javafx.media`, `java.net.http`,
+`jdk.crypto.ec`), nên máy người dùng không cần cài sẵn Java.
+
+Dữ liệu người dùng nằm tách biệt hoàn toàn ngoài thư mục cài đặt và được giữ nguyên khi gỡ cài đặt:
+
+- `%APPDATA%\Waka\` — `settings.json`, `keymap.json`, và `history/` (lịch sử chạy bền vững)
+- `%USERPROFILE%\wekafiles\` — thư mục gói Weka dùng chung
+
+> **Ghi chú thực địa.** Installer `Waka-Setup-0.1.0.exe` (51.9 MB) đã được build và kiểm tra
+> cài/gỡ im lặng per-user không quyền admin trên Windows 11 24H2 (build 26100), giữ nguyên
+> `%APPDATA%\Waka`. Việc chạy thử trực tiếp trên **VM Windows 10 sạch không quyền admin vẫn chưa
+> được thực hiện**; nhánh fallback sang nền đục `.mica-off` khi DWM không hỗ trợ Mica trên Windows 10
+> hiện mới được xác nhận qua bài test tự động off-screen.
+
+## Âm thanh màn hình About (`assets/audio/`)
+
+Thư mục [`assets/audio/`](assets/audio/README.md) được ship **rỗng** (chỉ kèm `README.md`): Waka phân
+phối theo **GPL-3.0-or-later** vì link `weka-stable` 3.8.7 trong cùng process, nên không thể đính
+kèm file âm thanh có bản quyền vào repo hay bộ cài công khai.
+
+Để phát nhạc cá nhân trong màn hình **About** (`javafx.media`), đặt một file `.mp3`, `.wav`,
+`.m4a`, `.aac` hoặc `.aiff` vào một trong các vị trí (theo thứ tự ưu tiên):
+
+1. `-Dwaka.audioDir=<đường dẫn>`
+2. `<thư mục cài đặt>\assets\audio` (khi chạy bản đã cài từ installer)
+3. `<thư mục chạy>\assets\audio` (khi chạy từ mã nguồn)
+
+Mở **About** từ **Settings**, Command Palette (`Application: About Waka`), hoặc bấm vào nhãn
+`Weka 3.8.7` trên thanh trạng thái. Nếu thư mục rỗng hoặc không phát được file, màn hình About
+giữ nguyên nút **Open Official Video** để mở video chính thức trên trình duyệt mặc định.
 
 ## Cài môi trường
 
@@ -80,7 +121,19 @@ Nó nằm ở `~\scoop\apps\maven\current`, `bin` được thêm vào User `PATH
 - `weka-stable` đánh dấu `commons-compress` là optional nên nó **không** được kế thừa transitive.
   Không khai báo tay thì việc đọc `.arff.gz` và `.arff.bz2` fail lúc runtime, không phải lúc build.
 
-**5. Inno Setup 7** — chỉ cần đến S06, chưa cài trên máy build.
+**5. Inno Setup 7.** Đã cấu hình trong `installer/waka.iss`. Build cả app-image lẫn bộ cài
+`installer\Output\Waka-Setup-<version>.exe` bằng script:
+
+```powershell
+.\installer\build-installer.ps1
+```
+
+Hoặc chạy tay hai bước (với `$env:JAVA_HOME` trỏ tới JDK 25):
+
+```powershell
+.\mvnw.cmd -Ppackage clean package
+iscc installer\waka.iss
+```
 
 **Chạy thử spike:** `cd spike`, rồi dùng `mvnw` trong đó. `spike/` có pom riêng, **ngoài** reactor
 Maven, và sống lâu hơn S00 có chủ ý — khi JavaFX 28 ra, chạy lại các probe trong đó và so với số
@@ -94,12 +147,12 @@ Mỗi stage có bài test thoát riêng; chi tiết và tiến độ nằm ở
 | Stage | Nội dung | Trạng thái |
 |---|---|---|
 | **S00** | Chứng minh nền tảng: Mica trên `StageStyle.UNIFIED` + painter nhanh, 100k dòng ở 60fps, 2.000 thuộc tính, và đo trần số cột thật | ✅ xong 2026-10-08 |
-| **S01** | Vỏ ứng dụng: icon rail, document tabs, bottom panel, status bar, command palette, keymap xoá được binding mặc định — không một lệnh gọi Weka nào | 🔨 đang làm |
-| **S02** | Bộ sửa tham số sinh từ `OptionHandler.listOptions()`, thay thế hộp thoại `GenericObjectEditor` | ⬜ |
-| **S03** | Một lát dọc Preprocess + Classify end to end — chứng minh engine split, run model, cancel và history cùng lúc | ⬜ |
-| **S04** | Cluster, Associate, Select attributes, Visualize — lặp lại, không phát minh | ⬜ |
-| **S05** | Package manager trên `WekaPackageManager`: pin version, xem trước dependency, ba trạng thái cài/chưa load/có sẵn | ⬜ |
-| **S06** | Ship: installer bundle JRE riêng, chạy trên Windows 10, không cần admin | ⬜ |
+| **S01** | Vỏ ứng dụng: icon rail, document tabs, bottom panel, status bar, command palette, keymap xoá được binding mặc định — không một lệnh gọi Weka nào | ✅ xong 2026-12-06 |
+| **S02** | Bộ sửa tham số sinh từ `OptionHandler.listOptions()`, thay thế hộp thoại `GenericObjectEditor` | ✅ xong 2026-12-06 |
+| **S03** | Một lát dọc Preprocess + Classify end to end — chứng minh engine split, run model, cancel và history cùng lúc | ✅ xong 2026-12-07 |
+| **S04** | Cluster, Associate, Select attributes, Visualize — lặp lại, không phát minh | ✅ xong 2026-12-07 |
+| **S05** | Package manager trên `WekaPackageManager`: pin version, xem trước dependency, ba trạng thái cài/chưa load/có sẵn, màn hình About + trình phát audio | ✅ xong 2026-12-07 |
+| **S06** | Ship: installer bundle JRE riêng, cập nhật GitHub Releases, kiểm toán 0 hộp thoại xác nhận, chạy trên Windows 10 không cần admin | ✅ xong code & installer (Win11 26100); chưa thử VM Windows 10 sạch |
 
 Những thứ **không** làm ở v1 được ghi rõ là NON-goal trong
 [`memory/ROADMAP.md`](memory/ROADMAP.md) — KnowledgeFlow, Experimenter, nhúng panel Swing của package,
@@ -109,9 +162,11 @@ mà session sau phải từ chối.
 ## Cấu trúc repo
 
 ```
+assets/      tài nguyên kèm phân phối (assets/audio/ ship rỗng kèm hướng dẫn)
 core/        thư viện lõi không JavaFX, nơi duy nhất gọi weka.*
 app/         giao diện JavaFX + AtlantaFX và bộ test off-screen
 dist/        cấu hình đóng gói jlink / jpackage
+installer/   script Inno Setup 7 (waka.iss) và script build installer (build-installer.ps1)
 design/      mockup HTML cho các màn hình phức tạp
 memory/      lộ trình (ROADMAP.md) và đặc tả kỹ thuật (SPEC.md)
 spike/       mã S00 dùng một lần, pom riêng ngoài reactor Maven
