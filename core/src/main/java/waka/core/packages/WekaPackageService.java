@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.net.URL;
+import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -45,6 +46,10 @@ import waka.core.options.OptionCatalog;
  * {@link OptionCatalog} and {@link PackageLogSink}.
  */
 public final class WekaPackageService implements PackageService {
+
+    static {
+        URLConnection.setDefaultUseCaches("jar", false);
+    }
 
     private static final Object WEKA_PKG_LOCK = new Object();
     private static final Map<Path, AtomicInteger> OPEN_SERVICES_BY_HOME = new ConcurrentHashMap<>();
@@ -398,21 +403,24 @@ public final class WekaPackageService implements PackageService {
                     Set<String> oldClasses = new LinkedHashSet<>(
                             providedClassesByPackage.getOrDefault(trimmedName, List.of()));
 
-                    WekaPackageBridge.removeFromDoNotLoadListIfPresent(trimmedName);
-                    WekaPackageBridge.unloadSinglePackage(trimmedName, this::dispatchLog);
+                    try {
+                        WekaPackageBridge.removeFromDoNotLoadListIfPresent(trimmedName);
+                        WekaPackageBridge.unloadSinglePackage(trimmedName, this::dispatchLog);
 
-                    dispatchLog("[Waka] Uninstalling package " + trimmedName);
-                    WekaPackageBridge.runWithCapturedLogs(this::dispatchLog, logStream -> {
-                        WekaPackageManager.uninstallPackage(trimmedName, true, logStream);
-                        return null;
-                    });
+                        dispatchLog("[Waka] Uninstalling package " + trimmedName);
+                        WekaPackageBridge.runWithCapturedLogs(this::dispatchLog, logStream -> {
+                            WekaPackageManager.uninstallPackage(trimmedName, true, logStream);
+                            return null;
+                        });
 
-                    Path remainingDir = packagesDir.resolve(trimmedName);
-                    if (Files.exists(remainingDir)) {
-                        WekaPackageBridge.deleteDirectoryQuietly(remainingDir);
+                        Path remainingDir = packagesDir.resolve(trimmedName);
+                        if (Files.exists(remainingDir)) {
+                            WekaPackageBridge.deleteDirectoryOrThrow(remainingDir);
+                        }
+                    } finally {
+                        OptionCatalog.invalidateCache(oldClasses);
+                        refreshSchemesLocked();
                     }
-                    OptionCatalog.invalidateCache(oldClasses);
-                    refreshSchemesLocked();
                 } catch (Exception ex) {
                     throw wrapFailure("Failed to uninstall package '" + trimmedName + "'", ex);
                 }
@@ -551,6 +559,7 @@ public final class WekaPackageService implements PackageService {
             synchronized (WEKA_PKG_LOCK) {
                 WekaPackageBridge.releaseActiveEnvironment(wekaHome, this::dispatchLog);
                 if (isolatedOverride) {
+                    WekaPackageBridge.finalizeLeakedWekaHandlesForTestCleanup();
                     restoreSystemProperty("WEKA_HOME", previousWekaHomeProp);
                     restoreSystemProperty("weka.packageManager.offline", previousWekaOfflineProp);
                 }

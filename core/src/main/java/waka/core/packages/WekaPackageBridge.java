@@ -1,14 +1,15 @@
 package waka.core.packages;
 
-import java.io.BufferedInputStream;
+import java.beans.Introspector;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URL;
+import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,11 +18,14 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Enumeration;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
@@ -50,6 +54,10 @@ import waka.core.options.SchemeCategory;
  */
 final class WekaPackageBridge extends WekaPackageManager {
 
+    static {
+        URLConnection.setDefaultUseCaches("jar", false);
+    }
+
     private static Path activeWekaHome;
 
     private WekaPackageBridge() {
@@ -63,6 +71,8 @@ final class WekaPackageBridge extends WekaPackageManager {
             boolean offlineMode,
             PackageLogSink logSink)
             throws IOException {
+        URLConnection.setDefaultUseCaches("jar", false);
+
         Path normalizedHome = targetHome.toAbsolutePath().normalize();
         Path normalizedPackages = packagesDir.toAbsolutePath().normalize();
         Path normalizedCache = repCacheDir.toAbsolutePath().normalize();
@@ -92,7 +102,7 @@ final class WekaPackageBridge extends WekaPackageManager {
             m_initialPackageLoadingInProcess = false;
             m_noPackageMetaDataAvailable = false;
             m_offline = offlineMode;
-            m_doNotLoadList = new HashSet<>();
+            m_doNotLoadList = null;
             setPrivateBoolean("m_loadPackages", true);
 
             establishWekaHome();
@@ -108,8 +118,9 @@ final class WekaPackageBridge extends WekaPackageManager {
                     pm.setPackageHome(PACKAGES_DIR);
                 }
                 m_wekaHomeEstablished = true;
-                m_doNotLoadList = readDoNotLoadListSafe(normalizedPackages);
+                m_doNotLoadList = null;
             }
+            m_doNotLoadList = loadDoNotLoadListSafely();
             activeWekaHome = normalizedHome;
         }
 
@@ -143,22 +154,24 @@ final class WekaPackageBridge extends WekaPackageManager {
         m_packagesLoaded = false;
         m_initialPackageLoadingInProcess = false;
         setPrivateBoolean("m_loadPackages", true);
+        loadDoNotLoadListSafely();
     }
 
     static Set<String> currentDoNotLoadList() {
-        Set<String> list = getDoNotLoadList();
-        return list == null ? Set.of() : Set.copyOf(list);
+        return Set.copyOf(loadDoNotLoadListSafely());
     }
 
     static void removeFromDoNotLoadListIfPresent(String packageName) {
         if (packageName == null || packageName.isBlank()) {
             return;
         }
-        if (m_doNotLoadList != null && m_doNotLoadList.contains(packageName)) {
+        if (currentDoNotLoadList().contains(packageName)) {
             try {
                 toggleLoadStatus(List.of(packageName));
             } catch (Exception ignored) {
-                m_doNotLoadList.remove(packageName);
+                if (m_doNotLoadList != null) {
+                    m_doNotLoadList.remove(packageName);
+                }
             }
         }
     }
@@ -191,12 +204,89 @@ final class WekaPackageBridge extends WekaPackageManager {
         }
         WekaPackageClassLoaderManager clManager =
                 WekaPackageClassLoaderManager.getWekaPackageClassLoaderManager();
-        WekaPackageLibIsolatingClassLoader loader = clManager.getPackageClassLoader(packageName);
+        Map<WekaPackageLibIsolatingClassLoader, Boolean> loadersToClose = new IdentityHashMap<>();
+
+        WekaPackageLibIsolatingClassLoader directLoader = clManager.getPackageClassLoader(packageName);
+        if (directLoader != null) {
+            loadersToClose.put(directLoader, Boolean.TRUE);
+        }
+
+        Object jarLoadersObj = getInstanceField(clManager, "m_packageJarClassLoaders");
+        if (jarLoadersObj instanceof Map<?, ?> jarLoaders) {
+            Object mapped = jarLoaders.get(packageName);
+            if (mapped instanceof WekaPackageLibIsolatingClassLoader pkgLoader) {
+                loadersToClose.put(pkgLoader, Boolean.TRUE);
+            }
+        }
+
+        Object classLookupObj = getInstanceField(clManager, "m_classBasedClassLoaderLookup");
+        if (classLookupObj instanceof Map<?, ?> classLookup) {
+            for (Object val : classLookup.values()) {
+                if (val instanceof WekaPackageLibIsolatingClassLoader candidate
+                        && (loadersToClose.containsKey(candidate)
+                                || packageName.equals(candidate.getPackageName()))) {
+                    loadersToClose.put(candidate, Boolean.TRUE);
+                }
+            }
+        }
+
         clManager.removeClassLoaderForPackage(packageName);
-        if (loader != null) {
-            try {
-                loader.close();
-            } catch (IOException ex) {
+
+        if (jarLoadersObj instanceof Map<?, ?> jarLoaders) {
+            synchronized (clManager) {
+                Iterator<? extends Map.Entry<?, ?>> it = jarLoaders.entrySet().iterator();
+                while (it.hasNext()) {
+                    Map.Entry<?, ?> entry = it.next();
+                    Object val = entry.getValue();
+                    if (packageName.equals(entry.getKey())
+                            || (val instanceof WekaPackageLibIsolatingClassLoader loader
+                                    && loadersToClose.containsKey(loader))) {
+                        it.remove();
+                    }
+                }
+            }
+        }
+
+        if (classLookupObj instanceof Map<?, ?> classLookup) {
+            synchronized (clManager) {
+                Iterator<? extends Map.Entry<?, ?>> it = classLookup.entrySet().iterator();
+                while (it.hasNext()) {
+                    Map.Entry<?, ?> entry = it.next();
+                    Object val = entry.getValue();
+                    if (val instanceof WekaPackageLibIsolatingClassLoader loader
+                            && (loadersToClose.containsKey(loader)
+                                    || packageName.equals(loader.getPackageName()))) {
+                        it.remove();
+                    }
+                }
+            }
+        }
+
+        for (WekaPackageLibIsolatingClassLoader loader : loadersToClose.keySet()) {
+            closeClassLoaderQuietly(loader, packageName, logSink);
+        }
+
+        Introspector.flushCaches();
+        WekaPackageManager.removeExplorerProps(packageName);
+    }
+
+    private static void closeClassLoaderQuietly(
+            WekaPackageLibIsolatingClassLoader loader, String packageName, PackageLogSink logSink) {
+        if (loader == null) {
+            return;
+        }
+        try {
+            Method closeMethod =
+                    WekaPackageLibIsolatingClassLoader.class.getDeclaredMethod("closeClassLoader");
+            closeMethod.setAccessible(true);
+            closeMethod.invoke(loader);
+        } catch (Throwable ignored) {
+            // Fall through to URLClassLoader.close().
+        }
+        try {
+            loader.close();
+        } catch (IOException ex) {
+            if (logSink != null) {
                 logSink.append(
                         "[Waka] Warning: failed closing classloader for "
                                 + packageName
@@ -204,7 +294,11 @@ final class WekaPackageBridge extends WekaPackageManager {
                                 + ex.getMessage());
             }
         }
-        WekaPackageManager.removeExplorerProps(packageName);
+        try {
+            ResourceBundle.clearCache(loader);
+        } catch (RuntimeException ignored) {
+            // Best-effort cache cleanup.
+        }
     }
 
     static void unloadAllClassLoaders(PackageLogSink logSink) {
@@ -217,6 +311,15 @@ final class WekaPackageBridge extends WekaPackageManager {
             for (Object key : map.keySet()) {
                 if (key != null) {
                     names.add(key.toString());
+                }
+            }
+        }
+        Object classMapObj = getInstanceField(clManager, "m_classBasedClassLoaderLookup");
+        if (classMapObj instanceof Map<?, ?> classMap) {
+            for (Object val : classMap.values()) {
+                if (val instanceof WekaPackageLibIsolatingClassLoader loader
+                        && loader.getPackageName() != null) {
+                    names.add(loader.getPackageName());
                 }
             }
         }
@@ -243,6 +346,16 @@ final class WekaPackageBridge extends WekaPackageManager {
             m_packagesLoaded = false;
             m_initialPackageLoadingInProcess = false;
             activeWekaHome = null;
+        }
+    }
+
+    static void finalizeLeakedWekaHandlesForTestCleanup() {
+        Introspector.flushCaches();
+        System.gc();
+        try {
+            Thread.sleep(60L);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -376,16 +489,32 @@ final class WekaPackageBridge extends WekaPackageManager {
         }
     }
 
-    static void deleteDirectoryQuietly(Path dir) {
+    static void deleteDirectoryOrThrow(Path dir) throws IOException {
         if (dir == null || !Files.exists(dir)) {
             return;
         }
-        try (Stream<Path> walk = Files.walk(dir)) {
-            for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
-                Files.deleteIfExists(path);
+        IOException lastFailure = null;
+        for (int attempt = 0; attempt < 6; attempt++) {
+            try {
+                List<Path> paths;
+                try (Stream<Path> walk = Files.walk(dir)) {
+                    paths = walk.sorted(Comparator.reverseOrder()).toList();
+                }
+                for (Path path : paths) {
+                    Files.deleteIfExists(path);
+                }
+                if (!Files.exists(dir)) {
+                    return;
+                }
+            } catch (IOException ex) {
+                lastFailure = ex;
             }
-        } catch (IOException ignored) {
-            // Best-effort cleanup.
+            finalizeLeakedWekaHandlesForTestCleanup();
+        }
+        if (Files.exists(dir)) {
+            throw lastFailure != null
+                    ? lastFailure
+                    : new IOException("Failed to delete package directory: " + dir);
         }
     }
 
@@ -463,28 +592,25 @@ final class WekaPackageBridge extends WekaPackageManager {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private static Set<String> readDoNotLoadListSafe(Path packagesDir) {
-        Path file = packagesDir.resolve("doNotLoadList");
-        if (!Files.isRegularFile(file)) {
-            return new HashSet<>();
-        }
-        try (ObjectInputStream in = new ObjectInputStream(
-                new BufferedInputStream(Files.newInputStream(file)))) {
-            Object obj = in.readObject();
-            if (obj instanceof Set<?> set) {
-                Set<String> result = new HashSet<>();
-                for (Object item : set) {
-                    if (item != null) {
-                        result.add(item.toString());
-                    }
-                }
-                return result;
+    private static Set<String> loadDoNotLoadListSafely() {
+        try {
+            Set<String> list = getDoNotLoadList();
+            if (list != null) {
+                return list;
             }
-        } catch (IOException | ClassNotFoundException | RuntimeException ignored) {
-            // Fall back to empty doNotLoadList if unreadable.
+        } catch (NullPointerException ignored) {
+            // Some Weka code paths assume m_doNotLoadList is non-null before reading from disk.
         }
-        return new HashSet<>();
+        m_doNotLoadList = new HashSet<>();
+        try {
+            Set<String> list = getDoNotLoadList();
+            if (list != null) {
+                return list;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall back to empty set.
+        }
+        return m_doNotLoadList;
     }
 
     private static void setPrivateBoolean(String fieldName, boolean value) {
