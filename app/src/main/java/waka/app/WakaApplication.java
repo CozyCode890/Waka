@@ -43,6 +43,7 @@ import waka.app.shell.RunBlockView;
 import waka.app.shell.ShellFrame;
 import waka.app.workspace.DatasetSession;
 import waka.app.workspace.WorkspaceController;
+import waka.core.AppMetadata;
 import waka.core.WakaPaths;
 import waka.core.commands.CommandDescriptor;
 import waka.core.commands.CommandRegistry;
@@ -61,6 +62,8 @@ import waka.core.packages.PackageService;
 import waka.core.packages.WekaPackageService;
 import waka.core.settings.AppSettings;
 import waka.core.settings.SettingsStore;
+import waka.core.update.UpdateChecker;
+import waka.core.update.UpdateInfo;
 
 /**
  * The application. One window, one {@link StageStyle#UNIFIED} stage, the native Windows caption
@@ -119,6 +122,8 @@ public final class WakaApplication extends Application {
 
     private final ThemeService theme = new ThemeService();
     private final BooleanProperty micaEnabled = new SimpleBooleanProperty(this, "micaEnabled", true);
+    private final BooleanProperty checkForUpdates = new SimpleBooleanProperty(
+            this, "checkForUpdates", AppSettings.DEFAULT_CHECK_FOR_UPDATES);
     private final ShellFrame shell = new ShellFrame();
     private final CommandRegistry commands = new CommandRegistry();
     private Keymap keymap = Keymap.loadDefaults();
@@ -143,6 +148,7 @@ public final class WakaApplication extends Application {
     private String configuredAccent = AppSettings.DEFAULT_ACCENT;
     private boolean loadingSettings;
     private Consumer<String> externalUrlOpener = url -> getHostServices().showDocument(url);
+    private UpdateChecker updateChecker;
 
     public static void main(String[] arguments) {
         launch(WakaApplication.class, arguments);
@@ -187,10 +193,12 @@ public final class WakaApplication extends Application {
                 shell.bottomPanel().panelHeightProperty(),
                 configDir,
                 configuredAccent);
+        settingsView.bindCheckForUpdates(checkForUpdates);
         shell.registerSettingsPanel(settingsView.hostedPanel());
         shell.hostedPanels().bindAppearance(stylesheet(), theme.darkProperty(), stage);
 
         aboutView = new AboutView(WakaPaths.audioDir(), this::openExternalUrl);
+        aboutView.setOnCheckForUpdates(() -> runUpdateCheck(true));
         shell.registerAboutPanel(aboutView.hostedPanel());
         shell.statusBar().setOnVersionClicked(shell::openAbout);
         settingsView.setOnOpenAbout(shell::openAbout);
@@ -273,6 +281,9 @@ public final class WakaApplication extends Application {
         // Only now does a native window handle exist. Everything before show() can only fail.
         applyWindowMaterial(stage);
         theme.followWindowsWhileFocused(stage);
+        if (checkForUpdates.get() && UpdateChecker.isEnabledBySystemProperty()) {
+            triggerUpdateCheck();
+        }
     }
 
     @Override
@@ -324,6 +335,21 @@ public final class WakaApplication extends Application {
 
     public BooleanProperty micaEnabledProperty() {
         return micaEnabled;
+    }
+
+    /** Whether startup checks GitHub Releases for a newer Waka version. */
+    public BooleanProperty checkForUpdatesProperty() {
+        return checkForUpdates;
+    }
+
+    /** Overrides the {@link UpdateChecker} used for release checks (intended for stub testing). */
+    public void setUpdateChecker(UpdateChecker checker) {
+        this.updateChecker = Objects.requireNonNull(checker, "checker");
+    }
+
+    /** Runs an asynchronous update check and updates {@link #aboutView()} and {@link StatusBar}. */
+    public CompletableFuture<Optional<UpdateInfo>> triggerUpdateCheck() {
+        return runUpdateCheck(false);
     }
 
     /** The one window. Null until {@link #start(Stage)} has run. */
@@ -458,10 +484,23 @@ public final class WakaApplication extends Application {
     /** The half that needs a native window handle, so it can only run after {@code show()}. */
     private void applyWindowMaterial(Stage stage) {
         lastMaterialReport = MicaWindow.apply(stage, WINDOW_TITLE, theme.isDark(), micaEnabled.get());
+        applyMaterialFallbackIfUnsupported(lastMaterialReport);
         if (!lastMaterialReport.everyCallSucceeded()) {
             // Not fatal: a window with no backdrop is still a usable window, and on a Windows 10
             // machine this is the expected answer rather than a failure.
             System.out.println(lastMaterialReport.describe());
+        }
+    }
+
+    /**
+     * Switches the root from {@code .mica-on} to opaque {@code .mica-off} surfaces when DWM rejects
+     * {@code DWMWA_SYSTEMBACKDROP_TYPE} (for example on Windows 10), leaving {@link #micaEnabled}
+     * intact in settings and leaving Windows 11 ({@code backdropResult == 0}) untouched.
+     */
+    void applyMaterialFallbackIfUnsupported(MicaWindow.Report report) {
+        if (root != null && report != null && report.micaRequested() && report.backdropResult() != 0) {
+            root.getStyleClass().removeAll("mica-on", "mica-off");
+            root.getStyleClass().add("mica-off");
         }
     }
 
@@ -541,6 +580,15 @@ public final class WakaApplication extends Application {
                         "command.category.app",
                         "command.app.about"),
                 shell::openAbout);
+        commands.register(
+                new CommandDescriptor(
+                        "app.checkUpdates",
+                        "command.category.app",
+                        "command.app.checkUpdates"),
+                () -> {
+                    shell.openAbout();
+                    runUpdateCheck(true);
+                });
     }
 
     private void loadAndApplySettings(Path configDir) {
@@ -554,6 +602,7 @@ public final class WakaApplication extends Application {
             theme.setMode(parseThemeMode(loaded.theme()));
             boolean forceMicaOff = "false".equalsIgnoreCase(System.getProperty(MICA_PROPERTY));
             micaEnabled.set(!forceMicaOff && loaded.micaEnabled());
+            checkForUpdates.set(loaded.checkForUpdates());
             shell.railSideProperty().set(parseRailSide(loaded.railSide()));
             shell.bottomPanel().panelHeightProperty().set(loaded.bottomPanelHeight());
             if (hasSavedSettings) {
@@ -569,6 +618,7 @@ public final class WakaApplication extends Application {
         theme.modeProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
         shell.railSideProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
         micaEnabled.addListener((obs, oldVal, newVal) -> saveCurrentSettings());
+        checkForUpdates.addListener((obs, oldVal, newVal) -> saveCurrentSettings());
         shell.bottomPanel().panelHeightProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
         shell.sidePanel().openProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
         shell.bottomPanel().openProperty().addListener((obs, oldVal, newVal) -> saveCurrentSettings());
@@ -586,7 +636,8 @@ public final class WakaApplication extends Application {
                 shell.sidePanel().isOpen(),
                 shell.bottomPanel().isOpen(),
                 Geometry.SIDE_PANEL_WIDTH,
-                shell.bottomPanel().panelHeightProperty().get());
+                shell.bottomPanel().panelHeightProperty().get(),
+                checkForUpdates.get());
         settingsStore.save(snapshot);
     }
 
@@ -790,6 +841,67 @@ public final class WakaApplication extends Application {
                     runHistoryStore.restore(deleted, verbatimOutput == null ? "" : verbatimOutput);
                     runsSideView.refresh();
                 });
+    }
+
+    private CompletableFuture<Optional<UpdateInfo>> runUpdateCheck(boolean userInitiated) {
+        if (updateChecker == null && !UpdateChecker.isEnabledBySystemProperty()) {
+            if (userInitiated && aboutView != null) {
+                aboutView.showUpdateStatus(Strings.get("about.updates.unavailable"), null);
+            }
+            return CompletableFuture.completedFuture(Optional.empty());
+        }
+        UpdateChecker checker = updateChecker != null ? updateChecker : new UpdateChecker();
+        if (userInitiated && aboutView != null) {
+            aboutView.showUpdateStatus(Strings.get("about.updates.checking"), null);
+        }
+        return checker.checkLatestAsync()
+                .exceptionally(ignored -> Optional.empty())
+                .thenCompose(optionalInfo -> {
+                    Optional<UpdateInfo> safeInfo = optionalInfo == null ? Optional.empty() : optionalInfo;
+                    CompletableFuture<Optional<UpdateInfo>> uiApplied = new CompletableFuture<>();
+                    Runnable applyOnFx = () -> {
+                        try {
+                            applyUpdateResult(safeInfo.orElse(null), userInitiated);
+                        } finally {
+                            uiApplied.complete(safeInfo);
+                        }
+                    };
+                    if (Platform.isFxApplicationThread()) {
+                        applyOnFx.run();
+                    } else {
+                        Platform.runLater(applyOnFx);
+                    }
+                    return uiApplied;
+                });
+    }
+
+    private void applyUpdateResult(UpdateInfo info, boolean userInitiated) {
+        if (info == null) {
+            if (userInitiated && aboutView != null) {
+                aboutView.showUpdateStatus(Strings.get("about.updates.unavailable"), null);
+            }
+            return;
+        }
+        if (info.updateAvailable()) {
+            String releaseUrl = info.releaseUrl().isBlank()
+                    ? AppMetadata.GITHUB_RELEASES_URL
+                    : info.releaseUrl();
+            if (aboutView != null) {
+                aboutView.showUpdateStatus(
+                        Strings.format("about.updates.available", info.latestVersion()),
+                        releaseUrl);
+            }
+            shell.statusBar().showUpdateNotice(
+                    Strings.format("statusBar.updateAvailable", info.latestVersion()),
+                    () -> openExternalUrl(releaseUrl));
+        } else {
+            if (aboutView != null) {
+                aboutView.showUpdateStatus(
+                        Strings.format("about.updates.upToDate", info.currentVersion()),
+                        null);
+            }
+            shell.statusBar().clearUpdateNotice();
+        }
     }
 
     private void openExternalUrl(String url) {

@@ -8,6 +8,7 @@ import java.util.Objects;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -53,6 +54,7 @@ public final class SettingsView {
             new EnumMap<>(ThemeService.Mode.class);
     private final Map<RailSide, ToggleButton> railSideButtons = new EnumMap<>(RailSide.class);
     private final ToggleButton micaToggle = new ToggleButton();
+    private final ToggleButton checkForUpdatesToggle = new ToggleButton();
     private final Spinner<Integer> bottomPanelHeightSpinner;
     private final Label accentValueLabel = new Label();
     private final TextField configDirField = new TextField();
@@ -62,6 +64,8 @@ public final class SettingsView {
     private final VBox wekaPropsBox = new VBox(Geometry.SPACING);
     private final Button aboutButton = new Button(Strings.get("settings.about.button"));
 
+    private BooleanProperty boundCheckForUpdates;
+    private ChangeListener<Boolean> checkForUpdatesListener;
     private Runnable onOpenAbout;
     private boolean syncingFromModel;
 
@@ -135,6 +139,7 @@ public final class SettingsView {
                 configDirField);
         Region wekaEnvCard = buildWekaEnvironmentCard();
         setPackageEnvironment(null);
+        Region updatesCard = buildCheckForUpdatesCard();
         Region aboutCard = buildAboutCard();
 
         page.getStyleClass().add("waka-settings-page");
@@ -147,6 +152,7 @@ public final class SettingsView {
                 bottomHeightCard,
                 configDirCard,
                 wekaEnvCard,
+                updatesCard,
                 aboutCard);
 
         scrollPane.getStyleClass().add("waka-settings-scroll");
@@ -181,6 +187,23 @@ public final class SettingsView {
     /** Returns the toggle button controlling Mica backdrop. */
     public ToggleButton micaToggle() {
         return micaToggle;
+    }
+
+    /** Returns the toggle button controlling startup release update checks. */
+    public ToggleButton checkForUpdatesToggle() {
+        return checkForUpdatesToggle;
+    }
+
+    /** Binds {@link #checkForUpdatesToggle()} bidirectionally to {@code checkForUpdatesProperty}. */
+    public void bindCheckForUpdates(BooleanProperty checkForUpdatesProperty) {
+        Objects.requireNonNull(checkForUpdatesProperty, "checkForUpdatesProperty");
+        if (boundCheckForUpdates != null && checkForUpdatesListener != null) {
+            boundCheckForUpdates.removeListener(checkForUpdatesListener);
+        }
+        boundCheckForUpdates = checkForUpdatesProperty;
+        syncCheckForUpdatesToggle(checkForUpdatesProperty.get());
+        checkForUpdatesListener = (obs, wasEnabled, isEnabled) -> syncCheckForUpdatesToggle(isEnabled);
+        checkForUpdatesProperty.addListener(checkForUpdatesListener);
     }
 
     /** Returns the spinner controlling bottom panel expanded height. */
@@ -421,6 +444,38 @@ public final class SettingsView {
 
     private void updateMicaToggleLabel(boolean enabled) {
         micaToggle.setText(enabled ? Strings.get("settings.mica.on") : Strings.get("settings.mica.off"));
+    }
+
+    private Region buildCheckForUpdatesCard() {
+        checkForUpdatesToggle.getStyleClass().add("waka-settings-toggle");
+        checkForUpdatesToggle.setSelected(true);
+        updateCheckForUpdatesToggleLabel(true);
+
+        checkForUpdatesToggle.selectedProperty().addListener((obs, wasSelected, isSelected) -> {
+            updateCheckForUpdatesToggleLabel(isSelected);
+            if (!syncingFromModel && boundCheckForUpdates != null) {
+                boundCheckForUpdates.set(isSelected);
+            }
+        });
+
+        return createSettingCard(
+                "settings.updates.title", "settings.updates.description", checkForUpdatesToggle);
+    }
+
+    private void syncCheckForUpdatesToggle(boolean enabled) {
+        syncingFromModel = true;
+        try {
+            checkForUpdatesToggle.setSelected(enabled);
+            updateCheckForUpdatesToggleLabel(enabled);
+        } finally {
+            syncingFromModel = false;
+        }
+    }
+
+    private void updateCheckForUpdatesToggleLabel(boolean enabled) {
+        checkForUpdatesToggle.setText(enabled
+                ? Strings.get("settings.updates.on")
+                : Strings.get("settings.updates.off"));
     }
 
     private Region buildWekaEnvironmentCard() {

@@ -56,7 +56,8 @@ class CommandPaletteTest extends OffScreenApplicationTest {
                 "view.toggleRailSide",
                 "app.settings",
                 "app.packages",
-                "app.about"),
+                "app.about",
+                "app.checkUpdates"),
                 commandIds);
 
         assertEquals("Ctrl+B", shortcutBadgeText("view.toggleSidePanel"));
@@ -99,6 +100,10 @@ class CommandPaletteTest extends OffScreenApplicationTest {
 
         onFxThread(() -> palette().searchField().setText("about"));
         assertEquals(List.of("app.about"), onFxThread(() -> palette().filteredCommands()
+                .stream().map(CommandDescriptor::id).toList()));
+
+        onFxThread(() -> palette().searchField().setText("updates"));
+        assertEquals(List.of("app.checkUpdates"), onFxThread(() -> palette().filteredCommands()
                 .stream().map(CommandDescriptor::id).toList()));
 
         onFxThread(() -> palette().searchField().setText("zzzzmissing"));

@@ -108,6 +108,8 @@ public final class SettingsStore {
                 obj, "sidePanelWidth", defaults.sidePanelWidth(), errors);
         double bottomPanelHeight = readPositiveDouble(
                 obj, "bottomPanelHeight", defaults.bottomPanelHeight(), errors);
+        boolean checkForUpdates = readBool(
+                obj, "checkForUpdates", defaults.checkForUpdates(), errors);
 
         this.lastErrors = List.copyOf(errors);
         return new AppSettings(
@@ -118,7 +120,8 @@ public final class SettingsStore {
                 sidePanelOpen,
                 bottomPanelOpen,
                 sidePanelWidth,
-                bottomPanelHeight);
+                bottomPanelHeight,
+                checkForUpdates);
     }
 
     /** Returns any errors recorded during the most recent {@link #load()} call. */
@@ -143,6 +146,7 @@ public final class SettingsStore {
         entries.put("bottomPanelOpen", new Json.Bool(settings.bottomPanelOpen()));
         entries.put("sidePanelWidth", new Json.Num(settings.sidePanelWidth()));
         entries.put("bottomPanelHeight", new Json.Num(settings.bottomPanelHeight()));
+        entries.put("checkForUpdates", new Json.Bool(settings.checkForUpdates()));
 
         String serialized = Json.stringify(new Json.Obj(entries), true) + "\n";
 

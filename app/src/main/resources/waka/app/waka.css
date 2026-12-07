@@ -687,6 +687,11 @@
     -fx-text-fill: -waka-fg2;
 }
 
+.waka-status-update {
+    -fx-text-fill: -waka-accent;
+    -fx-font-weight: 600;
+}
+
 .waka-status-link {
     -fx-cursor: hand;
 }

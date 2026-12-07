@@ -23,6 +23,7 @@ import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
 import waka.core.WakaPaths;
+import waka.core.update.UpdateChecker;
 
 /**
  * The harness every GUI test in this project inherits: one real JavaFX stage, driven by TestFX,
@@ -77,6 +78,7 @@ abstract class OffScreenApplicationTest {
     private String previousOfflineProperty;
     private String previousWekaOfflineProperty;
     private String previousAudioDirProperty;
+    private String previousUpdateCheckProperty;
 
     @BeforeAll
     static void bootJavaFxWithNothingOnScreen() throws TimeoutException {
@@ -98,6 +100,7 @@ abstract class OffScreenApplicationTest {
         previousOfflineProperty = System.getProperty(WakaPaths.OFFLINE_PROPERTY);
         previousWekaOfflineProperty = System.getProperty("weka.packageManager.offline");
         previousAudioDirProperty = System.getProperty(WakaPaths.AUDIO_DIR_PROPERTY);
+        previousUpdateCheckProperty = System.getProperty(UpdateChecker.ENABLED_PROPERTY);
 
         testConfigDir = Files.createTempDirectory("waka-test-config-");
         testWekaHome = Files.createTempDirectory("waka-test-weka-");
@@ -108,6 +111,7 @@ abstract class OffScreenApplicationTest {
         System.setProperty(WakaPaths.OFFLINE_PROPERTY, "true");
         System.setProperty("weka.packageManager.offline", "true");
         System.setProperty(WakaPaths.AUDIO_DIR_PROPERTY, testAudioDir.toString());
+        System.setProperty(UpdateChecker.ENABLED_PROPERTY, "false");
 
         // A fresh stage per test, never shown, so start() may still choose its style. Also means
         // one test cannot leave a window behind for FindWindowW to pick up in the next.
@@ -130,6 +134,7 @@ abstract class OffScreenApplicationTest {
             restoreSystemProperty(WakaPaths.OFFLINE_PROPERTY, previousOfflineProperty);
             restoreSystemProperty("weka.packageManager.offline", previousWekaOfflineProperty);
             restoreSystemProperty(WakaPaths.AUDIO_DIR_PROPERTY, previousAudioDirProperty);
+            restoreSystemProperty(UpdateChecker.ENABLED_PROPERTY, previousUpdateCheckProperty);
             deleteDirectory(testConfigDir);
             deleteDirectory(testWekaHome);
             deleteDirectory(testAudioDir);

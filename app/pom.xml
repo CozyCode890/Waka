@@ -102,6 +102,7 @@
             <WEKA_HOME>${project.build.directory}/test-wekafiles</WEKA_HOME>
             <waka.wekaHome>${project.build.directory}/test-wekafiles</waka.wekaHome>
             <waka.offline>true</waka.offline>
+            <waka.updateCheck>false</waka.updateCheck>
             <weka.packageManager.offline>true</weka.packageManager.offline>
           </systemPropertyVariables>
           <!-- MicaWindow calls into dwmapi.dll and user32.dll through java.lang.foreign. Without

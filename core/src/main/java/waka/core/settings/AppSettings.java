@@ -13,6 +13,7 @@ import java.util.Objects;
  * @param bottomPanelOpen whether the bottom panel starts open
  * @param sidePanelWidth logical width of the side panel in pixels
  * @param bottomPanelHeight logical height of the bottom panel in pixels
+ * @param checkForUpdates whether startup checks GitHub Releases for newer Waka versions
  */
 public record AppSettings(
         String theme,
@@ -22,7 +23,8 @@ public record AppSettings(
         boolean sidePanelOpen,
         boolean bottomPanelOpen,
         double sidePanelWidth,
-        double bottomPanelHeight) {
+        double bottomPanelHeight,
+        boolean checkForUpdates) {
 
     public static final String DEFAULT_THEME = "AUTO";
     public static final String DEFAULT_ACCENT = "#4CC2FF";
@@ -32,6 +34,28 @@ public record AppSettings(
     public static final boolean DEFAULT_BOTTOM_PANEL_OPEN = false;
     public static final double DEFAULT_SIDE_PANEL_WIDTH = 260.0;
     public static final double DEFAULT_BOTTOM_PANEL_HEIGHT = 224.0;
+    public static final boolean DEFAULT_CHECK_FOR_UPDATES = true;
+
+    public AppSettings(
+            String theme,
+            String accent,
+            String railSide,
+            boolean micaEnabled,
+            boolean sidePanelOpen,
+            boolean bottomPanelOpen,
+            double sidePanelWidth,
+            double bottomPanelHeight) {
+        this(
+                theme,
+                accent,
+                railSide,
+                micaEnabled,
+                sidePanelOpen,
+                bottomPanelOpen,
+                sidePanelWidth,
+                bottomPanelHeight,
+                DEFAULT_CHECK_FOR_UPDATES);
+    }
 
     public AppSettings {
         theme = requireNonBlank(theme, "theme");
@@ -56,7 +80,8 @@ public record AppSettings(
                 DEFAULT_SIDE_PANEL_OPEN,
                 DEFAULT_BOTTOM_PANEL_OPEN,
                 DEFAULT_SIDE_PANEL_WIDTH,
-                DEFAULT_BOTTOM_PANEL_HEIGHT);
+                DEFAULT_BOTTOM_PANEL_HEIGHT,
+                DEFAULT_CHECK_FOR_UPDATES);
     }
 
     private static String requireNonBlank(String value, String name) {

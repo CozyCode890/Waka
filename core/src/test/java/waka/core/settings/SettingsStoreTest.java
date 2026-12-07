@@ -38,7 +38,8 @@ class SettingsStoreTest {
                 false,
                 true,
                 312.5,
-                280.0);
+                280.0,
+                false);
 
         store.save(custom);
         assertTrue(Files.exists(store.file()));
@@ -60,7 +61,8 @@ class SettingsStoreTest {
                 true,
                 false,
                 260.0,
-                190.0);
+                190.0,
+                true);
         store.save(updated);
         assertEquals(updated, store.load());
     }
@@ -110,6 +112,31 @@ class SettingsStoreTest {
         assertEquals(defaults.bottomPanelOpen(), loaded.bottomPanelOpen());
         assertEquals(defaults.sidePanelWidth(), loaded.sidePanelWidth());
         assertEquals(defaults.bottomPanelHeight(), loaded.bottomPanelHeight());
+        assertEquals(defaults.checkForUpdates(), loaded.checkForUpdates());
         assertEquals(2, store.lastErrors().size());
+    }
+
+    @Test
+    void defaultsCheckForUpdatesToTrueWithoutErrorWhenLegacyJsonOmitsKey(@TempDir Path configDir)
+            throws IOException {
+        SettingsStore store = new SettingsStore(configDir);
+        String legacyJson = """
+                {
+                  "theme": "DARK",
+                  "accent": "#4CC2FF",
+                  "railSide": "RIGHT",
+                  "micaEnabled": true,
+                  "sidePanelOpen": true,
+                  "bottomPanelOpen": false,
+                  "sidePanelWidth": 260,
+                  "bottomPanelHeight": 224
+                }
+                """;
+        Files.writeString(store.file(), legacyJson, StandardCharsets.UTF_8);
+
+        AppSettings loaded = store.load();
+
+        assertTrue(loaded.checkForUpdates());
+        assertTrue(store.lastErrors().isEmpty());
     }
 }

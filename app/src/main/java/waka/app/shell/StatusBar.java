@@ -48,6 +48,8 @@ public final class StatusBar {
     private final Region heapFill = new Region();
     private final Label heapLabel = new Label();
     private final Label versionLabel = new Label();
+    private final Region updateNoticeSeparator = verticalSeparator();
+    private final Label updateNoticeLabel = new Label();
 
     private final StringProperty activityText =
             new SimpleStringProperty(this, "activityText", Strings.get("statusBar.ready"));
@@ -57,6 +59,7 @@ public final class StatusBar {
     private Supplier<HeapReading> heapSupplier = StatusBar::readRuntimeHeap;
     private HeapReading lastHeapReading;
     private Runnable onVersionClicked;
+    private Runnable onUpdateNoticeClicked;
     private final Timeline heapTimeline;
 
     public StatusBar() {
@@ -103,6 +106,19 @@ public final class StatusBar {
             }
         });
 
+        updateNoticeLabel.getStyleClass().addAll(
+                "waka-caption", "waka-status-update", "waka-status-link");
+        updateNoticeLabel.setVisible(false);
+        updateNoticeLabel.setManaged(false);
+        updateNoticeLabel.setOnMouseClicked(event -> {
+            if (onUpdateNoticeClicked != null && event.getButton() != MouseButton.SECONDARY) {
+                onUpdateNoticeClicked.run();
+            }
+        });
+
+        updateNoticeSeparator.setVisible(false);
+        updateNoticeSeparator.setManaged(false);
+
         bar.getChildren().setAll(
                 activityLabel,
                 spacer,
@@ -110,7 +126,9 @@ public final class StatusBar {
                 verticalSeparator(),
                 heapMeter,
                 verticalSeparator(),
-                versionLabel);
+                versionLabel,
+                updateNoticeSeparator,
+                updateNoticeLabel);
 
         refreshHeap();
 
@@ -148,6 +166,36 @@ public final class StatusBar {
 
     public Label versionLabel() {
         return versionLabel;
+    }
+
+    public Label updateNoticeLabel() {
+        return updateNoticeLabel;
+    }
+
+    /** Displays a clickable update notice {@link Label} in the status bar. */
+    public void showUpdateNotice(String labelText, Runnable onClick) {
+        if (labelText == null || labelText.isBlank()) {
+            clearUpdateNotice();
+            return;
+        }
+        this.onUpdateNoticeClicked = onClick;
+        updateNoticeLabel.setText(labelText.trim());
+        updateNoticeLabel.setTooltip(new Tooltip(Strings.get("statusBar.updateAvailable.tooltip")));
+        updateNoticeLabel.setVisible(true);
+        updateNoticeLabel.setManaged(true);
+        updateNoticeSeparator.setVisible(true);
+        updateNoticeSeparator.setManaged(true);
+    }
+
+    /** Hides and unmanages the status bar update notice {@link Label}. */
+    public void clearUpdateNotice() {
+        this.onUpdateNoticeClicked = null;
+        updateNoticeLabel.setText("");
+        updateNoticeLabel.setTooltip(null);
+        updateNoticeLabel.setVisible(false);
+        updateNoticeLabel.setManaged(false);
+        updateNoticeSeparator.setVisible(false);
+        updateNoticeSeparator.setManaged(false);
     }
 
     /** Registers the action invoked when the user clicks the Weka version label. */

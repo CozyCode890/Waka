@@ -128,6 +128,12 @@ public final class MicaWindow {
             int frameExtension = extendFrame(arena, handle, micaEnabled ? -1 : 0);
             int backdrop = setIntegerAttribute(arena, handle, SYSTEM_BACKDROP_TYPE,
                     micaEnabled ? BACKDROP_MICA : BACKDROP_NONE);
+            if (micaEnabled && backdrop != 0) {
+                // On Windows 10, DWMWA_SYSTEMBACKDROP_TYPE is unsupported and returns an error.
+                // Undo the extended glass sheet so the solid JavaFX root stays opaque instead of
+                // transparent/black.
+                extendFrame(arena, handle, 0);
+            }
 
             // Immersive dark mode is what makes the caption's own text and its close button
             // light; the caption colour alone would leave black glyphs on a dark title bar.

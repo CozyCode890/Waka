@@ -103,7 +103,7 @@
                     <argument>--module-path</argument><argument>${project.build.directory}/javafx</argument>
                     <!-- JDK modules Weka and the app use, plus the four JavaFX modules. -->
                     <argument>--add-modules</argument>
-                    <argument>java.base,java.desktop,java.sql,java.xml,java.logging,java.management,java.naming,java.prefs,java.scripting,java.net.http,jdk.unsupported,javafx.base,javafx.graphics,javafx.controls,javafx.media</argument>
+                    <argument>java.base,java.desktop,java.sql,java.xml,java.logging,java.management,java.naming,java.prefs,java.scripting,java.net.http,jdk.crypto.ec,jdk.unsupported,javafx.base,javafx.graphics,javafx.controls,javafx.media</argument>
                     <!-- jpackage strips runtime/bin/java.exe by default. Keep it: WekaEngine spawns a
                          child JVM for long runs (real Cancel) and the Terminal runs "weka ..." with it. -->
                     <argument>--jlink-options</argument>
