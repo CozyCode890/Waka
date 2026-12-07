@@ -52,7 +52,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [x] `S04-T03` `Select attributes` tab (evaluator + search method) on the same framework.
   - [x] `S04-T04` `Visualize` tab (`--cls1..3` palette) and verify verbatim Weka text across all result views.
 
-- **S05 — Package manager & About** *(DONE 2026-12-07, off-screen; package flow tested with synthetic offline packages, no real repository download)*
+- **S05 — Package manager & About** *(DONE 2026-12-07; on screen: packaged Waka.exe installed `alternatingDecisionTrees` 1.0.7 from the real repository and ran LADTree 10-fold CV on iris (94.00%) without restart)*
   - **Exit test**: Install a package from UI and use its classifier without restart; 3 states + version pinning + dependency preview visible; About shows Weka attribution, GPLv3 notice, and audio player.
   - [x] `S05-T01` Wrap `WekaPackageManager` in `waka.core` using `loadPackages(false, false, false)` and `WekaPackageClassLoaderManager` (shared `%USERPROFILE%\wekafiles`, log to `Package Log`).
   - [x] `S05-T02` `Packages` UI (installed / installed-but-not-loaded / available, pin version, dependency preview, hot-load) and surface effective `WEKA_HOME`/props in `Settings`.
