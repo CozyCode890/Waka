@@ -52,16 +52,16 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
   - [x] `S04-T03` `Select attributes` tab (evaluator + search method) on the same framework.
   - [x] `S04-T04` `Visualize` tab (`--cls1..3` palette) and verify verbatim Weka text across all result views.
 
-- **S05 — Package manager & About**
+- **S05 — Package manager & About** *(DONE 2026-12-07, off-screen; package flow tested with synthetic offline packages, no real repository download)*
   - **Exit test**: Install a package from UI and use its classifier without restart; 3 states + version pinning + dependency preview visible; About shows Weka attribution, GPLv3 notice, and audio player.
-  - [ ] `S05-T01` Wrap `WekaPackageManager` in `waka.core` using `loadPackages(false, false, false)` and `WekaPackageClassLoaderManager` (shared `%USERPROFILE%\wekafiles`, log to `Package Log`).
-  - [ ] `S05-T02` `Packages` UI (installed / installed-but-not-loaded / available, pin version, dependency preview, hot-load) and surface effective `WEKA_HOME`/props in `Settings`.
-  - [ ] `S05-T03` `About` screen: University of Waikato ML Group credit, Maven `weka-stable 3.8.7` (never `Version.VERSION`), GPLv3 notice, `javafx.media` player for `assets/audio/` (fallback to official video).
+  - [x] `S05-T01` Wrap `WekaPackageManager` in `waka.core` using `loadPackages(false, false, false)` and `WekaPackageClassLoaderManager` (shared `%USERPROFILE%\wekafiles`, log to `Package Log`).
+  - [x] `S05-T02` `Packages` UI (installed / installed-but-not-loaded / available, pin version, dependency preview, hot-load) and surface effective `WEKA_HOME`/props in `Settings`.
+  - [x] `S05-T03` `About` screen: University of Waikato ML Group credit, Maven `weka-stable 3.8.7` (never `Version.VERSION`), GPLv3 notice, `javafx.media` player for `assets/audio/` (fallback to official video).
 
-- **S06 — Ship it**
+- **S06 — Ship it** *(code done 2026-12-07; clean Windows 10 VM check pending)*
   - **Exit test**: Installer runs on clean Windows 10 without admin (bundled JRE, finished look without Mica/rounded corners), zero "are you sure?" dialogs.
-  - [ ] `S06-T01` Inno Setup 7 script in `installer/` (per-user, LZMA2, dark mode, separate user data, GitHub release update notice).
-  - [ ] `S06-T02` Audit for zero confirmation dialogs (undo everywhere), test on clean Windows 10 non-admin, and update `README.md` for v1 release.
+  - [x] `S06-T01` Inno Setup 7 script in `installer/` (per-user, LZMA2, dark mode, separate user data, GitHub release update notice).
+  - [ ] `S06-T02` Audit for zero confirmation dialogs (undo everywhere), test on clean Windows 10 non-admin, and update `README.md` for v1 release. *(2026-12-07: `NoConfirmationDialogAuditTest` and v1 README done; installer silently installed/uninstalled per-user without admin on Win11 26100 with `%APPDATA%\Waka` kept. Remaining: run `Waka-Setup-0.1.0.exe` on a clean Windows 10 VM as a non-admin user.)*
 
 ## Open choices
 *(None)*
