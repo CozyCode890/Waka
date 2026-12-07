@@ -6,7 +6,7 @@
 ; %USERPROFILE%\wekafiles (Weka packages) live outside {app} and survive uninstall.
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "1.0.0"
 #endif
 
 [Setup]

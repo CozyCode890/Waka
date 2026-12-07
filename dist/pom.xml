@@ -7,7 +7,7 @@
   <parent>
     <groupId>waka</groupId>
     <artifactId>waka</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
   </parent>
 
   <artifactId>waka-dist</artifactId>
@@ -95,7 +95,7 @@
                   <arguments>
                     <argument>--type</argument><argument>app-image</argument>
                     <argument>--name</argument><argument>Waka</argument>
-                    <argument>--app-version</argument><argument>0.1.0</argument>
+                    <argument>--app-version</argument><argument>${project.version}</argument>
                     <argument>--dest</argument><argument>${project.build.directory}/app-image</argument>
                     <argument>--input</argument><argument>${project.build.directory}/input</argument>
                     <argument>--main-jar</argument><argument>waka-app-${project.version}.jar</argument>

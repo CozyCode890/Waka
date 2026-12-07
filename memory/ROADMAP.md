@@ -61,7 +61,7 @@ A VS Code-shaped desktop shell over Weka's own algorithms (`weka-stable` 3.8.7 i
 - **S06 — Ship it** *(code done 2026-12-07; clean Windows 10 VM check pending)*
   - **Exit test**: Installer runs on clean Windows 10 without admin (bundled JRE, finished look without Mica/rounded corners), zero "are you sure?" dialogs.
   - [x] `S06-T01` Inno Setup 7 script in `installer/` (per-user, LZMA2, dark mode, separate user data, GitHub release update notice).
-  - [ ] `S06-T02` Audit for zero confirmation dialogs (undo everywhere), test on clean Windows 10 non-admin, and update `README.md` for v1 release. *(2026-12-07: `NoConfirmationDialogAuditTest` and v1 README done; installer silently installed/uninstalled per-user without admin on Win11 26100 with `%APPDATA%\Waka` kept. Remaining: run `Waka-Setup-0.1.0.exe` on a clean Windows 10 VM as a non-admin user.)*
+  - [ ] `S06-T02` Audit for zero confirmation dialogs (undo everywhere), test on clean Windows 10 non-admin, and update `README.md` for v1 release. *(2026-12-07: `NoConfirmationDialogAuditTest` and v1 README done; installer silently installed/uninstalled per-user without admin on Win11 26100 with `%APPDATA%\Waka` kept. Remaining: run `Waka-Setup-1.0.0.exe` on a clean Windows 10 VM as a non-admin user.)*
 
 ## Open choices
 *(None)*

@@ -4,7 +4,7 @@ Một vỏ desktop hình dáng VS Code đặt lên chính các thuật toán c�
 
 > **Trạng thái: bản v1 — hoàn tất các stage S01–S06.** Đã có đủ vỏ ứng dụng (`core/`, `app/`, `dist/`),
 > bộ sửa tham số, 6 tab tác vụ Explorer, subprocess Cancel, lịch sử chạy bền vững, trình quản lý gói
-> Weka, màn hình About, kiểm tra cập nhật GitHub Releases và installer Inno Setup 7 với **197 test**
+> Weka, màn hình About, kiểm tra cập nhật GitHub Releases và installer Inno Setup 7 với **198 test**
 > tự động (cộng 3 benchmark chỉ chạy khi hiện cửa sổ). Xem [Lộ trình](#lộ-trình) (ghi chú: **chưa kiểm thử thực địa trên VM Windows 10 sạch**).
 
 ## Weka là gì, Waka là gì
@@ -43,7 +43,7 @@ không bao giờ được trở thành lý do. Bốn việc Explorer làm tệ m
 
 ## Cài đặt (Windows x64, không cần quyền admin)
 
-Chạy `Waka-Setup-0.1.0.exe` (hoặc `Waka-Setup-<version>.exe`). Installer chạy theo từng user
+Chạy `Waka-Setup-1.0.0.exe` (hoặc `Waka-Setup-<version>.exe`). Installer chạy theo từng user
 (`PrivilegesRequired=lowest`), không bật UAC hỏi quyền admin và cài đặt vào:
 
 ```text
@@ -58,7 +58,7 @@ Dữ liệu người dùng nằm tách biệt hoàn toàn ngoài thư mục cài
 - `%APPDATA%\Waka\` — `settings.json`, `keymap.json`, và `history/` (lịch sử chạy bền vững)
 - `%USERPROFILE%\wekafiles\` — thư mục gói Weka dùng chung
 
-> **Ghi chú thực địa.** Installer `Waka-Setup-0.1.0.exe` (51.9 MB) đã được build và kiểm tra
+> **Ghi chú thực địa.** Installer `Waka-Setup-1.0.0.exe` (51.9 MB) đã được build và kiểm tra
 > cài/gỡ im lặng per-user không quyền admin trên Windows 11 24H2 (build 26100), giữ nguyên
 > `%APPDATA%\Waka`. Việc chạy thử trực tiếp trên **VM Windows 10 sạch không quyền admin vẫn chưa
 > được thực hiện**; nhánh fallback sang nền đục `.mica-off` khi DWM không hỗ trợ Mica trên Windows 10

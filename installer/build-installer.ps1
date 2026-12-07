@@ -1,11 +1,11 @@
 # Builds the Waka app image with Maven, then the per-user installer with Inno Setup 7.
 # Output: installer\Output\Waka-Setup-<version>.exe
 #
-#   .\installer\build-installer.ps1              # version 0.1.0
+#   .\installer\build-installer.ps1              # version 1.0.0
 #   .\installer\build-installer.ps1 -Version 0.2.0
 
 param(
-    [string]$Version = '0.1.0'
+    [string]$Version = '1.0.0'
 )
 
 $ErrorActionPreference = 'Stop'
