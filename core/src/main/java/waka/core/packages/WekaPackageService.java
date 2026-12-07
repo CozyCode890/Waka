@@ -723,7 +723,7 @@ public final class WekaPackageService implements PackageService {
         String category = meta(primary, "Category");
         String author = meta(primary, "Author");
         String license = meta(primary, "License");
-        String description = meta(primary, "Description");
+        String description = plainText(meta(primary, "Description"));
 
         String installedVersion = installedPkg != null ? meta(installedPkg, WekaPackageManager.VERSION_KEY) : "";
         String latestVersion = repoPkg != null
@@ -1090,6 +1090,32 @@ public final class WekaPackageService implements PackageService {
     private static String baseSystemVersion() {
         Object ver = WekaPackageManager.getUnderlyingPackageManager().getBaseSystemVersion();
         return ver == null ? "" : ver.toString().trim();
+    }
+
+    /**
+     * Turns the small HTML subset Weka package descriptions use ({@code <br/>}, {@code <p>},
+     * links, entities) into plain text with line breaks, so the UI never shows raw tags.
+     */
+    static String plainText(String html) {
+        if (html == null || html.isBlank()) {
+            return "";
+        }
+        String text = html
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)</?p\\s*/?>", "\n")
+                .replaceAll("(?i)<li\\s*>", "\n- ")
+                .replaceAll("<[^>]+>", "")
+                .replace("&nbsp;", " ")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&amp;", "&");
+        StringBuilder out = new StringBuilder();
+        for (String line : text.split("\n", -1)) {
+            out.append(line.replaceAll("[ \\t]+", " ").strip()).append('\n');
+        }
+        return out.toString().replaceAll("\n{3,}", "\n\n").strip();
     }
 
     private static String meta(Package pkg, String key) {
