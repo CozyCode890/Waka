@@ -20,6 +20,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
+import waka.core.WakaPaths;
+
 /**
  * Executes interactive shell commands and headless Weka CLI invocations ({@code weka ...}) with
  * live line-by-line stdout/stderr streaming and forcible process-tree cancellation.
@@ -113,8 +115,9 @@ public final class TerminalRunner implements AutoCloseable {
                     handle.completeExitCode(1);
                     return;
                 }
+                Path wekaHome = WakaPaths.wekaHome().toAbsolutePath().normalize();
                 tempArgFile = Files.createTempFile("waka-cli-", ".args");
-                writeWekaArgFile(tempArgFile);
+                writeWekaArgFile(tempArgFile, wekaHome);
                 Path javaExe = SubprocessProtocol.resolveJavaExecutable(false);
 
                 List<String> command = new ArrayList<>(2 + tokens.size());
@@ -122,6 +125,7 @@ public final class TerminalRunner implements AutoCloseable {
                 command.add("@" + tempArgFile.toAbsolutePath());
                 command.addAll(tokens);
                 pb = new ProcessBuilder(command);
+                pb.environment().put("WEKA_HOME", wekaHome.toString());
             } else if (SubprocessProtocol.isWindows()) {
                 pb = new ProcessBuilder("cmd.exe", "/c", trimmedCommand);
             } else {
@@ -184,18 +188,21 @@ public final class TerminalRunner implements AutoCloseable {
                 && Character.isWhitespace(trimmedCommand.charAt(4));
     }
 
-    private static void writeWekaArgFile(Path argFile) throws IOException {
+    private static void writeWekaArgFile(Path argFile, Path wekaHome) throws IOException {
         List<String> lines = new ArrayList<>();
         lines.add("-Djava.awt.headless=true");
-        String wekaHome = System.getProperty("WEKA_HOME");
-        if (wekaHome != null && !wekaHome.isBlank()) {
-            lines.add(SubprocessProtocol.quoteJavaArgFileToken("-DWEKA_HOME=" + wekaHome));
+        lines.add(SubprocessProtocol.quoteJavaArgFileToken("-DWEKA_HOME=" + wekaHome));
+        lines.add(SubprocessProtocol.quoteJavaArgFileToken("-Dwaka.wekaHome=" + wekaHome));
+        if (WakaPaths.isOfflineMode()) {
+            lines.add("-Dwaka.offline=true");
+            lines.add("-Dweka.packageManager.offline=true");
         }
         String classPath = System.getProperty("java.class.path", "");
         if (!classPath.isBlank()) {
             lines.add("-cp");
             lines.add(SubprocessProtocol.quoteJavaArgFileToken(classPath));
         }
+        lines.add(WekaCliMain.class.getName());
         Files.writeString(
                 argFile,
                 String.join(System.lineSeparator(), lines) + System.lineSeparator(),

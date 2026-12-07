@@ -11,7 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 import weka.core.Instances;
+import weka.core.WekaPackageManager;
 
+import waka.core.WakaPaths;
 import waka.core.data.DatasetLoader;
 
 /**
@@ -55,6 +57,8 @@ public final class WekaSubprocessMain {
                     "STARTING",
                     0.05,
                     "Subprocess started (PID " + ProcessHandle.current().pid() + ")"));
+
+            loadInstalledPackagesQuietly();
 
             Instances data = DatasetLoader.load(subRequest.datasetPath());
             if (request.classIndex() >= -1 && request.classIndex() < data.numAttributes()) {
@@ -177,6 +181,24 @@ public final class WekaSubprocessMain {
             }
         }
         return List.copyOf(merged);
+    }
+
+    private static void loadInstalledPackagesQuietly() {
+        WakaPaths.applyWekaHomeSystemProperty();
+        if (WakaPaths.isOfflineMode()) {
+            System.setProperty("weka.packageManager.offline", "true");
+        }
+        PrintStream taskStdout = System.out;
+        PrintStream origErr = System.err;
+        ByteArrayOutputStream packageBuffer = new ByteArrayOutputStream();
+        try (PrintStream pkgOut = new PrintStream(packageBuffer, true, StandardCharsets.UTF_8)) {
+            System.setOut(pkgOut);
+            System.setErr(pkgOut);
+            WekaPackageManager.loadPackages(false, false, false);
+        } finally {
+            System.setOut(taskStdout);
+            System.setErr(origErr);
+        }
     }
 
     private static String cleanMessage(Throwable ex) {

@@ -25,6 +25,7 @@ import java.util.function.Consumer;
 
 import weka.core.Instances;
 
+import waka.core.WakaPaths;
 import waka.core.data.AttributeHistogram;
 import waka.core.data.DatasetId;
 import waka.core.data.DatasetStore;
@@ -246,7 +247,8 @@ public final class DefaultWekaEngine implements WekaEngine {
                     request, datasetArff, summary.displayName(), summary.fingerprint());
             Files.writeString(requestJson, serializedReq, StandardCharsets.UTF_8);
 
-            writeJvmArgFile(argFile);
+            Path wekaHome = WakaPaths.wekaHome().toAbsolutePath().normalize();
+            writeJvmArgFile(argFile, wekaHome);
             Path javaExe = SubprocessProtocol.resolveJavaExecutable(true);
 
             ProcessBuilder pb = new ProcessBuilder(
@@ -255,6 +257,7 @@ public final class DefaultWekaEngine implements WekaEngine {
                     requestJson.toAbsolutePath().toString(),
                     resultJson.toAbsolutePath().toString());
             pb.directory(runDir.toFile());
+            pb.environment().put("WEKA_HOME", wekaHome.toString());
 
             process = handle.startProcess(pb);
             if (process == null) {
@@ -338,12 +341,14 @@ public final class DefaultWekaEngine implements WekaEngine {
         }
     }
 
-    private static void writeJvmArgFile(Path argFile) throws IOException {
+    private static void writeJvmArgFile(Path argFile, Path wekaHome) throws IOException {
         List<String> lines = new ArrayList<>();
         lines.add("-Djava.awt.headless=true");
-        String wekaHomeProp = System.getProperty("WEKA_HOME");
-        if (wekaHomeProp != null && !wekaHomeProp.isBlank()) {
-            lines.add(SubprocessProtocol.quoteJavaArgFileToken("-DWEKA_HOME=" + wekaHomeProp));
+        lines.add(SubprocessProtocol.quoteJavaArgFileToken("-DWEKA_HOME=" + wekaHome));
+        lines.add(SubprocessProtocol.quoteJavaArgFileToken("-Dwaka.wekaHome=" + wekaHome));
+        if (WakaPaths.isOfflineMode()) {
+            lines.add("-Dwaka.offline=true");
+            lines.add("-Dweka.packageManager.offline=true");
         }
         String classPath = System.getProperty("java.class.path", "");
         if (!classPath.isBlank()) {

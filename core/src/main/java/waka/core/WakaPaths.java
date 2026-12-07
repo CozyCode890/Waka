@@ -23,6 +23,15 @@ public final class WakaPaths {
     /** Directory name of persisted run history inside the configuration directory. */
     public static final String HISTORY_DIR = "history";
 
+    /** System property overriding Weka's {@code WEKA_HOME} directory. */
+    public static final String WEKA_HOME_PROPERTY = "waka.wekaHome";
+
+    /** System property enabling offline mode for Weka package operations. */
+    public static final String OFFLINE_PROPERTY = "waka.offline";
+
+    private static final String WEKA_HOME_KEY = "WEKA_HOME";
+    private static final String WEKA_OFFLINE_PROPERTY = "weka.packageManager.offline";
+    private static final String WEKAFILES_DIR_NAME = "wekafiles";
     private static final String APP_DIR_NAME = "Waka";
 
     private WakaPaths() {
@@ -60,6 +69,40 @@ public final class WakaPaths {
         return configDir.resolve(HISTORY_DIR);
     }
 
+    /**
+     * Returns the effective Weka package home directory ({@code WEKA_HOME}).
+     *
+     * <p>Priority order: {@code -Dwaka.wekaHome} &gt; {@code -DWEKA_HOME} &gt; environment variable
+     * {@code WEKA_HOME} &gt; {@code user.home/wekafiles}.
+     */
+    public static Path wekaHome() {
+        return resolveWekaHome(
+                System.getProperty(WEKA_HOME_PROPERTY),
+                System.getProperty(WEKA_HOME_KEY),
+                System.getenv(WEKA_HOME_KEY),
+                System.getProperty("user.home", "."));
+    }
+
+    /**
+     * Returns whether offline package mode is enabled via {@code -Dwaka.offline} or
+     * {@code -Dweka.packageManager.offline}.
+     */
+    public static boolean isOfflineMode() {
+        return resolveOfflineMode(
+                System.getProperty(OFFLINE_PROPERTY),
+                System.getProperty(WEKA_OFFLINE_PROPERTY));
+    }
+
+    /**
+     * Synchronizes {@code System.setProperty("WEKA_HOME", ...)} with {@link #wekaHome()} and
+     * returns the normalized path.
+     */
+    public static Path applyWekaHomeSystemProperty() {
+        Path normalized = wekaHome().toAbsolutePath().normalize();
+        System.setProperty(WEKA_HOME_KEY, normalized.toString());
+        return normalized;
+    }
+
     static Path resolveConfigDir(String propertyOverride, String appDataEnv, String userHome) {
         if (propertyOverride != null && !propertyOverride.isBlank()) {
             return Path.of(propertyOverride.trim());
@@ -69,5 +112,30 @@ public final class WakaPaths {
         }
         String safeHome = (userHome == null || userHome.isBlank()) ? "." : userHome.trim();
         return Path.of(safeHome, "AppData", "Roaming", APP_DIR_NAME);
+    }
+
+    static Path resolveWekaHome(
+            String wakaHomeProp, String wekaHomeProp, String wekaHomeEnv, String userHome) {
+        if (wakaHomeProp != null && !wakaHomeProp.isBlank()) {
+            return Path.of(wakaHomeProp.trim());
+        }
+        if (wekaHomeProp != null && !wekaHomeProp.isBlank()) {
+            return Path.of(wekaHomeProp.trim());
+        }
+        if (wekaHomeEnv != null && !wekaHomeEnv.isBlank()) {
+            return Path.of(wekaHomeEnv.trim());
+        }
+        String safeHome = (userHome == null || userHome.isBlank()) ? "." : userHome.trim();
+        return Path.of(safeHome, WEKAFILES_DIR_NAME);
+    }
+
+    static boolean resolveOfflineMode(String wakaOfflineProp, String wekaOfflineProp) {
+        if (wakaOfflineProp != null && !wakaOfflineProp.isBlank()) {
+            return Boolean.parseBoolean(wakaOfflineProp.trim());
+        }
+        if (wekaOfflineProp != null && !wekaOfflineProp.isBlank()) {
+            return Boolean.parseBoolean(wekaOfflineProp.trim());
+        }
+        return false;
     }
 }
