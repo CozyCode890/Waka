@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
@@ -27,6 +28,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import waka.app.about.AboutView;
 import waka.app.options.OptionsEditor;
 import waka.app.packages.PackageDetailView;
 import waka.app.packages.PackagesSideView;
@@ -127,6 +129,7 @@ public final class WakaApplication extends Application {
     private MicaWindow.Report lastMaterialReport;
     private SettingsStore settingsStore;
     private SettingsView settingsView;
+    private AboutView aboutView;
     private RunHistoryStore runHistoryStore;
     private RunsSideView runsSideView;
     private RunComparisonView runComparisonView;
@@ -139,6 +142,7 @@ public final class WakaApplication extends Application {
     private WorkspaceController workspace;
     private String configuredAccent = AppSettings.DEFAULT_ACCENT;
     private boolean loadingSettings;
+    private Consumer<String> externalUrlOpener = url -> getHostServices().showDocument(url);
 
     public static void main(String[] arguments) {
         launch(WakaApplication.class, arguments);
@@ -185,6 +189,11 @@ public final class WakaApplication extends Application {
                 configuredAccent);
         shell.registerSettingsPanel(settingsView.hostedPanel());
         shell.hostedPanels().bindAppearance(stylesheet(), theme.darkProperty(), stage);
+
+        aboutView = new AboutView(WakaPaths.audioDir(), this::openExternalUrl);
+        shell.registerAboutPanel(aboutView.hostedPanel());
+        shell.statusBar().setOnVersionClicked(shell::openAbout);
+        settingsView.setOnOpenAbout(shell::openAbout);
 
         packageService = new WekaPackageService();
         settingsView.setPackageEnvironment(packageService.environmentInfo());
@@ -275,6 +284,9 @@ public final class WakaApplication extends Application {
         shell.bottomPanel().terminalView().shutdown();
         closeQuietly(packageEventHandle);
         closeQuietly(packageLogSinkHandle);
+        if (aboutView != null) {
+            aboutView.dispose();
+        }
         if (packageDetailView != null) {
             packageDetailView.dispose();
         }
@@ -337,6 +349,16 @@ public final class WakaApplication extends Application {
     /** The Settings view hosted inside {@link ShellFrame#hostedPanels()}. */
     public SettingsView settingsView() {
         return settingsView;
+    }
+
+    /** The non-modal About view hosted inside {@link ShellFrame#hostedPanels()}. */
+    public AboutView aboutView() {
+        return aboutView;
+    }
+
+    /** Overrides how external URLs (GitHub, Weka homepage, official video) are opened. */
+    public void setExternalUrlOpener(Consumer<String> opener) {
+        this.externalUrlOpener = Objects.requireNonNull(opener, "opener");
     }
 
     /** The non-modal scheme options editor hosted inside {@link ShellFrame#hostedPanels()}. */
@@ -513,6 +535,12 @@ public final class WakaApplication extends Application {
                     shell.rail().activeModeProperty().set(RailMode.PACKAGES);
                     shell.sidePanel().openProperty().set(true);
                 });
+        commands.register(
+                new CommandDescriptor(
+                        "app.about",
+                        "command.category.app",
+                        "command.app.about"),
+                shell::openAbout);
     }
 
     private void loadAndApplySettings(Path configDir) {
@@ -762,6 +790,12 @@ public final class WakaApplication extends Application {
                     runHistoryStore.restore(deleted, verbatimOutput == null ? "" : verbatimOutput);
                     runsSideView.refresh();
                 });
+    }
+
+    private void openExternalUrl(String url) {
+        if (url != null && !url.isBlank() && externalUrlOpener != null) {
+            externalUrlOpener.accept(url);
+        }
     }
 
     private static String stylesheet() {

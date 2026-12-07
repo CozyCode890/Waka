@@ -10,6 +10,8 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -54,6 +56,7 @@ public final class StatusBar {
 
     private Supplier<HeapReading> heapSupplier = StatusBar::readRuntimeHeap;
     private HeapReading lastHeapReading;
+    private Runnable onVersionClicked;
     private final Timeline heapTimeline;
 
     public StatusBar() {
@@ -93,6 +96,12 @@ public final class StatusBar {
 
         versionLabel.getStyleClass().addAll("waka-caption", "waka-status-version");
         versionLabel.setText(Strings.get("statusBar.wekaVersion"));
+        versionLabel.setTooltip(new Tooltip(Strings.get("statusBar.wekaVersion.tooltip")));
+        versionLabel.setOnMouseClicked(event -> {
+            if (onVersionClicked != null && event.getButton() != MouseButton.SECONDARY) {
+                onVersionClicked.run();
+            }
+        });
 
         bar.getChildren().setAll(
                 activityLabel,
@@ -139,6 +148,18 @@ public final class StatusBar {
 
     public Label versionLabel() {
         return versionLabel;
+    }
+
+    /** Registers the action invoked when the user clicks the Weka version label. */
+    public void setOnVersionClicked(Runnable action) {
+        this.onVersionClicked = action;
+        if (action != null) {
+            if (!versionLabel.getStyleClass().contains("waka-status-link")) {
+                versionLabel.getStyleClass().add("waka-status-link");
+            }
+        } else {
+            versionLabel.getStyleClass().remove("waka-status-link");
+        }
     }
 
     public Region heapTrack() {

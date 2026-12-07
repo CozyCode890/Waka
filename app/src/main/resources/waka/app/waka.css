@@ -687,6 +687,15 @@
     -fx-text-fill: -waka-fg2;
 }
 
+.waka-status-link {
+    -fx-cursor: hand;
+}
+
+.waka-status-link:hover {
+    -fx-text-fill: -waka-fg1;
+    -fx-underline: true;
+}
+
 .waka-status-sep {
     -fx-background-color: -waka-divider;
 }
@@ -2017,5 +2026,127 @@
 
 .waka-package-provided-class {
     -fx-text-fill: -waka-fg1;
+}
+
+/* =================================================== About & Audio Player ================= */
+
+.waka-settings-about-btn {
+    -fx-cursor: hand;
+}
+
+.waka-about-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-about-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-about-page {
+    -fx-background-color: transparent;
+    -fx-padding: 20px 24px;
+    -fx-spacing: 12px;
+}
+
+.waka-about-card {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 14px 16px;
+}
+
+.waka-about-title {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-about-version-badge {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 2px 8px;
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-about-body {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-about-emphasis {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-about-muted,
+.waka-about-update-status {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-about-coordinate {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 6px 10px;
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-about-link {
+    -fx-text-fill: -waka-accent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.waka-about-link:visited {
+    -fx-text-fill: -waka-accent;
+}
+
+.waka-about-link-icon {
+    -fx-icon-size: 13;
+    -fx-icon-color: -waka-accent;
+}
+
+.waka-about-update-btn,
+.waka-audio-play-btn,
+.waka-audio-stop-btn,
+.waka-audio-video-btn {
+    -fx-cursor: hand;
+}
+
+.waka-audio-player {
+    -fx-background-color: transparent;
+}
+
+.waka-audio-icon {
+    -fx-icon-size: 15;
+    -fx-icon-color: -waka-fg2;
+}
+
+.waka-audio-play-btn .ikonli-font-icon {
+    -fx-icon-size: 13;
+    -fx-icon-color: -waka-accent-fg;
+}
+
+.waka-audio-stop-btn .ikonli-font-icon,
+.waka-audio-video-btn .ikonli-font-icon {
+    -fx-icon-size: 13;
+    -fx-icon-color: -waka-fg1;
+}
+
+.waka-audio-track {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-audio-empty-hint,
+.waka-audio-time {
+    -fx-text-fill: -waka-fg2;
 }
 

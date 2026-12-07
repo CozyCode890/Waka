@@ -70,11 +70,13 @@ abstract class OffScreenApplicationTest {
 
     private Path testConfigDir;
     private Path testWekaHome;
+    private Path testAudioDir;
     private String previousConfigDirProperty;
     private String previousWekaHomeProperty;
     private String previousRawWekaHomeProperty;
     private String previousOfflineProperty;
     private String previousWekaOfflineProperty;
+    private String previousAudioDirProperty;
 
     @BeforeAll
     static void bootJavaFxWithNothingOnScreen() throws TimeoutException {
@@ -95,14 +97,17 @@ abstract class OffScreenApplicationTest {
         previousRawWekaHomeProperty = System.getProperty("WEKA_HOME");
         previousOfflineProperty = System.getProperty(WakaPaths.OFFLINE_PROPERTY);
         previousWekaOfflineProperty = System.getProperty("weka.packageManager.offline");
+        previousAudioDirProperty = System.getProperty(WakaPaths.AUDIO_DIR_PROPERTY);
 
         testConfigDir = Files.createTempDirectory("waka-test-config-");
         testWekaHome = Files.createTempDirectory("waka-test-weka-");
+        testAudioDir = Files.createTempDirectory("waka-test-audio-");
         System.setProperty(WakaPaths.CONFIG_DIR_PROPERTY, testConfigDir.toString());
         System.setProperty(WakaPaths.WEKA_HOME_PROPERTY, testWekaHome.toString());
         System.setProperty("WEKA_HOME", testWekaHome.toString());
         System.setProperty(WakaPaths.OFFLINE_PROPERTY, "true");
         System.setProperty("weka.packageManager.offline", "true");
+        System.setProperty(WakaPaths.AUDIO_DIR_PROPERTY, testAudioDir.toString());
 
         // A fresh stage per test, never shown, so start() may still choose its style. Also means
         // one test cannot leave a window behind for FindWindowW to pick up in the next.
@@ -124,8 +129,10 @@ abstract class OffScreenApplicationTest {
             restoreSystemProperty("WEKA_HOME", previousRawWekaHomeProperty);
             restoreSystemProperty(WakaPaths.OFFLINE_PROPERTY, previousOfflineProperty);
             restoreSystemProperty("weka.packageManager.offline", previousWekaOfflineProperty);
+            restoreSystemProperty(WakaPaths.AUDIO_DIR_PROPERTY, previousAudioDirProperty);
             deleteDirectory(testConfigDir);
             deleteDirectory(testWekaHome);
+            deleteDirectory(testAudioDir);
         }
     }
 
@@ -137,6 +144,11 @@ abstract class OffScreenApplicationTest {
     /** Isolated temporary {@code WEKA_HOME} directory active for the current test. */
     protected Path wekaHome() {
         return testWekaHome;
+    }
+
+    /** Isolated empty temporary audio directory active for the current test. */
+    protected Path audioDir() {
+        return testAudioDir;
     }
 
     private static void restoreSystemProperty(String key, String previousValue) {

@@ -1,5 +1,7 @@
 package waka.core;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
@@ -126,6 +128,40 @@ class WakaPathsTest {
         } finally {
             restoreProperty(WakaPaths.OFFLINE_PROPERTY, prevWakaOffline);
             restoreProperty("weka.packageManager.offline", prevWekaOffline);
+        }
+    }
+
+    @Test
+    void audioDirHonorsPropertyInstallDirAndCwdPrecedence(@TempDir Path tempDir) throws IOException {
+        Path overrideDir = tempDir.resolve("custom-audio");
+        Path installDir = tempDir.resolve("install");
+        Path packagedJar = installDir.resolve("app").resolve("waka-core-0.1.0.jar");
+        Files.createDirectories(packagedJar.getParent());
+        Path installAudio = installDir.resolve("assets").resolve("audio");
+        Files.createDirectories(installAudio);
+
+        Path cwdDir = tempDir.resolve("workspace");
+        Path cwdAudio = cwdDir.resolve("assets").resolve("audio");
+        Files.createDirectories(cwdAudio);
+
+        assertEquals(
+                overrideDir,
+                WakaPaths.resolveAudioDir(overrideDir.toString(), packagedJar, cwdDir));
+
+        assertEquals(
+                installAudio,
+                WakaPaths.resolveAudioDir("  ", packagedJar, cwdDir));
+
+        assertEquals(
+                cwdAudio,
+                WakaPaths.resolveAudioDir(null, tempDir.resolve("classes"), cwdDir));
+
+        String prevAudioProp = System.getProperty(WakaPaths.AUDIO_DIR_PROPERTY);
+        try {
+            System.setProperty(WakaPaths.AUDIO_DIR_PROPERTY, overrideDir.toString());
+            assertEquals(overrideDir, WakaPaths.audioDir());
+        } finally {
+            restoreProperty(WakaPaths.AUDIO_DIR_PROPERTY, prevAudioProp);
         }
     }
 

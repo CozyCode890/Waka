@@ -1,6 +1,10 @@
 package waka.core;
 
+import java.net.URISyntaxException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -29,10 +33,16 @@ public final class WakaPaths {
     /** System property enabling offline mode for Weka package operations. */
     public static final String OFFLINE_PROPERTY = "waka.offline";
 
+    /** System property overriding the About audio directory ({@code assets/audio}). */
+    public static final String AUDIO_DIR_PROPERTY = "waka.audioDir";
+
     private static final String WEKA_HOME_KEY = "WEKA_HOME";
     private static final String WEKA_OFFLINE_PROPERTY = "weka.packageManager.offline";
     private static final String WEKAFILES_DIR_NAME = "wekafiles";
     private static final String APP_DIR_NAME = "Waka";
+    private static final String ASSETS_DIR_NAME = "assets";
+    private static final String AUDIO_DIR_NAME = "audio";
+    private static final String PACKAGED_APP_SUBDIR = "app";
 
     private WakaPaths() {
     }
@@ -103,6 +113,19 @@ public final class WakaPaths {
         return normalized;
     }
 
+    /**
+     * Returns the directory containing optional user-supplied About audio files.
+     *
+     * <p>Priority order: {@code -Dwaka.audioDir} &gt; {@code <installDir>/assets/audio} (resolved
+     * from the packaged {@code app/} jar parent) &gt; {@code <cwd>/assets/audio}.
+     */
+    public static Path audioDir() {
+        return resolveAudioDir(
+                System.getProperty(AUDIO_DIR_PROPERTY),
+                codeSourcePath(),
+                Path.of(""));
+    }
+
     static Path resolveConfigDir(String propertyOverride, String appDataEnv, String userHome) {
         if (propertyOverride != null && !propertyOverride.isBlank()) {
             return Path.of(propertyOverride.trim());
@@ -137,5 +160,70 @@ public final class WakaPaths {
             return Boolean.parseBoolean(wekaOfflineProp.trim());
         }
         return false;
+    }
+
+    static Path resolveAudioDir(String propertyOverride, Path codeSourceLocation, Path cwd) {
+        if (propertyOverride != null && !propertyOverride.isBlank()) {
+            return Path.of(propertyOverride.trim());
+        }
+        Path installAudio = resolveInstallAudioDir(codeSourceLocation);
+        if (installAudio != null) {
+            return installAudio;
+        }
+        Path safeCwd = cwd == null
+                ? Path.of("").toAbsolutePath().normalize()
+                : cwd.toAbsolutePath().normalize();
+        Path cwdAudio = safeCwd.resolve(ASSETS_DIR_NAME).resolve(AUDIO_DIR_NAME);
+        if (Files.isDirectory(cwdAudio)) {
+            return cwdAudio;
+        }
+        Path parent = safeCwd.getParent();
+        if (parent != null) {
+            Path parentAudio = parent.resolve(ASSETS_DIR_NAME).resolve(AUDIO_DIR_NAME);
+            if (Files.isDirectory(parentAudio)) {
+                return parentAudio;
+            }
+        }
+        return cwdAudio;
+    }
+
+    private static Path resolveInstallAudioDir(Path codeSourceLocation) {
+        if (codeSourceLocation == null) {
+            return null;
+        }
+        Path normalized = codeSourceLocation.toAbsolutePath().normalize();
+        Path fileNamePath = normalized.getFileName();
+        String fileName = fileNamePath != null ? fileNamePath.toString() : "";
+        if (!fileName.toLowerCase(Locale.ROOT).endsWith(".jar")) {
+            return null;
+        }
+        Path jarDir = normalized.getParent();
+        if (jarDir == null) {
+            return null;
+        }
+        Path jarDirName = jarDir.getFileName();
+        if (jarDirName != null && PACKAGED_APP_SUBDIR.equalsIgnoreCase(jarDirName.toString())) {
+            Path installRoot = jarDir.getParent();
+            if (installRoot != null) {
+                Path candidate = installRoot.resolve(ASSETS_DIR_NAME).resolve(AUDIO_DIR_NAME);
+                if (Files.isDirectory(candidate)) {
+                    return candidate;
+                }
+            }
+        }
+        Path sibling = jarDir.resolve(ASSETS_DIR_NAME).resolve(AUDIO_DIR_NAME);
+        return Files.isDirectory(sibling) ? sibling : null;
+    }
+
+    private static Path codeSourcePath() {
+        try {
+            CodeSource source = WakaPaths.class.getProtectionDomain().getCodeSource();
+            if (source == null || source.getLocation() == null) {
+                return null;
+            }
+            return Path.of(source.getLocation().toURI());
+        } catch (URISyntaxException | SecurityException | IllegalArgumentException ex) {
+            return null;
+        }
     }
 }

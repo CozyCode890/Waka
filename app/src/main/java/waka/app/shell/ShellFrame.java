@@ -101,6 +101,7 @@ public final class ShellFrame {
     private final StackPane overlayRoot = new StackPane();
 
     private HostedPanel settingsPanel;
+    private HostedPanel aboutPanel;
     private Region currentTaskView;
     private boolean syncingOptions;
 
@@ -324,6 +325,16 @@ public final class ShellFrame {
     /** Opens or focuses the Settings hosted panel in its current or default docked host. */
     public void openSettings() {
         openHostedPanel(settingsPanel);
+    }
+
+    /** Registers the About hosted panel opened from Command Palette, Settings, and StatusBar. */
+    public void registerAboutPanel(HostedPanel panel) {
+        this.aboutPanel = panel;
+    }
+
+    /** Opens or focuses the About hosted panel in its current or default docked host. */
+    public void openAbout() {
+        openHostedPanel(aboutPanel);
     }
 
     /** Opens or focuses {@code panel} in its current host, or docked in the workspace if closed. */

@@ -9,6 +9,7 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Spinner;
@@ -59,7 +60,9 @@ public final class SettingsView {
     private final Label packagesDirValueLabel = new Label();
     private final Label offlineModeValueLabel = new Label();
     private final VBox wekaPropsBox = new VBox(Geometry.SPACING);
+    private final Button aboutButton = new Button(Strings.get("settings.about.button"));
 
+    private Runnable onOpenAbout;
     private boolean syncingFromModel;
 
     public SettingsView(
@@ -132,6 +135,7 @@ public final class SettingsView {
                 configDirField);
         Region wekaEnvCard = buildWekaEnvironmentCard();
         setPackageEnvironment(null);
+        Region aboutCard = buildAboutCard();
 
         page.getStyleClass().add("waka-settings-page");
         page.getChildren().setAll(
@@ -142,7 +146,8 @@ public final class SettingsView {
                 micaCard,
                 bottomHeightCard,
                 configDirCard,
-                wekaEnvCard);
+                wekaEnvCard,
+                aboutCard);
 
         scrollPane.getStyleClass().add("waka-settings-scroll");
         scrollPane.setFitToWidth(true);
@@ -234,6 +239,16 @@ public final class SettingsView {
     /** Read-only region listing effective Weka package manager properties. */
     public Region wekaPropsRegion() {
         return wekaPropsBox;
+    }
+
+    /** Button opening the non-modal About screen. */
+    public Button aboutButton() {
+        return aboutButton;
+    }
+
+    /** Registers the action invoked when the user clicks {@link #aboutButton()}. */
+    public void setOnOpenAbout(Runnable action) {
+        this.onOpenAbout = action;
     }
 
     private Region buildThemeCard(ThemeService themeService) {
@@ -459,6 +474,22 @@ public final class SettingsView {
         card.getStyleClass().add("waka-settings-card");
         card.setMaxWidth(Double.MAX_VALUE);
         return card;
+    }
+
+    private Region buildAboutCard() {
+        aboutButton.getStyleClass().addAll("waka-toolbar-button", "waka-settings-about-btn");
+        aboutButton.setMinHeight(Geometry.TOOLBAR_CONTROL_HEIGHT);
+        aboutButton.setPrefHeight(Geometry.TOOLBAR_CONTROL_HEIGHT);
+        aboutButton.setMaxHeight(Geometry.TOOLBAR_CONTROL_HEIGHT);
+        aboutButton.setOnAction(event -> {
+            if (onOpenAbout != null) {
+                onOpenAbout.run();
+            }
+        });
+        return createSettingCard(
+                "settings.about.title",
+                "settings.about.description",
+                aboutButton);
     }
 
     private static Region createSettingCard(
