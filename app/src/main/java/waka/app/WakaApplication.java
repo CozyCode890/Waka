@@ -14,6 +14,7 @@ import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Rectangle2D;
@@ -27,13 +28,13 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 import waka.app.options.OptionsEditor;
+import waka.app.packages.PackageDetailView;
+import waka.app.packages.PackagesSideView;
 import waka.app.runs.RunComparisonView;
 import waka.app.runs.RunsSideView;
 import waka.app.settings.SettingsView;
 import waka.app.shell.BottomPanelProvider;
-import waka.app.shell.DocumentTab;
 import waka.app.shell.HostedPanel;
-import waka.app.shell.HostedPanelHost;
 import waka.app.shell.RailMode;
 import waka.app.shell.RailSide;
 import waka.app.shell.RunBlockView;
@@ -52,6 +53,10 @@ import waka.core.history.RunHistoryStore;
 import waka.core.history.RunRecord;
 import waka.core.i18n.Strings;
 import waka.core.keymap.Keymap;
+import waka.core.packages.PackageEvent;
+import waka.core.packages.PackageInfo;
+import waka.core.packages.PackageService;
+import waka.core.packages.WekaPackageService;
 import waka.core.settings.AppSettings;
 import waka.core.settings.SettingsStore;
 
@@ -125,6 +130,11 @@ public final class WakaApplication extends Application {
     private RunHistoryStore runHistoryStore;
     private RunsSideView runsSideView;
     private RunComparisonView runComparisonView;
+    private PackageService packageService;
+    private PackagesSideView packagesSideView;
+    private PackageDetailView packageDetailView;
+    private AutoCloseable packageLogSinkHandle;
+    private AutoCloseable packageEventHandle;
     private WekaEngine engine;
     private WorkspaceController workspace;
     private String configuredAccent = AppSettings.DEFAULT_ACCENT;
@@ -176,9 +186,37 @@ public final class WakaApplication extends Application {
         shell.registerSettingsPanel(settingsView.hostedPanel());
         shell.hostedPanels().bindAppearance(stylesheet(), theme.darkProperty(), stage);
 
+        packageService = new WekaPackageService();
+        settingsView.setPackageEnvironment(packageService.environmentInfo());
+
         engine = new DefaultWekaEngine();
         workspace = new WorkspaceController(
                 shell, engine, theme.darkProperty(), this::chooseDatasetFile);
+
+        packageDetailView = new PackageDetailView(
+                packageService,
+                this::handlePackageMutated,
+                this::updateStatusActivity,
+                this::showPackageUndoToast);
+        packagesSideView = new PackagesSideView(
+                packageService,
+                this::openPackageDetail,
+                this::choosePackageArchiveFile,
+                this::handleArchiveInstalled,
+                this::updateStatusActivity);
+        shell.sidePanel().setModeContent(RailMode.PACKAGES, packagesSideView.region());
+        packageEventHandle = packageService.addEventListener(this::handlePackageEvent);
+        packageService.loadInstalledPackages().whenComplete((ignored, error) -> {
+            attachPackageLogSink();
+            if (error != null) {
+                shell.bottomPanel().packageLogView().appendLine(cleanMessage(unwrap(error)));
+            }
+            Platform.runLater(() -> {
+                packagesSideView.refreshPackages();
+                packageDetailView.refreshIfShowing();
+                syncWorkspaceAfterPackageMutation();
+            });
+        });
 
         runHistoryStore = new RunHistoryStore(configDir);
         runComparisonView = new RunComparisonView();
@@ -235,6 +273,14 @@ public final class WakaApplication extends Application {
         shell.statusBar().stopHeapPolling();
         shell.undoToast().dismiss();
         shell.bottomPanel().terminalView().shutdown();
+        closeQuietly(packageEventHandle);
+        closeQuietly(packageLogSinkHandle);
+        if (packageDetailView != null) {
+            packageDetailView.dispose();
+        }
+        if (packageService != null) {
+            packageService.close();
+        }
         if (workspace != null) {
             workspace.shutdown();
         } else if (engine != null) {
@@ -330,6 +376,21 @@ public final class WakaApplication extends Application {
     /** Side-by-side run comparison view hosted inside {@link ShellFrame#hostedPanels()}. */
     public RunComparisonView runComparisonView() {
         return runComparisonView;
+    }
+
+    /** UI-free Weka package manager service backing {@link #packagesSideView()}. */
+    public PackageService packageService() {
+        return packageService;
+    }
+
+    /** Side panel view listing Weka packages with filtering and archive installation. */
+    public PackagesSideView packagesSideView() {
+        return packagesSideView;
+    }
+
+    /** Non-modal package details, version pinning, and dependency preview hosted panel. */
+    public PackageDetailView packageDetailView() {
+        return packageDetailView;
     }
 
     /**
@@ -443,6 +504,15 @@ public final class WakaApplication extends Application {
                     shell.sidePanel().openProperty().set(true);
                     shell.openSettings();
                 });
+        commands.register(
+                new CommandDescriptor(
+                        "app.packages",
+                        "command.category.app",
+                        "command.app.packages"),
+                () -> {
+                    shell.rail().activeModeProperty().set(RailMode.PACKAGES);
+                    shell.sidePanel().openProperty().set(true);
+                });
     }
 
     private void loadAndApplySettings(Path configDir) {
@@ -528,6 +598,114 @@ public final class WakaApplication extends Application {
         return Optional.ofNullable(chosen).map(File::toPath);
     }
 
+    private Optional<Path> choosePackageArchiveFile() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(Strings.get("dialog.installPackage.title"));
+        chooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter(
+                        Strings.get("dialog.installPackage.filterZip"),
+                        "*.zip"),
+                new FileChooser.ExtensionFilter(
+                        Strings.get("dialog.openDataset.filterAll"),
+                        "*.*"));
+        File chosen = chooser.showOpenDialog(stage);
+        return Optional.ofNullable(chosen).map(File::toPath);
+    }
+
+    private synchronized void attachPackageLogSink() {
+        if (packageLogSinkHandle == null && packageService != null) {
+            packageLogSinkHandle = packageService.addLogSink(
+                    shell.bottomPanel().packageLogView()::appendLine);
+        }
+    }
+
+    private void handlePackageEvent(PackageEvent event) {
+        Platform.runLater(() -> {
+            if (packagesSideView != null) {
+                packagesSideView.refreshPackages();
+            }
+            if (packageDetailView != null) {
+                packageDetailView.refreshIfShowing();
+            }
+            syncWorkspaceAfterPackageMutation();
+        });
+    }
+
+    private void openPackageDetail(PackageInfo pkg) {
+        if (pkg == null || packageDetailView == null) {
+            return;
+        }
+        packageDetailView.showPackage(pkg);
+        shell.openHostedPanel(packageDetailView.hostedPanel());
+    }
+
+    private void handleArchiveInstalled(PackageInfo installed) {
+        if (installed == null) {
+            return;
+        }
+        if (packageDetailView != null) {
+            packageDetailView.markInstalledFromArchive(installed.name());
+            packageDetailView.showPackage(installed);
+            shell.openHostedPanel(packageDetailView.hostedPanel());
+        }
+        syncWorkspaceAfterPackageMutation();
+    }
+
+    private void handlePackageMutated(PackageInfo updated) {
+        if (packagesSideView != null) {
+            packagesSideView.refreshPackages();
+            if (updated != null) {
+                packagesSideView.selectPackage(updated.name());
+            }
+        }
+        syncWorkspaceAfterPackageMutation();
+    }
+
+    private void syncWorkspaceAfterPackageMutation() {
+        if (workspace != null) {
+            workspace.refreshSchemeCatalog();
+        }
+        if (settingsView != null && packageService != null) {
+            settingsView.setPackageEnvironment(packageService.environmentInfo());
+        }
+    }
+
+    private void showPackageUndoToast(String message, Runnable onUndo) {
+        if (message != null && onUndo != null) {
+            shell.undoToast().show(message, onUndo);
+        }
+    }
+
+    private void updateStatusActivity(String text) {
+        if (text != null) {
+            shell.statusBar().activityTextProperty().set(text);
+        }
+    }
+
+    private static void closeQuietly(AutoCloseable handle) {
+        if (handle == null) {
+            return;
+        }
+        try {
+            handle.close();
+        } catch (Exception ignored) {
+            // Best-effort shutdown cleanup.
+        }
+    }
+
+    private static Throwable unwrap(Throwable error) {
+        Throwable current = error;
+        while (current.getCause() != null && current != current.getCause()) {
+            current = current.getCause();
+        }
+        return current;
+    }
+
+    private static String cleanMessage(Throwable error) {
+        String msg = error.getMessage();
+        return msg == null || msg.isBlank() ? error.getClass().getSimpleName() : msg.trim();
+    }
+
     private void handleRunCompleted(RunResult result) {
         if (result != null && result.status() == RunStatus.COMPLETED) {
             runHistoryStore.save(result);
@@ -568,25 +746,7 @@ public final class WakaApplication extends Application {
     }
 
     private void openOrFocusHostedPanel(HostedPanel panel) {
-        HostedPanelHost host = shell.hostedPanels();
-        switch (host.modeOf(panel)) {
-            case CLOSED -> host.openDocked(panel);
-            case DOCKED -> {
-                // Already visible in the docked workspace host.
-            }
-            case TAB -> {
-                DocumentTab tab = host.tabOf(panel);
-                if (tab != null) {
-                    shell.documentTabs().activeTabProperty().set(tab);
-                }
-            }
-            case POPOUT -> {
-                Stage popout = host.popoutStage(panel);
-                if (popout != null) {
-                    popout.toFront();
-                }
-            }
-        }
+        shell.openHostedPanel(panel);
     }
 
     private void handleRunDeletedForUndo(RunRecord deleted, String verbatimOutput) {

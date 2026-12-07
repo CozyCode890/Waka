@@ -991,6 +991,19 @@
     -fx-text-fill: -waka-fg2;
 }
 
+.waka-settings-props-box {
+    -fx-background-color: -waka-ctl;
+    -fx-background-radius: 4px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 4px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 10px;
+}
+
+.waka-settings-prop-line {
+    -fx-text-fill: -waka-fg2;
+}
+
 /* =================================================== Scheme picker & options =============== */
 
 .waka-scheme-button {
@@ -1020,6 +1033,21 @@
     -fx-padding: 4px;
     -fx-spacing: 2px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.24), 16, 0, 0, 4);
+}
+
+.waka-scheme-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-scheme-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-scheme-menu-list {
+    -fx-background-color: transparent;
+    -fx-spacing: 2px;
 }
 
 .waka-scheme-item {
@@ -1822,5 +1850,172 @@
 
 .waka-visualize-jitter-value {
     -fx-text-fill: -waka-fg2;
+}
+
+/* =================================================== Packages & Package Log =============== */
+
+.waka-package-log-root,
+.waka-package-log {
+    -fx-background-color: transparent;
+}
+
+.waka-package-log-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 6px 12px;
+    -fx-spacing: 8px;
+}
+
+.waka-packages-side,
+.waka-packages-content {
+    -fx-background-color: transparent;
+}
+
+.waka-packages-head {
+    -fx-background-color: transparent;
+    -fx-padding: 8px 12px 6px 12px;
+    -fx-spacing: 6px;
+}
+
+.waka-packages-actions {
+    -fx-background-color: transparent;
+}
+
+.waka-packages-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-packages-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-packages-list {
+    -fx-background-color: transparent;
+    -fx-padding: 4px 8px 12px 8px;
+    -fx-spacing: 6px;
+}
+
+.waka-package-item {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 6px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 10px;
+    -fx-cursor: hand;
+}
+
+.waka-package-item:hover {
+    -fx-background-color: -waka-ctl;
+}
+
+.waka-package-item-selected,
+.waka-package-item-selected:hover {
+    -fx-background-color: -waka-accent-sub;
+    -fx-border-color: -waka-accent;
+}
+
+.waka-package-item-name {
+    -fx-text-fill: -waka-fg1;
+    -fx-font-weight: 600;
+}
+
+.waka-package-item-meta {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-package-item-title {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-package-badge {
+    -fx-background-color: -waka-ctl;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 1px 6px;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+}
+
+.waka-package-badge-loaded {
+    -fx-border-color: -waka-ok;
+    -fx-text-fill: -waka-ok;
+}
+
+.waka-package-badge-unloaded {
+    -fx-border-color: -waka-warn;
+    -fx-text-fill: -waka-warn;
+}
+
+.waka-package-badge-available {
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-package-detail-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.waka-package-detail-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.waka-package-detail-page {
+    -fx-background-color: transparent;
+    -fx-padding: 16px 20px 20px 20px;
+    -fx-spacing: 12px;
+}
+
+.waka-package-detail-empty,
+.waka-package-muted {
+    -fx-text-fill: -waka-fg3;
+}
+
+.waka-package-detail-card {
+    -fx-background-color: -waka-card;
+    -fx-background-radius: 8px;
+    -fx-border-color: -waka-stroke-ctl;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 12px 14px;
+}
+
+.waka-package-detail-title {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-package-detail-subtitle,
+.waka-package-detail-desc {
+    -fx-text-fill: -waka-fg2;
+}
+
+.waka-package-preview-heading {
+    -fx-text-fill: -waka-fg2;
+    -fx-font-weight: 600;
+}
+
+.waka-package-preview-install {
+    -fx-text-fill: -waka-fg1;
+}
+
+.waka-package-preview-satisfied {
+    -fx-text-fill: -waka-ok;
+}
+
+.waka-package-preview-conflict {
+    -fx-text-fill: -waka-bad;
+}
+
+.waka-package-preview-warning {
+    -fx-text-fill: -waka-warn;
+}
+
+.waka-package-provided-class {
+    -fx-text-fill: -waka-fg1;
 }
 

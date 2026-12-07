@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -68,7 +69,12 @@ abstract class OffScreenApplicationTest {
     protected WakaApplication application;
 
     private Path testConfigDir;
+    private Path testWekaHome;
     private String previousConfigDirProperty;
+    private String previousWekaHomeProperty;
+    private String previousRawWekaHomeProperty;
+    private String previousOfflineProperty;
+    private String previousWekaOfflineProperty;
 
     @BeforeAll
     static void bootJavaFxWithNothingOnScreen() throws TimeoutException {
@@ -85,8 +91,18 @@ abstract class OffScreenApplicationTest {
     @BeforeEach
     void launchWaka() throws IOException, TimeoutException {
         previousConfigDirProperty = System.getProperty(WakaPaths.CONFIG_DIR_PROPERTY);
+        previousWekaHomeProperty = System.getProperty(WakaPaths.WEKA_HOME_PROPERTY);
+        previousRawWekaHomeProperty = System.getProperty("WEKA_HOME");
+        previousOfflineProperty = System.getProperty(WakaPaths.OFFLINE_PROPERTY);
+        previousWekaOfflineProperty = System.getProperty("weka.packageManager.offline");
+
         testConfigDir = Files.createTempDirectory("waka-test-config-");
+        testWekaHome = Files.createTempDirectory("waka-test-weka-");
         System.setProperty(WakaPaths.CONFIG_DIR_PROPERTY, testConfigDir.toString());
+        System.setProperty(WakaPaths.WEKA_HOME_PROPERTY, testWekaHome.toString());
+        System.setProperty("WEKA_HOME", testWekaHome.toString());
+        System.setProperty(WakaPaths.OFFLINE_PROPERTY, "true");
+        System.setProperty("weka.packageManager.offline", "true");
 
         // A fresh stage per test, never shown, so start() may still choose its style. Also means
         // one test cannot leave a window behind for FindWindowW to pick up in the next.
@@ -103,8 +119,13 @@ abstract class OffScreenApplicationTest {
             // stop() does not hide the stage, and launchWaka() makes a new one per test, so
             // without this every test left one more showing (off-screen) window behind.
             FxToolkit.cleanupStages();
-            restoreConfigDirProperty();
+            restoreSystemProperty(WakaPaths.CONFIG_DIR_PROPERTY, previousConfigDirProperty);
+            restoreSystemProperty(WakaPaths.WEKA_HOME_PROPERTY, previousWekaHomeProperty);
+            restoreSystemProperty("WEKA_HOME", previousRawWekaHomeProperty);
+            restoreSystemProperty(WakaPaths.OFFLINE_PROPERTY, previousOfflineProperty);
+            restoreSystemProperty("weka.packageManager.offline", previousWekaOfflineProperty);
             deleteDirectory(testConfigDir);
+            deleteDirectory(testWekaHome);
         }
     }
 
@@ -113,11 +134,16 @@ abstract class OffScreenApplicationTest {
         return testConfigDir;
     }
 
-    private void restoreConfigDirProperty() {
-        if (previousConfigDirProperty == null) {
-            System.clearProperty(WakaPaths.CONFIG_DIR_PROPERTY);
+    /** Isolated temporary {@code WEKA_HOME} directory active for the current test. */
+    protected Path wekaHome() {
+        return testWekaHome;
+    }
+
+    private static void restoreSystemProperty(String key, String previousValue) {
+        if (previousValue == null) {
+            System.clearProperty(key);
         } else {
-            System.setProperty(WakaPaths.CONFIG_DIR_PROPERTY, previousConfigDirProperty);
+            System.setProperty(key, previousValue);
         }
     }
 
@@ -125,10 +151,30 @@ abstract class OffScreenApplicationTest {
         if (dir == null || !Files.exists(dir)) {
             return;
         }
-        try (Stream<Path> walk = Files.walk(dir)) {
-            for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
-                Files.deleteIfExists(path);
+        IOException lastFailure = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                List<Path> paths;
+                try (Stream<Path> walk = Files.walk(dir)) {
+                    paths = walk.sorted(Comparator.reverseOrder()).toList();
+                }
+                for (Path path : paths) {
+                    Files.deleteIfExists(path);
+                }
+                return;
+            } catch (IOException ex) {
+                lastFailure = ex;
+                System.gc();
+                try {
+                    Thread.sleep(40);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw ex;
+                }
             }
+        }
+        if (lastFailure != null && Files.exists(dir)) {
+            throw lastFailure;
         }
     }
 

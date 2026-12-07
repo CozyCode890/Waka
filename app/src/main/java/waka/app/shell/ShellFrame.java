@@ -17,6 +17,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
+import javafx.stage.Stage;
 
 import waka.app.Geometry;
 import waka.app.options.OptionsEditor;
@@ -322,24 +323,29 @@ public final class ShellFrame {
 
     /** Opens or focuses the Settings hosted panel in its current or default docked host. */
     public void openSettings() {
-        if (settingsPanel == null) {
+        openHostedPanel(settingsPanel);
+    }
+
+    /** Opens or focuses {@code panel} in its current host, or docked in the workspace if closed. */
+    public void openHostedPanel(HostedPanel panel) {
+        if (panel == null) {
             return;
         }
-        switch (hostedPanels.modeOf(settingsPanel)) {
-            case CLOSED -> hostedPanels.openDocked(settingsPanel);
+        switch (hostedPanels.modeOf(panel)) {
+            case CLOSED -> hostedPanels.openDocked(panel);
             case DOCKED -> {
                 // Already visible in the docked workspace host.
             }
             case TAB -> {
-                DocumentTab tab = hostedPanels.tabOf(settingsPanel);
+                DocumentTab tab = hostedPanels.tabOf(panel);
                 if (tab != null) {
                     documentTabs.activeTabProperty().set(tab);
                 }
             }
             case POPOUT -> {
-                var stage = hostedPanels.popoutStage(settingsPanel);
-                if (stage != null) {
-                    stage.toFront();
+                Stage popout = hostedPanels.popoutStage(panel);
+                if (popout != null) {
+                    popout.toFront();
                 }
             }
         }

@@ -349,6 +349,56 @@ public final class SelectAttributesView implements TaskView {
         this.onSearchOptionsCommitted = listener;
     }
 
+    /**
+     * Reloads {@link #searchSchemeCombo()} from {@link OptionCatalog#schemesFor(SchemeCategory)}
+     * while preserving the current selection if still available, or falling back to the default
+     * search scheme when its providing package was unloaded or uninstalled.
+     */
+    public void refreshSearchSchemes() {
+        List<SchemeDescriptor> latest = OptionCatalog.schemesFor(SchemeCategory.ATTRIBUTE_SEARCH);
+        SchemeDescriptor previous = searchSchemeCombo.getValue();
+        SchemeDescriptor matched = null;
+        if (previous != null) {
+            for (SchemeDescriptor candidate : latest) {
+                if (candidate.className().equals(previous.className())) {
+                    matched = candidate;
+                    break;
+                }
+            }
+        }
+
+        boolean revertedToDefault = false;
+        SchemeDescriptor effectiveSelection = matched;
+        String nextSearchOptions = searchOptionField.getText();
+        if (effectiveSelection == null) {
+            effectiveSelection = OptionCatalog.defaultSchemeFor(SchemeCategory.ATTRIBUTE_SEARCH);
+            nextSearchOptions = new OptionsModel(effectiveSelection).toOptionString();
+            revertedToDefault = previous != null;
+        }
+
+        syncingControls = true;
+        try {
+            searchSchemeCombo.setItems(FXCollections.observableArrayList(latest));
+            selectSearchSchemeInCombo(effectiveSelection);
+            if (revertedToDefault || previous == null) {
+                searchOptionField.setText(nextSearchOptions);
+                setSearchOptionError("");
+                if (boundSession != null) {
+                    boundSession.setSecondarySchemeAndOptions(
+                            ExplorerTask.SELECT_ATTRIBUTES,
+                            effectiveSelection,
+                            nextSearchOptions);
+                }
+            }
+        } finally {
+            syncingControls = false;
+        }
+        refreshPairingBanner();
+        if (revertedToDefault && onSearchSchemeChanged != null) {
+            onSearchSchemeChanged.accept(effectiveSelection, nextSearchOptions);
+        }
+    }
+
     private void buildLayout() {
         relationLabel.getStyleClass().addAll("waka-body-small", "waka-preprocess-relation");
         dimsLabel.getStyleClass().addAll("waka-caption", "waka-preprocess-dims");

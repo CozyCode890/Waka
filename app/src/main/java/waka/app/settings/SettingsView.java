@@ -16,6 +16,8 @@ import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -27,6 +29,7 @@ import waka.app.ThemeService;
 import waka.app.shell.HostedPanel;
 import waka.app.shell.RailSide;
 import waka.core.i18n.Strings;
+import waka.core.packages.PackageEnvironmentInfo;
 
 /**
  * Application preferences view presented inside {@link waka.app.shell.HostedPanelHost}.
@@ -52,6 +55,10 @@ public final class SettingsView {
     private final Spinner<Integer> bottomPanelHeightSpinner;
     private final Label accentValueLabel = new Label();
     private final TextField configDirField = new TextField();
+    private final TextField wekaHomeField = new TextField();
+    private final Label packagesDirValueLabel = new Label();
+    private final Label offlineModeValueLabel = new Label();
+    private final VBox wekaPropsBox = new VBox(Geometry.SPACING);
 
     private boolean syncingFromModel;
 
@@ -123,6 +130,8 @@ public final class SettingsView {
                 "settings.configDir.title",
                 "settings.configDir.description",
                 configDirField);
+        Region wekaEnvCard = buildWekaEnvironmentCard();
+        setPackageEnvironment(null);
 
         page.getStyleClass().add("waka-settings-page");
         page.getChildren().setAll(
@@ -132,7 +141,8 @@ public final class SettingsView {
                 railSideCard,
                 micaCard,
                 bottomHeightCard,
-                configDirCard);
+                configDirCard,
+                wekaEnvCard);
 
         scrollPane.getStyleClass().add("waka-settings-scroll");
         scrollPane.setFitToWidth(true);
@@ -181,6 +191,49 @@ public final class SettingsView {
     /** Returns the label showing the configured accent hex value. */
     public Label accentValueLabel() {
         return accentValueLabel;
+    }
+
+    /** Updates the Weka package home path, directory summary, offline mode, and effective props. */
+    public void setPackageEnvironment(PackageEnvironmentInfo env) {
+        wekaPropsBox.getChildren().clear();
+        if (env == null) {
+            wekaHomeField.setText("");
+            packagesDirValueLabel.setText("");
+            offlineModeValueLabel.setText(Strings.get("settings.wekaHome.offlineDisabled"));
+            Label emptyProps = new Label(Strings.get("settings.wekaHome.propsEmpty"));
+            emptyProps.getStyleClass().addAll("waka-caption", "waka-settings-row-desc");
+            wekaPropsBox.getChildren().add(emptyProps);
+            return;
+        }
+
+        wekaHomeField.setText(env.wekaHome().toAbsolutePath().normalize().toString());
+        packagesDirValueLabel.setText(env.packagesDir().toAbsolutePath().normalize().toString());
+        offlineModeValueLabel.setText(env.offlineMode()
+                ? Strings.get("settings.wekaHome.offlineEnabled")
+                : Strings.get("settings.wekaHome.offlineDisabled"));
+
+        if (env.effectiveProps().isEmpty()) {
+            Label emptyProps = new Label(Strings.get("settings.wekaHome.propsEmpty"));
+            emptyProps.getStyleClass().addAll("waka-caption", "waka-settings-row-desc");
+            wekaPropsBox.getChildren().add(emptyProps);
+        } else {
+            for (Map.Entry<String, String> entry : env.effectiveProps().entrySet()) {
+                Label propLabel = new Label(entry.getKey() + " = " + entry.getValue());
+                propLabel.getStyleClass().addAll("waka-mono", "waka-caption", "waka-settings-prop-line");
+                propLabel.setWrapText(true);
+                wekaPropsBox.getChildren().add(propLabel);
+            }
+        }
+    }
+
+    /** Read-only monospace field displaying the effective {@code WEKA_HOME} path. */
+    public TextField wekaHomeField() {
+        return wekaHomeField;
+    }
+
+    /** Read-only region listing effective Weka package manager properties. */
+    public Region wekaPropsRegion() {
+        return wekaPropsBox;
     }
 
     private Region buildThemeCard(ThemeService themeService) {
@@ -353,6 +406,59 @@ public final class SettingsView {
 
     private void updateMicaToggleLabel(boolean enabled) {
         micaToggle.setText(enabled ? Strings.get("settings.mica.on") : Strings.get("settings.mica.off"));
+    }
+
+    private Region buildWekaEnvironmentCard() {
+        Label title = new Label(Strings.get("settings.wekaHome.title"));
+        title.getStyleClass().addAll("waka-body-small", "waka-settings-row-title");
+
+        Label description = new Label(Strings.get("settings.wekaHome.description"));
+        description.getStyleClass().addAll("waka-caption", "waka-settings-row-desc");
+        description.setWrapText(true);
+
+        VBox textColumn = new VBox(2, title, description);
+        HBox.setHgrow(textColumn, Priority.ALWAYS);
+
+        wekaHomeField.setEditable(false);
+        wekaHomeField.getStyleClass().addAll("waka-mono", "waka-settings-path");
+        wekaHomeField.setPrefWidth(320);
+
+        HBox topRow = new HBox(Geometry.SPACING * 4, textColumn, wekaHomeField);
+        topRow.setAlignment(Pos.CENTER_LEFT);
+
+        GridPane detailsGrid = new GridPane();
+        detailsGrid.setHgap(Geometry.SPACING * 3);
+        detailsGrid.setVgap(Geometry.SPACING);
+        ColumnConstraints keyCol = new ColumnConstraints();
+        keyCol.setMinWidth(120);
+        ColumnConstraints valCol = new ColumnConstraints();
+        valCol.setHgrow(Priority.ALWAYS);
+        detailsGrid.getColumnConstraints().setAll(keyCol, valCol);
+
+        Label pkgDirKey = new Label(Strings.get("settings.wekaHome.packagesDir"));
+        pkgDirKey.getStyleClass().addAll("waka-caption", "waka-stat-key");
+        packagesDirValueLabel.getStyleClass().addAll("waka-mono", "waka-caption", "waka-stat-value");
+        packagesDirValueLabel.setWrapText(true);
+        detailsGrid.add(pkgDirKey, 0, 0);
+        detailsGrid.add(packagesDirValueLabel, 1, 0);
+
+        Label offlineKey = new Label(Strings.get("settings.wekaHome.offlineMode"));
+        offlineKey.getStyleClass().addAll("waka-caption", "waka-stat-key");
+        offlineModeValueLabel.getStyleClass().addAll("waka-body-small", "waka-stat-value");
+        offlineModeValueLabel.setWrapText(true);
+        detailsGrid.add(offlineKey, 0, 1);
+        detailsGrid.add(offlineModeValueLabel, 1, 1);
+
+        Label propsTitle = new Label(Strings.get("settings.wekaHome.propsTitle"));
+        propsTitle.getStyleClass().addAll("waka-panel-header", "waka-preprocess-section-head");
+
+        wekaPropsBox.getStyleClass().add("waka-settings-props-box");
+        wekaPropsBox.setMaxWidth(Double.MAX_VALUE);
+
+        VBox card = new VBox(Geometry.SPACING * 2, topRow, detailsGrid, propsTitle, wekaPropsBox);
+        card.getStyleClass().add("waka-settings-card");
+        card.setMaxWidth(Double.MAX_VALUE);
+        return card;
     }
 
     private static Region createSettingCard(

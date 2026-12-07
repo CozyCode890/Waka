@@ -276,6 +276,74 @@ public final class WorkspaceController {
         engine.close();
     }
 
+    /**
+     * Refreshes {@link waka.app.options.SchemePicker} and {@link SelectAttributesView} from
+     * {@link OptionCatalog} after package changes without requiring an application restart.
+     */
+    public void refreshSchemeCatalog() {
+        if (disposed) {
+            return;
+        }
+        for (DatasetSession session : sessions) {
+            sanitizeSessionSchemes(session);
+        }
+
+        if (activeSession == null) {
+            List<SchemeDescriptor> allSchemes = OptionCatalog.allSchemes();
+            syncingToolbar = true;
+            try {
+                shell.toolbar().schemePicker().setSchemes(allSchemes);
+                SchemeDescriptor current = shell.toolbar().scheme();
+                boolean stillAvailable = current != null && isSchemeAvailable(current.className(), allSchemes);
+                if (!stillAvailable) {
+                    editingSearchOptions = false;
+                    SchemeDescriptor fallback = OptionCatalog.defaultSchemeFor(SchemeCategory.FILTER);
+                    shell.toolbar().schemeProperty().set(fallback);
+                    shell.optionsEditor().setScheme(fallback);
+                    shell.toolbar().optionField().setText(shell.optionsEditor().optionStringProperty().get());
+                }
+            } finally {
+                syncingToolbar = false;
+            }
+            selectAttributesView.refreshSearchSchemes();
+            return;
+        }
+
+        ExplorerTask currentTask = activeSession.activeTask();
+        List<SchemeDescriptor> categorySchemes = schemesForTask(currentTask);
+        shell.setToolbarShown(!categorySchemes.isEmpty());
+
+        syncingToolbar = true;
+        try {
+            shell.toolbar().schemePicker().setSchemes(categorySchemes);
+            if (!categorySchemes.isEmpty()) {
+                SchemeDescriptor targetScheme = activeSession.schemeFor(currentTask);
+                String targetOptions = activeSession.optionStringFor(currentTask);
+                if (targetScheme == null) {
+                    targetScheme = defaultSchemeForTask(currentTask);
+                    targetOptions = new OptionsModel(targetScheme).toOptionString();
+                    activeSession.setSchemeAndOptions(currentTask, targetScheme, targetOptions);
+                }
+                if (!targetScheme.equals(shell.toolbar().scheme())) {
+                    editingSearchOptions = false;
+                    shell.toolbar().schemeProperty().set(targetScheme);
+                    Optional<String> err = shell.optionsEditor().applyOptionString(targetOptions);
+                    if (err.isPresent()) {
+                        shell.toolbar().optionField().setText(targetOptions);
+                    }
+                }
+            }
+        } finally {
+            syncingToolbar = false;
+        }
+
+        if (currentTask == ExplorerTask.SELECT_ATTRIBUTES) {
+            selectAttributesView.onEvaluatorSchemeChanged(
+                    activeSession.schemeFor(ExplorerTask.SELECT_ATTRIBUTES));
+        }
+        selectAttributesView.refreshSearchSchemes();
+    }
+
     private void wireListeners() {
         shell.segmentedBar().activeTaskProperty().addListener((obs, oldTask, newTask) -> {
             if (newTask != null) {
@@ -430,7 +498,7 @@ public final class WorkspaceController {
             shell.setTaskView(null);
             shell.setToolbarShown(true);
             datasetsSideView.setSessions(sessions, null);
-            shell.toolbar().schemePicker().setSchemes(OptionCatalog.builtinSchemes());
+            shell.toolbar().schemePicker().setSchemes(OptionCatalog.allSchemes());
             for (TaskView view : taskViews.values()) {
                 view.bindSession(null);
             }
@@ -785,6 +853,63 @@ public final class WorkspaceController {
             case SELECT_ATTRIBUTES -> OptionCatalog.schemesFor(SchemeCategory.ATTRIBUTE_EVALUATOR);
             case VISUALIZE -> List.of();
         };
+    }
+
+    private static SchemeDescriptor defaultSchemeForTask(ExplorerTask task) {
+        return switch (task) {
+            case PREPROCESS -> OptionCatalog.defaultSchemeFor(SchemeCategory.FILTER);
+            case CLASSIFY -> OptionCatalog.defaultSchemeFor(SchemeCategory.CLASSIFIER);
+            case CLUSTER -> OptionCatalog.defaultSchemeFor(SchemeCategory.CLUSTERER);
+            case ASSOCIATE -> OptionCatalog.defaultSchemeFor(SchemeCategory.ASSOCIATOR);
+            case SELECT_ATTRIBUTES -> OptionCatalog.defaultSchemeFor(SchemeCategory.ATTRIBUTE_EVALUATOR);
+            case VISUALIZE -> null;
+        };
+    }
+
+    private static void sanitizeSessionSchemes(DatasetSession session) {
+        for (ExplorerTask task : ExplorerTask.values()) {
+            List<SchemeDescriptor> valid = schemesForTask(task);
+            if (valid.isEmpty()) {
+                continue;
+            }
+            SchemeDescriptor current = session.schemeFor(task);
+            if (current != null && !containsClass(valid, current.className())) {
+                SchemeDescriptor fallback = defaultSchemeForTask(task);
+                session.setSchemeAndOptions(
+                        task, fallback, new OptionsModel(fallback).toOptionString());
+            }
+        }
+        List<SchemeDescriptor> validSearches = OptionCatalog.schemesFor(SchemeCategory.ATTRIBUTE_SEARCH);
+        SchemeDescriptor secondary = session.secondarySchemeFor(ExplorerTask.SELECT_ATTRIBUTES);
+        if (secondary != null && !containsClass(validSearches, secondary.className())) {
+            SchemeDescriptor fallbackSearch =
+                    OptionCatalog.defaultSchemeFor(SchemeCategory.ATTRIBUTE_SEARCH);
+            session.setSecondarySchemeAndOptions(
+                    ExplorerTask.SELECT_ATTRIBUTES,
+                    fallbackSearch,
+                    new OptionsModel(fallbackSearch).toOptionString());
+        }
+    }
+
+    private static boolean isSchemeAvailable(String className, List<SchemeDescriptor> allSchemes) {
+        if (containsClass(allSchemes, className)) {
+            return true;
+        }
+        for (SchemeCategory category : SchemeCategory.values()) {
+            if (containsClass(OptionCatalog.schemesFor(category), className)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean containsClass(List<SchemeDescriptor> list, String className) {
+        for (SchemeDescriptor descriptor : list) {
+            if (descriptor.className().equals(className)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void runOnFx(Runnable action) {

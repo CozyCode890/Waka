@@ -15,6 +15,7 @@ import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
@@ -38,11 +39,14 @@ public final class SchemePicker {
 
     private static final double CHECK_SLOT_SIZE = 16;
     private static final double MENU_MIN_WIDTH = 220;
+    private static final double MENU_MAX_HEIGHT = 360;
     private static final double EDGE_MARGIN = 8;
     private static final double ANCHOR_GAP = 2;
 
     private final Pane scrim = new Pane();
     private final VBox menuCard = new VBox();
+    private final VBox itemsBox = new VBox();
+    private final ScrollPane scrollPane = new ScrollPane(itemsBox);
     private final BooleanProperty showing = new SimpleBooleanProperty(this, "showing", false);
     private final Map<String, Button> itemsByClassName = new LinkedHashMap<>();
     private final Map<String, FontIcon> checksByClassName = new LinkedHashMap<>();
@@ -69,6 +73,15 @@ public final class SchemePicker {
             }
         });
 
+        itemsBox.getStyleClass().add("waka-scheme-menu-list");
+        itemsBox.setMaxWidth(Double.MAX_VALUE);
+
+        scrollPane.getStyleClass().add("waka-scheme-scroll");
+        scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.setMaxHeight(MENU_MAX_HEIGHT);
+
         menuCard.getStyleClass().add("waka-scheme-menu");
         menuCard.setMinWidth(MENU_MIN_WIDTH);
         menuCard.setFocusTraversable(true);
@@ -78,6 +91,7 @@ public final class SchemePicker {
                 event.consume();
             }
         });
+        menuCard.getChildren().setAll(scrollPane);
 
         scrim.getChildren().setAll(menuCard);
         setSchemes(schemes);
@@ -90,7 +104,7 @@ public final class SchemePicker {
         this.schemes = List.copyOf(schemes);
         itemsByClassName.clear();
         checksByClassName.clear();
-        menuCard.getChildren().clear();
+        itemsBox.getChildren().clear();
 
         for (SchemeDescriptor scheme : this.schemes) {
             FontIcon check = new FontIcon(Feather.CHECK);
@@ -113,7 +127,7 @@ public final class SchemePicker {
 
             itemsByClassName.put(scheme.className(), item);
             checksByClassName.put(scheme.className(), check);
-            menuCard.getChildren().add(item);
+            itemsBox.getChildren().add(item);
         }
     }
 
@@ -199,6 +213,10 @@ public final class SchemePicker {
     private void positionMenu(Node anchor) {
         scrim.applyCss();
         menuCard.applyCss();
+        double maxCardHeight = MENU_MAX_HEIGHT
+                + menuCard.snappedTopInset()
+                + menuCard.snappedBottomInset();
+        menuCard.setMaxHeight(maxCardHeight);
         menuCard.autosize();
 
         Bounds anchorInScene = anchor.localToScene(anchor.getBoundsInLocal());
@@ -207,7 +225,8 @@ public final class SchemePicker {
         double y = anchorInScrim != null ? anchorInScrim.getMaxY() + ANCHOR_GAP : 120;
 
         double cardWidth = Math.max(menuCard.prefWidth(-1), menuCard.getWidth());
-        double cardHeight = Math.max(menuCard.prefHeight(-1), menuCard.getHeight());
+        double cardHeight = Math.min(
+                maxCardHeight, Math.max(menuCard.prefHeight(-1), menuCard.getHeight()));
         if (scrim.getWidth() > 0) {
             x = Math.max(EDGE_MARGIN, Math.min(x, scrim.getWidth() - cardWidth - EDGE_MARGIN));
         }

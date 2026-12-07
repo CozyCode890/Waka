@@ -29,6 +29,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
 
 import waka.app.Geometry;
+import waka.app.packages.PackageLogView;
 import waka.app.terminal.TerminalView;
 import waka.core.i18n.Strings;
 
@@ -59,6 +60,7 @@ public final class BottomPanel {
     private final Region wekaOutputEmptyState;
     private final List<RunBlockView> runBlocks = new ArrayList<>();
     private final TerminalView terminalView = new TerminalView();
+    private final PackageLogView packageLogView = new PackageLogView();
 
     private final BooleanProperty open = new SimpleBooleanProperty(this, "open", true);
     private final DoubleProperty panelHeight =
@@ -97,10 +99,7 @@ public final class BottomPanel {
 
         providerViews.put(BottomPanelProvider.WEKA_OUTPUT, wekaOutputScroll);
         providerViews.put(BottomPanelProvider.TERMINAL, terminalView.region());
-        providerViews.put(BottomPanelProvider.PACKAGE_LOG, createEmptyState(
-                Feather.PACKAGE,
-                "bottomPanel.packageLog.emptyTitle",
-                "bottomPanel.packageLog.emptyBody"));
+        providerViews.put(BottomPanelProvider.PACKAGE_LOG, packageLogView.region());
         providerViews.put(BottomPanelProvider.PROBLEMS, createEmptyState(
                 Feather.ALERT_CIRCLE,
                 "bottomPanel.problems.emptyTitle",
@@ -205,6 +204,11 @@ public final class BottomPanel {
     /** The interactive terminal console hosted inside the {@code Terminal} tab. */
     public TerminalView terminalView() {
         return terminalView;
+    }
+
+    /** The live package manager log view hosted inside the {@code Package Log} tab. */
+    public PackageLogView packageLogView() {
+        return packageLogView;
     }
 
     private void buildTabStrip() {
